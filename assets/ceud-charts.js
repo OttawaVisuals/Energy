@@ -140,16 +140,27 @@
     var pat = el('pattern', { id: hid, width: 5, height: 5, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
     el('line', { x1: 0, y1: 0, x2: 0, y2: 5, stroke: 'rgba(255,255,255,.6)', 'stroke-width': 2 }, pat);
 
-    var L0 = scales.left;
-    L0.ticks.forEach(function (t) {
+    // if the given formatter makes neighbouring ticks identical (small ranges), add decimals
+    function tickLabels(sc) {
+      var f = sc.cfg.format || fmtDefault, l = sc.ticks.map(f);
+      if (new Set(l).size === l.length) return l;
+      for (var d = 1; d <= 3; d++) {
+        var l2 = sc.ticks.map(function (t) { return t.toFixed(d); });
+        if (new Set(l2).size === l2.length) return l2;
+      }
+      return l;
+    }
+    var L0 = scales.left, L0lab = tickLabels(L0);
+    L0.ticks.forEach(function (t, ti) {
       var y = Math.round(L0.Y(t)) + 0.5;
       el('line', { x1: ML, x2: W - MR, y1: y, y2: y, stroke: GRID, 'stroke-width': 1 }, svg);
-      text(svg, ML - 8, y + 4, 'end', (L0.cfg.format || fmtDefault)(t));
+      text(svg, ML - 8, y + 4, 'end', L0lab[ti]);
     });
     if (L0.cfg.label) text(svg, 2, MT - 12, 'start', L0.cfg.label, { 'font-style': 'italic' });
     if (hasRight) {
       var R0 = scales.right;
-      R0.ticks.forEach(function (t) { text(svg, W - MR + 8, R0.Y(t) + 4, 'start', (R0.cfg.format || fmtDefault)(t)); });
+      var R0lab = tickLabels(R0);
+      R0.ticks.forEach(function (t, ti) { text(svg, W - MR + 8, R0.Y(t) + 4, 'start', R0lab[ti]); });
       if (R0.cfg.label) text(svg, W - 2, MT - 12, 'end', R0.cfg.label, { 'font-style': 'italic' });
     }
     var every = spec.x.every || Math.max(1, Math.ceil(n / Math.max(2, Math.floor(pw / 60))));
