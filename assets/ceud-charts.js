@@ -1,12 +1,13 @@
 /*
  * ceud-charts.js — small hand-rolled SVG chart engine for the CEUD page.
- * No dependencies. Reuses the page's CSS classes (.cw, .axis-line, .axis-text,
- * .hover-line, .chart-tip, .chart-legend-*) and the shared #chart-tip element.
+ * No dependencies. Uses the shared #chart-tip element for tooltips.
  *
- * One spec draws one chart:
+ * Charts are drawn at the container's real pixel width (viewBox = pixels), so text
+ * stays crisp and hover positions match the data; they redraw when the container resizes.
+ *
  *   CeudCharts.mount(container, {
- *     title, desc,                      // aria-label / description
- *     x: {labels:[...], edge:true},     // categories or years; edge = points run edge to edge
+ *     title, desc,                      // aria-label / description / export title
+ *     x: {labels:[...], edge:true, every:n, rotate:true},
  *     left:  {min:0, max:null, format:fn, label:'PJ'},
  *     right: {min:0, max:null, format:fn, label:'index'},   // optional second axis
  *     layers: [                         // drawn in order
@@ -15,16 +16,34 @@
  *     ],
  *     hatch: [bool,...],                // mark x positions as interpolated / assumed
  *     hatchNote: 'Hatched = interpolated',
- *     endLabels: true,                  // value label at the last point of each line/area series
+ *     endLabels: true,                  // value label at the last point (ignored with a right axis)
  *     legend: true,                     // clickable legend (hide/show series)
- *     height: 280, width: 720
+ *     height: 280, width: null          // width defaults to the container's width
  *   });
- * Nulls are gaps (lines break, bars skipped). Nothing is interpolated here.
+ * Every chart gets CSV and PNG buttons. Nulls are gaps (lines break, bars skipped).
+ * Nothing is interpolated here.
+ *
+ *   CeudCharts.exportPNG(svgElement, {title, legend:[{label,color}], filename})   // any SVG
  */
 (function (root) {
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
-  var PAL = ['#378ADD', '#E8A124', '#1A7A55', '#B33A2E', '#533AB7', '#8A9BB0', '#0B2545', '#D6336C', '#0CA678', '#C8881A'];
+  var PAL = ['#378ADD', '#E8801A', '#1A7A55', '#B33A2E', '#533AB7', '#8A9BB0', '#0B2545', '#D6336C', '#0CA678', '#8C5A0E'];
+  var FONT = 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
+  var INK = '#5C6E82', GRID = '#D2D8E3';
+  var uid = 0;
+
+  function injectCSS() {
+    if (document.getElementById('ceud-charts-css')) return;
+    var st = document.createElement('style');
+    st.id = 'ceud-charts-css';
+    st.textContent =
+      '.chart-act{font:500 11px Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;color:#5C6E82;background:#fff;border:1px solid #D2D8E3;border-radius:6px;padding:3px 9px;cursor:pointer;line-height:1.4}' +
+      '.chart-act:hover{color:#0B2545;border-color:#8A9BB0}.chart-act:focus-visible{outline:2px solid #E8A124;outline-offset:2px}' +
+      '.chart-actions{display:inline-flex;gap:6px;flex:none}' +
+      '.chart-tip .tip-dot{box-shadow:0 0 0 1px rgba(255,255,255,.9)}';
+    document.head.appendChild(st);
+  }
 
   function el(tag, attrs, parent) {
     var e = document.createElementNS(NS, tag);
@@ -32,12 +51,18 @@
     if (parent) parent.appendChild(e);
     return e;
   }
+  function text(parent, x, y, anchor, str, extra) {
+    var a = { x: x, y: y, 'text-anchor': anchor, 'font-family': FONT, 'font-size': 11, fill: INK };
+    for (var k in extra) a[k] = extra[k];
+    var t = el('text', a, parent);
+    t.textContent = str;
+    return t;
+  }
   function fmtDefault(v) {
     if (v == null) return 'n/a';
     var a = Math.abs(v);
     return a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : v.toFixed(2);
   }
-  // "nice" axis ticks
   function niceScale(min, max, n) {
     if (max === min) max = min + 1;
     var span = max - min, step = Math.pow(10, Math.floor(Math.log10(span / n)));
@@ -47,6 +72,7 @@
     for (var v = lo; v <= hi + step * 0.001; v += step) t.push(+v.toFixed(10));
     return { lo: lo, hi: hi, ticks: t };
   }
+  function slug(s) { return String(s || 'chart').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60); }
 
   function extent(spec, axis, hidden) {
     var lo = Infinity, hi = -Infinity;
@@ -67,12 +93,15 @@
     return [lo, hi];
   }
 
+  /* ───────────────────────── drawing ───────────────────────── */
   function draw(svg, spec, hidden, tip) {
-    var W = spec.width || 720, H = spec.height || 280;
+    var host = svg.parentNode;
+    var W = spec.width || Math.round(host.clientWidth) || 640, H = spec.height || 280;
     var hasRight = spec.layers.some(function (L) { return L.series.some(function (s) { return s.axis === 'right'; }); });
     var hasAxisLabel = (spec.left && spec.left.label) || (spec.right && spec.right.label);
-    var endLabels = spec.endLabels && !hasRight; // end labels would collide with the right-axis ticks
-    var ML = 46, MR = hasRight ? 46 : (endLabels ? 38 : 14), MT = hasAxisLabel ? 24 : 12, MB = 28;
+    var endLabels = spec.endLabels && !hasRight;
+    var rot = !!spec.x.rotate;
+    var ML = 50, MR = hasRight ? 50 : (endLabels ? 44 : 16), MT = hasAxisLabel ? 26 : 12, MB = rot ? 50 : 30;
     var pw = W - ML - MR, ph = H - MT - MB;
     var labels = spec.x.labels, n = labels.length;
     var hasBar = spec.layers.some(function (L) { return L.type === 'bar'; });
@@ -81,58 +110,56 @@
     var band = edge ? pw / Math.max(1, n - 1) : pw / n;
 
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
     svg.innerHTML = '';
 
     var scales = {};
     ['left', 'right'].forEach(function (ax) {
       var cfg = spec[ax] || {};
       var e = extent(spec, ax, hidden);
-      if (e[0] === Infinity) { e = [0, 1]; }
+      if (e[0] === Infinity) e = [0, 1];
       var lo = cfg.min != null ? cfg.min : Math.min(0, e[0]);
       var hi = cfg.max != null ? cfg.max : e[1] * 1.05;
       var ns = niceScale(lo, hi, 4);
       if (cfg.min != null) ns.lo = cfg.min;
       if (cfg.max != null) ns.hi = cfg.max;
-      scales[ax] = { lo: ns.lo, hi: ns.hi, ticks: ns.ticks.filter(function (t) { return t >= ns.lo - 1e-9 && t <= ns.hi + 1e-9; }), cfg: cfg };
-      scales[ax].Y = function (v) { return MT + ph - (v - ns.lo) / (ns.hi - ns.lo) * ph; };
+      scales[ax] = { lo: ns.lo, hi: ns.hi, cfg: cfg,
+        ticks: ns.ticks.filter(function (t) { return t >= ns.lo - 1e-9 && t <= ns.hi + 1e-9; }),
+        Y: function (v) { return MT + ph - (v - ns.lo) / (ns.hi - ns.lo) * ph; } };
     });
 
-    // hatch pattern for interpolated / assumed positions
+    var hid = 'ch-hatch-' + (++uid);
     var defs = el('defs', {}, svg);
-    var pat = el('pattern', { id: 'ch-hatch', width: 5, height: 5, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
-    el('rect', { width: 5, height: 5, fill: 'rgba(255,255,255,.0)' }, pat);
-    el('line', { x1: 0, y1: 0, x2: 0, y2: 5, stroke: 'rgba(255,255,255,.55)', 'stroke-width': 2 }, pat);
+    var pat = el('pattern', { id: hid, width: 5, height: 5, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+    el('line', { x1: 0, y1: 0, x2: 0, y2: 5, stroke: 'rgba(255,255,255,.6)', 'stroke-width': 2 }, pat);
 
-    // gridlines + left axis
     var L0 = scales.left;
     L0.ticks.forEach(function (t) {
-      var y = L0.Y(t);
-      el('line', { x1: ML, x2: W - MR, y1: y, y2: y, 'class': 'axis-line' }, svg);
-      el('text', { x: ML - 7, y: y + 3, 'text-anchor': 'end', 'class': 'axis-text' }, svg).textContent = (L0.cfg.format || fmtDefault)(t);
+      var y = Math.round(L0.Y(t)) + 0.5;
+      el('line', { x1: ML, x2: W - MR, y1: y, y2: y, stroke: GRID, 'stroke-width': 1 }, svg);
+      text(svg, ML - 8, y + 4, 'end', (L0.cfg.format || fmtDefault)(t));
     });
-    if (L0.cfg.label) el('text', { x: ML - 7, y: MT - 10, 'text-anchor': 'end', 'class': 'axis-text', 'font-style': 'italic' }, svg).textContent = L0.cfg.label;
+    if (L0.cfg.label) text(svg, ML - 8, MT - 12, 'end', L0.cfg.label, { 'font-style': 'italic' });
     if (hasRight) {
       var R0 = scales.right;
-      R0.ticks.forEach(function (t) {
-        el('text', { x: W - MR + 7, y: R0.Y(t) + 3, 'text-anchor': 'start', 'class': 'axis-text' }, svg).textContent = (R0.cfg.format || fmtDefault)(t);
-      });
-      if (R0.cfg.label) el('text', { x: W - MR + 7, y: MT - 10, 'text-anchor': 'start', 'class': 'axis-text', 'font-style': 'italic' }, svg).textContent = R0.cfg.label;
+      R0.ticks.forEach(function (t) { text(svg, W - MR + 8, R0.Y(t) + 4, 'start', (R0.cfg.format || fmtDefault)(t)); });
+      if (R0.cfg.label) text(svg, W - MR + 8, MT - 12, 'start', R0.cfg.label, { 'font-style': 'italic' });
     }
-    // x labels
-    var every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(pw / 56))));
-    if (spec.x.every) every = spec.x.every;
+    var every = spec.x.every || Math.max(1, Math.ceil(n / Math.max(2, Math.floor(pw / 60))));
     labels.forEach(function (lb, i) {
       if (i % every !== 0 && i !== n - 1) return;
-      el('text', { x: X(i), y: H - MB + 16, 'text-anchor': 'middle', 'class': 'axis-text' }, svg).textContent = lb;
+      if (i === n - 1 && i % every !== 0 && (n - 1 - (Math.floor((n - 1) / every) * every)) < every / 2) return; // avoid a cramped last label
+      if (rot) text(svg, X(i) + 4, H - MB + 14, 'end', lb, { transform: 'rotate(-35 ' + (X(i) + 4) + ' ' + (H - MB + 14) + ')' });
+      else text(svg, X(i), H - MB + 18, 'middle', lb);
     });
-    // zero line when axis goes negative
-    if (L0.lo < 0) el('line', { x1: ML, x2: W - MR, y1: L0.Y(0), y2: L0.Y(0), stroke: 'var(--muted)', 'stroke-width': 1 }, svg);
+    if (L0.lo < 0) el('line', { x1: ML, x2: W - MR, y1: L0.Y(0), y2: L0.Y(0), stroke: INK, 'stroke-width': 1 }, svg);
 
-    // layers
     var ends = [];
     spec.layers.forEach(function (L) {
       var vis = L.series.filter(function (s) { return !hidden[s.key]; });
-      var base = {}; // stack base per index: pos/neg
+      var base = {};
       var nClu = L.cluster ? vis.length : 1;
       vis.forEach(function (s, si) {
         var sc = scales[s.axis || 'left'], Y = sc.Y, col = s.color;
@@ -145,7 +172,7 @@
           }
           var d = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join('L') +
             'L' + bots.reverse().map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join('L') + 'Z';
-          el('path', { d: d, fill: col, 'fill-opacity': 0.85, stroke: 'var(--white,#fff)', 'stroke-width': 0.5 }, svg);
+          el('path', { d: d, fill: col, 'fill-opacity': 0.88, stroke: '#fff', 'stroke-width': 0.6 }, svg);
           if (endLabels) ends.push({ y: Y(base[n - 1] - (s.values[n - 1] || 0) / 2), txt: (s.fmt || fmtDefault)(s.values[n - 1]), col: col });
         } else if (L.type === 'bar') {
           var bw = band * 0.72 / nClu;
@@ -157,44 +184,42 @@
               var st = base[j] || (base[j] = { pos: 0, neg: 0 });
               if (vv >= 0) { y0 = Y(st.pos); y1 = Y(st.pos + vv); st.pos += vv; } else { y0 = Y(st.neg); y1 = Y(st.neg + vv); st.neg += vv; }
             } else { y0 = Y(0); y1 = Y(vv); }
-            el('rect', { x: x0.toFixed(1), y: Math.min(y0, y1).toFixed(1), width: (L.cluster ? bw : band * 0.72).toFixed(1), height: Math.max(0.5, Math.abs(y1 - y0)).toFixed(1), fill: col, 'fill-opacity': s.opacity || 0.9 }, svg);
+            el('rect', { x: x0.toFixed(1), y: Math.min(y0, y1).toFixed(1), width: (L.cluster ? bw : band * 0.72).toFixed(1), height: Math.max(0.5, Math.abs(y1 - y0)).toFixed(1), fill: col, 'fill-opacity': s.opacity || 0.92 }, svg);
           }
         } else if (L.type === 'line' || L.type === 'dot') {
           var dd = '', open = false;
           for (var k = 0; k < n; k++) {
             var w = s.values[k];
             if (w == null) { open = false; continue; }
-            if (L.type === 'dot') { el('circle', { cx: X(k).toFixed(1), cy: Y(w).toFixed(1), r: s.r || 4, fill: col, stroke: 'var(--white,#fff)', 'stroke-width': 1.5 }, svg); continue; }
+            if (L.type === 'dot') { el('circle', { cx: X(k).toFixed(1), cy: Y(w).toFixed(1), r: s.r || 4.5, fill: col, stroke: '#fff', 'stroke-width': 1.75 }, svg); continue; }
             dd += (open ? 'L' : 'M') + X(k).toFixed(1) + ',' + Y(w).toFixed(1); open = true;
           }
           if (L.type === 'line') {
+            // white halo keeps dark lines readable over dark areas
+            var halo = el('path', { d: dd, fill: 'none', stroke: '#fff', 'stroke-opacity': 0.55, 'stroke-width': (s.width || 2) + 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
             var p = el('path', { d: dd, fill: 'none', stroke: col, 'stroke-width': s.width || 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
-            if (s.dashed) p.setAttribute('stroke-dasharray', '4,3');
+            if (s.dashed) { p.setAttribute('stroke-dasharray', '5,4'); halo.setAttribute('stroke-opacity', 0); }
             var last = s.values[n - 1];
             if (endLabels && last != null) ends.push({ y: Y(last), txt: (s.fmt || fmtDefault)(last), col: col });
           }
         }
       });
     });
-    // end labels, nudged apart
     ends.sort(function (a, b) { return a.y - b.y; });
-    for (var q = 1; q < ends.length; q++) if (ends[q].y - ends[q - 1].y < 12) ends[q].y = ends[q - 1].y + 12;
-    ends.forEach(function (o) { el('text', { x: W - MR + 5, y: o.y + 3, 'class': 'axis-text', fill: o.col, 'font-weight': 500 }, svg).textContent = o.txt; });
+    for (var q = 1; q < ends.length; q++) if (ends[q].y - ends[q - 1].y < 13) ends[q].y = ends[q - 1].y + 13;
+    ends.forEach(function (o) { text(svg, W - MR + 6, o.y + 4, 'start', o.txt, { fill: o.col, 'font-weight': 600 }); });
 
-    // hatch overlay for interpolated / assumed positions
     if (spec.hatch) {
       spec.hatch.forEach(function (h, i) {
         if (!h) return;
-        var w = band;
-        el('rect', { x: (X(i) - w / 2).toFixed(1), y: MT, width: w.toFixed(1), height: ph, fill: 'url(#ch-hatch)', 'pointer-events': 'none' }, svg);
+        el('rect', { x: (X(i) - band / 2).toFixed(1), y: MT, width: band.toFixed(1), height: ph, fill: 'url(#' + hid + ')', 'pointer-events': 'none' }, svg);
       });
     }
 
-    // hover
-    var hl = el('line', { 'class': 'hover-line', x1: 0, x2: 0, y1: MT, y2: MT + ph, style: 'display:none' }, svg);
-    var hit = el('rect', { x: ML, y: MT, width: pw, height: ph, fill: 'transparent' }, svg);
+    var hl = el('line', { x1: 0, x2: 0, y1: MT, y2: MT + ph, stroke: 'rgba(11,37,69,.45)', 'stroke-width': 1, 'stroke-dasharray': '3,3', 'data-export': 'skip', style: 'display:none;pointer-events:none' }, svg);
+    var hit = el('rect', { x: ML, y: MT, width: pw, height: ph, fill: 'transparent', 'data-export': 'skip' }, svg);
     function move(evt) {
-      var r = svg.getBoundingClientRect(), px = (evt.clientX - r.left) / r.width * W;
+      var r = svg.getBoundingClientRect(), px = (evt.clientX - r.left) * (W / r.width);
       var i = edge ? Math.round((px - ML) / pw * (n - 1)) : Math.floor((px - ML) / pw * n);
       i = Math.max(0, Math.min(n - 1, i));
       hl.setAttribute('x1', X(i)); hl.setAttribute('x2', X(i)); hl.style.display = 'block';
@@ -208,33 +233,139 @@
       });
       var note = spec.hatch && spec.hatch[i] ? '<div class="tip-row" style="opacity:.75">' + (spec.hatchNote || 'interpolated') + '</div>' : '';
       tip.innerHTML = '<strong>' + labels[i] + '</strong>' + rows + note;
-      tip.style.display = 'block'; tip.style.left = (evt.clientX + 14) + 'px'; tip.style.top = (evt.clientY + 14) + 'px';
+      tip.style.display = 'block';
+      var tw = tip.offsetWidth, th = tip.offsetHeight;
+      var left = evt.clientX + 16, top = evt.clientY + 16;
+      if (left + tw > window.innerWidth - 8) left = evt.clientX - tw - 16;
+      if (top + th > window.innerHeight - 8) top = evt.clientY - th - 16;
+      tip.style.left = Math.max(8, left) + 'px'; tip.style.top = Math.max(8, top) + 'px';
     }
     hit.addEventListener('mousemove', move);
     hit.addEventListener('click', move);
     hit.addEventListener('mouseleave', function () { tip.style.display = 'none'; hl.style.display = 'none'; });
   }
 
+  /* ───────────────────────── export ───────────────────────── */
+  function download(blobOrUrl, filename) {
+    var url = typeof blobOrUrl === 'string' ? blobOrUrl : URL.createObjectURL(blobOrUrl);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    if (typeof blobOrUrl !== 'string') setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  function csvCell(v) {
+    v = v == null ? '' : String(v);
+    return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+  function exportCSV(spec, hidden) {
+    var cols = [];
+    spec.layers.forEach(function (L) {
+      L.series.forEach(function (s) {
+        if (hidden[s.key]) return;
+        var unit = (spec[s.axis || 'left'] || {}).label;
+        cols.push({ head: s.label + (unit ? ' [' + unit + ']' : ''), vals: s.values });
+      });
+    });
+    var head = [spec.x.header || 'Year / category'].concat(cols.map(function (c) { return c.head; }));
+    if (spec.hatch) head.push('Interpolated input');
+    var lines = [head.map(csvCell).join(',')];
+    spec.x.labels.forEach(function (lb, i) {
+      var row = [lb].concat(cols.map(function (c) { var v = c.vals[i]; return v == null ? '' : +(+v).toFixed(4); }));
+      if (spec.hatch) row.push(spec.hatch[i] ? 'yes' : 'no');
+      lines.push(row.map(csvCell).join(','));
+    });
+    download(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }), 'ceud_' + slug(spec.title) + '.csv');
+  }
+
+  var STYLE_PROPS = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linejoin', 'stroke-linecap',
+    'opacity', 'fill-opacity', 'stroke-opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor'];
+  function inlineStyles(o, c) {
+    if (o.nodeType !== 1) return;
+    var cs = getComputedStyle(o);
+    STYLE_PROPS.forEach(function (p) { c.style.setProperty(p, cs.getPropertyValue(p)); });
+    for (var i = 0; i < o.children.length; i++) inlineStyles(o.children[i], c.children[i]);
+  }
+  function exportPNG(svg, opts) {
+    opts = opts || {};
+    var vb = svg.viewBox.baseVal;
+    var W = vb && vb.width ? vb.width : svg.getBoundingClientRect().width;
+    var H = vb && vb.height ? vb.height : svg.getBoundingClientRect().height;
+    var clone = svg.cloneNode(true);
+    inlineStyles(svg, clone);
+    Array.prototype.slice.call(clone.querySelectorAll('[data-export="skip"]')).forEach(function (n) { n.parentNode.removeChild(n); });
+    clone.setAttribute('xmlns', NS); clone.setAttribute('width', W); clone.setAttribute('height', H);
+    var xml = new XMLSerializer().serializeToString(clone);
+    var img = new Image();
+    img.onload = function () {
+      var scale = 2, pad = 18;
+      var c = document.createElement('canvas');
+      var ctx = c.getContext('2d');
+      var fontL = '12px ' + FONT;
+      var legend = opts.legend || [];
+      ctx.font = fontL;
+      var rows = [[]], x = 0;
+      legend.forEach(function (it) {
+        var w = ctx.measureText(it.label).width + 26;
+        if (x + w > W && rows[rows.length - 1].length) { rows.push([]); x = 0; }
+        rows[rows.length - 1].push({ it: it, x: x }); x += w;
+      });
+      var titleH = opts.title ? 30 : 0, legH = legend.length ? rows.length * 20 + 6 : 0, footH = 26;
+      var CW = W + pad * 2, CH = pad + titleH + legH + H + footH + pad / 2;
+      c.width = CW * scale; c.height = CH * scale;
+      ctx.scale(scale, scale);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, CW, CH);
+      var y = pad;
+      if (opts.title) { ctx.fillStyle = '#0B2545'; ctx.font = '600 15px ' + FONT; ctx.textBaseline = 'top'; ctx.fillText(opts.title, pad, y); y += titleH; }
+      ctx.font = fontL; ctx.textBaseline = 'middle';
+      rows.forEach(function (row, ri) {
+        row.forEach(function (r) {
+          ctx.fillStyle = r.it.color; ctx.fillRect(pad + r.x, y + ri * 20 + 5, 10, 10);
+          ctx.fillStyle = INK; ctx.fillText(r.it.label, pad + r.x + 15, y + ri * 20 + 10);
+        });
+      });
+      y += legH;
+      ctx.drawImage(img, pad, y, W, H);
+      ctx.fillStyle = '#8A9BB0'; ctx.font = '11px ' + FONT; ctx.textBaseline = 'top';
+      ctx.fillText(opts.source || 'Source: NRCan Comprehensive Energy Use Database (2023 release) · ottawavisuals.github.io/Energy/ceud', pad, y + H + 8);
+      c.toBlob(function (blob) { download(blob, (opts.filename || 'ceud_' + slug(opts.title)) + '.png'); }, 'image/png');
+    };
+    img.onerror = function () { alert('Could not render this chart as an image.'); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+  }
+  function actionButtons(onCSV, onPNG) {
+    injectCSS();
+    var box = document.createElement('span');
+    box.className = 'chart-actions';
+    [['CSV', 'Download this chart’s data as CSV', onCSV], ['PNG', 'Download this chart as an image (PNG)', onPNG]].forEach(function (b) {
+      if (!b[2]) return;
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'chart-act'; btn.textContent = b[0]; btn.title = b[1]; btn.setAttribute('aria-label', b[1]);
+      btn.addEventListener('click', b[2]);
+      box.appendChild(btn);
+    });
+    return box;
+  }
+
+  /* ───────────────────────── mount ───────────────────────── */
   function mount(container, spec) {
+    injectCSS();
     var tip = document.getElementById('chart-tip');
     if (!tip) { tip = document.createElement('div'); tip.id = 'chart-tip'; tip.className = 'chart-tip'; document.body.appendChild(tip); }
-    // auto colours + keys
     var ci = 0;
     spec.layers.forEach(function (L) {
-      L.series.forEach(function (s, i) {
+      L.series.forEach(function (s) {
         if (!s.color) s.color = PAL[ci++ % PAL.length];
         if (!s.key) s.key = s.label;
       });
     });
     var hidden = {};
     container.innerHTML = '';
-    var legend = null;
-    if (spec.legend !== false) {
-      legend = document.createElement('div');
-      legend.className = 'chart-legend-inline';
-      legend.style.marginBottom = '8px';
-      container.appendChild(legend);
-    }
+    var head = document.createElement('div');
+    head.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px;flex-wrap:wrap';
+    var legend = document.createElement('div');
+    legend.className = 'chart-legend-inline';
+    head.appendChild(legend);
+    container.appendChild(head);
     var cw = document.createElement('div');
     cw.className = 'cw';
     cw.style.height = (spec.height || 280) + 'px';
@@ -247,8 +378,19 @@
       note.textContent = spec.hatchNote;
       container.appendChild(note);
     }
-    function redraw() { draw(svg, spec, hidden, tip); }
-    if (legend) {
+    function legendItems() {
+      var out = [];
+      spec.layers.forEach(function (L) { L.series.forEach(function (s) { if (!hidden[s.key]) out.push({ label: s.label, color: s.color }); }); });
+      return out;
+    }
+    head.appendChild(actionButtons(
+      function () { exportCSV(spec, hidden); },
+      function () { exportPNG(svg, { title: spec.title, legend: legendItems() }); }
+    ));
+    var curW = 0;
+    function redraw() { draw(svg, spec, hidden, tip); curW = Math.round(cw.clientWidth); }
+    if (spec.legend === false) legend.style.display = 'none';
+    else {
       spec.layers.forEach(function (L) {
         L.series.forEach(function (s) {
           var it = document.createElement('span');
@@ -264,8 +406,15 @@
       });
     }
     redraw();
+    if (typeof ResizeObserver !== 'undefined') {
+      var t = null;
+      new ResizeObserver(function () {
+        if (Math.abs(Math.round(cw.clientWidth) - curW) < 2) return;
+        clearTimeout(t); t = setTimeout(redraw, 60);
+      }).observe(cw);
+    }
     return { redraw: redraw, svg: svg };
   }
 
-  root.CeudCharts = { mount: mount, PAL: PAL };
+  root.CeudCharts = { mount: mount, exportPNG: exportPNG, actionButtons: actionButtons, download: download, PAL: PAL };
 })(window);

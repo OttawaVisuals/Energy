@@ -32,7 +32,7 @@ Python/ceud_etl.py        # scrapes NRCan CEUD HTML tables (cached in
 CEUD is updated by NRCan roughly annually — refresh is manual (rerun the ETL
 when a new data year appears; no scheduled workflow).
 
-## Ontario residential deep-dive (built locally 2026-12-08, not yet published)
+## Ontario residential deep-dive (published 2026-12-08)
 
 Added to `ceud.html` for **Residential + Ontario** only: a section of 38 charts in
 five parts (stock & size, heating, cooling & hot water, appliances, emissions &
@@ -92,3 +92,5 @@ different numbering, so other regions must be mapped by title, not number.
 **Open:** publish (`res_on_detail.json` + `ceud.html` + `assets/ceud-charts.js` to
 `gh-pages`); "why energy changed" bridge chart not built; other provinces and sectors;
 confirm Canadian ENERGY STAR thresholds; investigate the 1.37 thermal-need ratio.
+
+**Review fixes (2026-12-08):** charts draw at real pixel width (no stretched text; hover maps to the right year); thermal-need, system-share, emissions and end-use panels are 2×2; every chart has CSV and PNG export; colours: fossil = orange/red/brown, electricity/heat pump = blue/green, wood = dark green. Older sections: "Where the energy goes" is two separate donuts; region small multiples show energy (or GHG) per household; ranked bars show total and per household side by side (Canada as a grey reference on per-household only). Still stretched: the older trend/equipment charts (`preserveAspectRatio="none"`).

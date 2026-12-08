@@ -120,11 +120,13 @@ main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
 /* ── Chart wrappers ── */
 .cw{position:relative;width:100%}
 .cw-xl{height:340px}
-.cw-donut{height:380px}
+.cw-donut{height:300px}
+.donut-panel .chart-legend-inline{justify-content:center;margin-top:.4rem}
+.donut-pct{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;fill:#fff;pointer-events:none}
 .cw svg{width:100%;height:100%;display:block;overflow:visible}
 .chart-tip{display:none;position:fixed;background:rgba(11,37,69,0.94);color:#fff;font-size:12px;font-family:Inter,sans-serif;padding:8px 12px;border-radius:6px;pointer-events:none;z-index:200;line-height:1.6;white-space:nowrap}
 .chart-tip .tip-row{display:flex;align-items:center;gap:6px}
-.chart-tip .tip-dot{width:7px;height:7px;border-radius:2px;flex:none;display:inline-block}
+.chart-tip .tip-dot{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block;box-shadow:0 0 0 1px rgba(255,255,255,.9)}
 .hover-line{stroke:rgba(11,37,69,.35);stroke-width:1;stroke-dasharray:3,3;pointer-events:none}
 .axis-line{stroke:var(--border);stroke-width:1}
 .axis-text{font-family:'Inter',sans-serif;font-size:10px;fill:var(--muted)}
@@ -155,6 +157,8 @@ footer a:hover{color:var(--amber2)}
 .csv-btn:hover{border-color:var(--navy);color:var(--navy)}
 
 /* ── Multi-chart grids ── */
+.on-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+@media(max-width:820px){.on-grid2{grid-template-columns:1fr}}
 .chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-bottom:1rem}
 .chart-grid .card{margin-bottom:0}
 .mini-card-title{font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem}
@@ -323,10 +327,17 @@ footer a:hover{color:var(--amber2)}
           </div>
         </div>
       </div>
-      <div class="cw cw-donut"><svg id="donut-svg" viewBox="0 0 480 380"></svg></div>
-      <div style="display:flex;gap:24px;flex-wrap:wrap;justify-content:center">
-        <div class="chart-legend-inline" id="donut-legend-inner"></div>
-        <div class="chart-legend-inline" id="donut-legend-outer"></div>
+      <div class="donut-pair on-grid2">
+        <div class="donut-panel" id="donut-panel-1">
+          <div class="mini-card-title" id="donut-title-1"></div>
+          <div class="cw cw-donut"><svg id="donut-svg" viewBox="0 0 400 300"></svg></div>
+          <div class="chart-legend-inline" id="donut-legend-inner"></div>
+        </div>
+        <div class="donut-panel" id="donut-panel-2">
+          <div class="mini-card-title" id="donut-title-2"></div>
+          <div class="cw cw-donut"><svg id="donut-svg-2" viewBox="0 0 400 300"></svg></div>
+          <div class="chart-legend-inline" id="donut-legend-outer"></div>
+        </div>
       </div>
       <p class="note" id="donut-note"></p>
       <details class="data-details" data-mode="advanced">
@@ -352,7 +363,7 @@ footer a:hover{color:var(--amber2)}
 
     <div class="card" data-mode="advanced">
       <div class="card-title" id="compare-bar-title">Ranked comparison</div>
-      <div style="overflow-x:auto"><svg id="compare-bar-svg" style="min-width:560px;width:100%;display:block"></svg></div>
+      <div id="compare-bar-wrap" class="on-grid2"></div>
       <p class="note" id="compare-bar-note"></p>
       <details class="data-details">
         <summary>View underlying data</summary>
@@ -489,7 +500,7 @@ footer a:hover{color:var(--amber2)}
       <div class="card">
         <div class="card-title">How much heat each archetype needs, 2023</div>
         <p class="note" style="margin:-.4rem 0 .6rem">Bars: GJ per home (left axis). Dots: GJ per m² (right axis). Older homes need more heat per m²; larger homes need more per home.</p>
-        <div id="on-need-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1rem"></div>
+        <div id="on-need-grid" class="on-grid2"></div>
         <details class="data-details" data-mode="advanced">
           <summary>How this is calculated</summary>
           <p class="note"><b>Source:</b> CEUD Ontario residential Table 32 (gross output thermal requirement, GJ per household) and Table 33 (GJ per m²), by building type and construction period. <b>Caveat:</b> this is NRCan's modelled heat <i>need</i>, not metered fuel. Summed over all homes it is about 37% above NRCan's own space-heating energy for the same year, and NRCan does not document why. The thermal need barely changes from year to year, so only 2023 is shown. 2016–20 and 2021+ values look assumed (see the size chart above).</p>
@@ -509,7 +520,7 @@ footer a:hover{color:var(--amber2)}
 
       <div class="card">
         <div class="card-title">What heats Ontario homes: share of heating systems</div>
-        <div id="on-sys-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1rem"></div>
+        <div id="on-sys-grid" class="on-grid2"></div>
         <p class="note">Share of homes by main heating system type, 2000–2023. Dual systems (wood with electric, oil with electric and so on) are grouped under "Wood, other, dual".</p>
         <details class="data-details" data-mode="advanced">
           <summary>How this is calculated</summary>
@@ -688,7 +699,7 @@ footer a:hover{color:var(--amber2)}
 
       <div class="card">
         <div class="card-title">Emissions by building type, including electricity</div>
-        <div id="on-ghg-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1rem"></div>
+        <div id="on-ghg-grid" class="on-grid2"></div>
         <p class="note">Single-detached homes produce 68% of Ontario's residential emissions (2023). Each panel has its own scale. Hatched years use an interpolated grid factor.</p>
         <details class="data-details" data-mode="advanced">
           <summary>How this is calculated</summary>
@@ -698,7 +709,7 @@ footer a:hover{color:var(--amber2)}
 
       <div class="card">
         <div class="card-title">What the energy is used for, by building type</div>
-        <div id="on-eu-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1rem"></div>
+        <div id="on-eu-grid" class="on-grid2"></div>
         <p class="note">Share of each building type's energy by end-use. Space heating is 65% of single-detached energy, 58% of single-attached and 51% of apartments (2023). Mobile homes (80%) are a very small group.</p>
         <details class="data-details" data-mode="advanced">
           <summary>How this is calculated</summary>
@@ -771,7 +782,7 @@ var DIM_LABELS = {
   building_type:{apartments:'Apartments',mobile_homes:'Mobile homes',single_attached:'Single-attached',single_detached:'Single-detached'}
 };
 var DIM_COLORS = {
-  energy_source:{electricity:'#378ADD',heating_oil:'#B33A2E',natural_gas:'#E8A124',other:'#533AB7',wood:'#1A7A55'},
+  energy_source:{electricity:'#378ADD',heating_oil:'#B33A2E',natural_gas:'#E8801A',other:'#8C5A0E',wood:'#6B8E23'},
   end_use:{space_heating:'#B33A2E',water_heating:'#E8A124',appliances:'#378ADD',lighting:'#533AB7',space_cooling:'#1A7A55'},
   building_type:{single_detached:'#0B2545',single_attached:'#3D6FB4',apartments:'#7FA8D9',mobile_homes:'#C8881A'}
 };
@@ -835,11 +846,11 @@ var HEAT_GROUPS = {
 };
 var HEAT_GROUP_ORDER = ['other','wood','heating_oil','electric','natural_gas','heat_pump'];
 var HEAT_GROUP_LABELS = {heat_pump:'Heat pump',electric:'Electric baseboard',natural_gas:'Natural gas',heating_oil:'Heating oil',wood:'Wood',other:'Other'};
-var HEAT_GROUP_COLORS = {heat_pump:'#E8A124',electric:'#533AB7',natural_gas:'#378ADD',heating_oil:'#B33A2E',wood:'#1A7A55',other:'#8A9BB0'};
+var HEAT_GROUP_COLORS = {heat_pump:'#1A7A55',electric:'#378ADD',natural_gas:'#E8801A',heating_oil:'#B33A2E',wood:'#6B8E23',other:'#8C5A0E'};
 
 var APPLIANCE_SEGMENTS = ['refrigerator','range','clothes_washer','clothes_dryer','dishwasher','freezer','other_appliances'];
 var APPLIANCE_LABELS = {refrigerator:'Refrigerators',range:'Ranges',clothes_washer:'Clothes washers',clothes_dryer:'Clothes dryers',dishwasher:'Dishwashers',freezer:'Freezers',other_appliances:'Other appliances'};
-var APPLIANCE_COLORS = {refrigerator:'#378ADD',range:'#B33A2E',clothes_washer:'#E8A124',clothes_dryer:'#C8881A',dishwasher:'#533AB7',freezer:'#1A7A55',other_appliances:'#8A9BB0'};
+var APPLIANCE_COLORS = {refrigerator:'#4C6A92',range:'#A06B6B',clothes_washer:'#8A7BB0',clothes_dryer:'#B5A36A',dishwasher:'#5B8C85',freezer:'#8FA7C6',other_appliances:'#B4B2A9'};
 
 var advancedLoading = false;
 /* Bumped on every sector/region switch; async callbacks (loadRegion,
@@ -1335,7 +1346,7 @@ function drawOntarioStockSize(d){
   });
   CeudCharts.mount(document.getElementById('on-size-arch'),{
     title:'Average home size by archetype, 2023', desc:'Clustered bars by construction period and building type, square metres',
-    x:{labels:ON_VINT_LABELS,every:1}, left:{label:'m² per home',min:0,format:function(t){return Math.round(t);}}, height:300,
+    x:{labels:ON_VINT_LABELS,every:1,rotate:true}, left:{label:'m² per home',min:0,format:function(t){return Math.round(t);}}, height:300,
     hatch:A.vintages.map(function(_,v){ return v>=nv-2; }),
     hatchNote:'Hatched: NRCan gives 2016–20 and 2021+ homes the same average size in every building type (e.g. 232 m² for both single-detached periods), so the newest periods look assumed rather than measured.',
     layers:[{type:'bar',cluster:true,series:ser}]
@@ -1358,7 +1369,7 @@ function onPanel(parent,title){
   parent.appendChild(w);
   return w.lastChild;
 }
-var ON_SYS_COLORS = {'Natural gas':'#E8A124','Heating oil':'#B33A2E','Electric':'#378ADD','Heat pump':'#1A7A55','Wood, other, dual':'#8A9BB0'};
+var ON_SYS_COLORS = {'Natural gas':'#E8801A','Heating oil':'#B33A2E','Electric':'#378ADD','Heat pump':'#1A7A55','Wood, other, dual':'#8A9BB0'};
 function onSysGroup(label){
   var dual = label.indexOf('/')>=0;
   if(label.indexOf('Natural Gas')===0 && !dual) return 'Natural gas';
@@ -1381,7 +1392,7 @@ function drawOntarioHeating(d){
     var dots=A.vintages.map(function(_,v){ return st[v][iy]>0 ? m2[v][iy] : null; });
     CeudCharts.mount(onPanel(needGrid,ON_TYPE_LABELS[t]),{
       title:'Heat need per home and per m², '+ON_TYPE_LABELS[t], desc:'Bars GJ per home, dots GJ per square metre, by construction period, 2023',
-      x:{labels:ON_VINT_LABELS.map(function(l){ return l.replace('Before 1946','<1946'); }),every:1}, legend:false, height:240,
+      x:{labels:ON_VINT_LABELS.map(function(l){ return l.replace('Before 1946','<1946'); }),every:1,rotate:true}, legend:false, height:280,
       left:{label:'GJ / home',min:0,format:function(x){return Math.round(x);}},
       right:{label:'GJ / m²',min:0,format:function(x){return x.toFixed(2);}},
       layers:[{type:'bar',series:[{label:'GJ per home',color:ON_TYPE_COLORS[t]==='#7FA8D9'?'#7FA8D9':ON_TYPE_COLORS[t],values:bars,axis:'left',fmt:function(x){return x.toFixed(0)+' GJ';}}]},
@@ -1404,7 +1415,7 @@ function drawOntarioHeating(d){
   shareBox.innerHTML='<div class="mini-card-title" style="margin-top:1rem">Share of floor space vs share of heating energy, 2023</div><div></div>';
   CeudCharts.mount(shareBox.lastChild,{
     title:'Share of floor space and of heating energy by construction period, 2023', desc:'Clustered bars, percent',
-    x:{labels:ON_VINT_LABELS,every:1}, height:260, left:{label:'% of total',min:0,format:pct},
+    x:{labels:ON_VINT_LABELS,every:1,rotate:true}, height:280, left:{label:'% of total',min:0,format:pct},
     layers:[{type:'bar',cluster:true,series:[
       {label:'Share of floor space',color:'#8A9BB0',values:fl23.map(function(v){return v/flTot*100;}),fmt:function(x){return x.toFixed(1)+'%';}},
       {label:'Share of heating energy',color:'#B33A2E',values:en23.map(function(v){return v/enTot*100;}),fmt:function(x){return x.toFixed(1)+'%';}}
@@ -1423,7 +1434,7 @@ function drawOntarioHeating(d){
     var tot=years.map(function(_,i){ return groupsOrder.reduce(function(s,k){ return s+g[k][i]; },0); });
     CeudCharts.mount(onPanel(sysGrid,ON_TYPE_LABELS[t]),{
       title:'Heating system share, '+ON_TYPE_LABELS[t], desc:'Stacked area, percent of homes, 2000 to 2023',
-      x:{labels:labels}, legend:t==='single_detached', height:240, left:{label:'% of homes',min:0,max:100,format:pct},
+      x:{labels:labels}, legend:t==='single_detached', height:280, left:{label:'% of homes',min:0,max:100,format:pct},
       layers:[{type:'area',stack:'s',series:groupsOrder.map(function(k){
         return {label:k,color:ON_SYS_COLORS[k],values:g[k].map(function(v,i){return tot[i]?v/tot[i]*100:null;}),fmt:function(x){return x.toFixed(1)+'%';}};
       })}]
@@ -1431,7 +1442,7 @@ function drawOntarioHeating(d){
     hpSeries.push({label:ON_TYPE_LABELS[t],color:ON_TYPE_COLORS[t],values:g['Heat pump'].map(function(v,i){return tot[i]?v/tot[i]*100:null;}),fmt:function(x){return x.toFixed(1)+'%';}});
     g['Heat pump'].forEach(function(v,i){ allHP[i]+=v; allTot[i]+=tot[i]; });
   });
-  hpSeries.push({label:'All Ontario homes',color:'#B33A2E',width:3,values:allHP.map(function(v,i){return allTot[i]?v/allTot[i]*100:null;}),fmt:function(x){return x.toFixed(1)+'%';}});
+  hpSeries.push({label:'All Ontario homes',color:'#1A7A55',width:3,values:allHP.map(function(v,i){return allTot[i]?v/allTot[i]*100:null;}),fmt:function(x){return x.toFixed(1)+'%';}});
   CeudCharts.mount(document.getElementById('on-hp-share'),{
     title:'Heat pump share of homes', desc:'Lines by building type, percent of homes with a heat pump as main system',
     x:{labels:labels}, left:{label:'% of homes',min:0,format:function(x){return x.toFixed(0)+'%';}}, height:280,
@@ -1441,9 +1452,9 @@ function drawOntarioHeating(d){
   /* 4) space heating energy by system (T8) with HDD index */
   var s8=onSec(d,8,'Energy Use by System Type');
   var groups=[
-    {label:'Gas, normal efficiency',color:'#8C5A0E',test:function(l){return l.indexOf('Natural Gas')===0&&l.indexOf('/')<0&&l.indexOf('Normal')>0;}},
-    {label:'Gas, medium efficiency',color:'#E8A124',test:function(l){return l.indexOf('Natural Gas')===0&&l.indexOf('/')<0&&l.indexOf('Medium')>0;}},
-    {label:'Gas, high efficiency',color:'#F4CE7A',test:function(l){return l.indexOf('Natural Gas')===0&&l.indexOf('/')<0&&l.indexOf('High')>0;}},
+    {label:'Gas, normal efficiency',color:'#C2570C',test:function(l){return l.indexOf('Natural Gas')===0&&l.indexOf('/')<0&&l.indexOf('Normal')>0;}},
+    {label:'Gas, medium efficiency',color:'#E8801A',test:function(l){return l.indexOf('Natural Gas')===0&&l.indexOf('/')<0&&l.indexOf('Medium')>0;}},
+    {label:'Gas, high efficiency',color:'#F4B860',test:function(l){return l.indexOf('Natural Gas')===0&&l.indexOf('/')<0&&l.indexOf('High')>0;}},
     {label:'Heating oil',color:'#B33A2E',test:function(l){return l.indexOf('Heating Oil')===0&&l.indexOf('/')<0;}},
     {label:'Electric',color:'#378ADD',test:function(l){return l==='Electric';}},
     {label:'Heat pump',color:'#1A7A55',test:function(l){return l==='Heat Pump';}},
@@ -1480,7 +1491,7 @@ function drawOntarioHeating(d){
   /* 6) assumed efficiencies (T26), 2023 snapshot as simple bars */
   var effBox=document.getElementById('on-eff'); effBox.innerHTML='';
   var effRows=onSec(d,26,'Heating System Stock Efficiencies by System Type');
-  var effColor={'Natural gas':'#E8A124','Heating oil':'#B33A2E','Electric':'#378ADD','Heat pump':'#1A7A55','Wood, other, dual':'#8A9BB0'};
+  var effColor={'Natural gas':'#E8801A','Heating oil':'#B33A2E','Electric':'#378ADD','Heat pump':'#1A7A55','Wood, other, dual':'#8A9BB0'};
   effRows.forEach(function(r){
     var v=r.values[iy]; if(v==null) return;
     var col=effColor[onSysGroup(r.label)];
@@ -1526,7 +1537,7 @@ function drawOntarioCoolWater(d){
     x:{labels:labels}, left:{label:'thousand units',min:0,format:thou}, right:{label:'% of homes',min:0,max:100,format:pct}, height:300,
     layers:[{type:'bar',cluster:true,series:[
         {label:'Central units',color:'#378ADD',values:stkCen,axis:'left',fmt:function(x){return thou(x)+'k';}},
-        {label:'Room units',color:'#E8A124',values:stkRoom,axis:'left',fmt:function(x){return thou(x)+'k';}}]},
+        {label:'Room units',color:'#7FA8D9',values:stkRoom,axis:'left',fmt:function(x){return thou(x)+'k';}}]},
       {type:'line',series:[{label:'% of homes with central AC (one per home assumed)',color:'#0B2545',axis:'right',width:2.5,
         values:stkCen.map(function(v,i){return hs[i]?v/hs[i]*100:null;}),fmt:function(x){return x.toFixed(1)+'%';}}]}]
   });
@@ -1544,7 +1555,7 @@ function drawOntarioCoolWater(d){
   /* water heater fuel share (stock) */
   var wh=onSec(d,28,'Water Heater Stock by Energy Source');
   var whGroups=[
-    {label:'Natural gas',color:'#E8A124',test:function(l){return l==='Natural Gas';}},
+    {label:'Natural gas',color:'#E8801A',test:function(l){return l==='Natural Gas';}},
     {label:'Electricity',color:'#378ADD',test:function(l){return l==='Electricity';}},
     {label:'Heating oil',color:'#B33A2E',test:function(l){return l==='Heating Oil';}},
     {label:'Wood, steam, other',color:'#8A9BB0',test:null}
@@ -1561,7 +1572,7 @@ function drawOntarioCoolWater(d){
   });
   /* water heating energy by fuel + GJ per household */
   var we=onSec(d,10,'Energy Use by Energy Source'), gjhh=onRowAny(d,10,'Energy Intensity (GJ/household)');
-  var weCol={'Natural Gas':'#E8A124','Electricity':'#378ADD','Heating Oil':'#B33A2E','Other':'#8A9BB0','Wood':'#1A7A55'};
+  var weCol={'Natural Gas':'#E8801A','Electricity':'#378ADD','Heating Oil':'#B33A2E','Other':'#8C5A0E','Wood':'#6B8E23'};
   CeudCharts.mount(document.getElementById('on-wh-energy'),{
     title:'Water heating energy by fuel and per household', desc:'Stacked area in PJ with a line of GJ per household on the right axis',
     x:{labels:labels}, left:{label:'PJ',min:0,format:function(x){return Math.round(x);}}, right:{label:'GJ / household',min:0,format:function(x){return Math.round(x);}}, height:280,
@@ -1571,7 +1582,7 @@ function drawOntarioCoolWater(d){
 }
 
 /* ── Ontario deep-dive: appliances ── */
-var ON_APP_COLORS = {'Refrigerator':'#378ADD','Freezer':'#7FA8D9','Dishwasher':'#1A7A55','Clothes Washer':'#533AB7','Clothes Dryer':'#E8A124','Range':'#B33A2E','Other Appliances':'#8A9BB0'};
+var ON_APP_COLORS = {'Refrigerator':'#4C6A92','Freezer':'#8FA7C6','Dishwasher':'#5B8C85','Clothes Washer':'#8A7BB0','Clothes Dryer':'#B5A36A','Range':'#A06B6B','Other Appliances':'#B4B2A9'};
 var ON_APP_SIX = ['Refrigerator','Freezer','Dishwasher','Clothes Washer','Clothes Dryer','Range'];
 function drawOntarioAppliances(d){
   var years=d.meta.years, labels=years.map(String), n=years.length, iy=n-1;
@@ -1598,7 +1609,7 @@ function drawOntarioAppliances(d){
     x:{labels:labels}, left:{label:'thousand units',min:0,format:thou}, right:{label:'% that burn gas',min:0,max:20,format:function(x){return x.toFixed(0)+'%';}}, height:300,
     layers:[{type:'bar',cluster:true,series:[
         {label:'Gas ranges',color:'#B33A2E',values:gasR,axis:'left',fmt:function(x){return thou(x)+'k';}},
-        {label:'Gas dryers',color:'#E8A124',values:gasD,axis:'left',fmt:function(x){return thou(x)+'k';}}]},
+        {label:'Gas dryers',color:'#E8801A',values:gasD,axis:'left',fmt:function(x){return thou(x)+'k';}}]},
       {type:'line',series:[
         {label:'Gas share of ranges',color:'#7A1F17',axis:'right',values:gasR.map(function(v,i){return stock['Range'][i]?v/stock['Range'][i]*100:null;}),fmt:function(x){return x.toFixed(1)+'%';}},
         {label:'Gas share of dryers',color:'#8C5A0E',axis:'right',values:gasD.map(function(v,i){return stock['Clothes Dryer'][i]?v/stock['Clothes Dryer'][i]*100:null;}),fmt:function(x){return x.toFixed(1)+'%';}}]}]
@@ -1662,7 +1673,7 @@ function drawOntarioEmissions(d){
   var hatchNote='Hatched years use an interpolated Ontario grid factor (published: 2005, 2010, 2015, 2019–2023).';
   var fuels=['Electricity','Natural Gas','Heating Oil','Other'];
   var fuelLabel={'Electricity':'Electricity','Natural Gas':'Natural gas','Heating Oil':'Heating oil','Other':'Other (propane etc.)'};
-  var fuelColor={'Electricity':'#378ADD','Natural Gas':'#E8A124','Heating Oil':'#B33A2E','Other':'#8A9BB0'};
+  var fuelColor={'Electricity':'#378ADD','Natural Gas':'#E8801A','Heating Oil':'#B33A2E','Other':'#8C5A0E'};
   function mt(x){ return x.toFixed(2)+' Mt'; }
   function sumTypes(f){ return years.map(function(_,i){ return types.reduce(function(s,t){ return s+G[t][f][i]; },0); }); }
   CeudCharts.mount(document.getElementById('on-ghg-total'),{
@@ -1674,7 +1685,7 @@ function drawOntarioEmissions(d){
   types.forEach(function(t,k){
     CeudCharts.mount(onPanel(gGrid,ON_TYPE_LABELS[t]),{
       title:'Emissions, '+ON_TYPE_LABELS[t], desc:'Stacked area in Mt CO2e by fuel including electricity',
-      x:{labels:labels}, legend:k===0, height:240, hatch:hatch, left:{label:'Mt CO₂e',min:0,format:function(x){return x<10?x.toFixed(1):Math.round(x);}},
+      x:{labels:labels}, legend:k===0, height:280, hatch:hatch, left:{label:'Mt CO₂e',min:0,format:function(x){return x<10?x.toFixed(1):Math.round(x);}},
       layers:[{type:'area',stack:'g',series:fuels.map(function(f){ return {label:fuelLabel[f],color:fuelColor[f],values:G[t][f],fmt:mt}; })}]
     });
   });
@@ -1688,7 +1699,7 @@ function drawOntarioEmissions(d){
     var tot=years.map(function(_,i){ return euKeys.reduce(function(s,e){ return s+(by[e][i]||0); },0); });
     CeudCharts.mount(onPanel(euGrid,ON_TYPE_LABELS[t]),{
       title:'End-use share, '+ON_TYPE_LABELS[t], desc:'Stacked area, percent of energy by end-use',
-      x:{labels:labels}, legend:k===0, height:240, left:{label:'% of energy',min:0,max:100,format:function(x){return x.toFixed(0)+'%';}},
+      x:{labels:labels}, legend:k===0, height:280, left:{label:'% of energy',min:0,max:100,format:function(x){return x.toFixed(0)+'%';}},
       layers:[{type:'area',stack:'e',series:euKeys.map(function(e){ return {label:e,color:euColor[e],values:by[e].map(function(v,i){return tot[i]?(v||0)/tot[i]*100:null;}),fmt:function(x){return x.toFixed(1)+'%';}}; })}]
     });
   });
@@ -2021,139 +2032,98 @@ function renderBreakdown(){
   var innerTotal = 0;
   if(!crossTabAvailable) dimCats.forEach(function(c){ var v=innerVals.all[c]; if(v!=null) innerTotal+=v; });
 
-  var svg = document.getElementById('donut-svg');
-  var W=ceudChartWidth(svg,480),H=380,cx=window.innerWidth<=700?W/2:180,cy=190;
-  svg.setAttribute('viewBox','0 0 '+W+' '+H);
-  svg.innerHTML='';
-  var svgns='http://www.w3.org/2000/svg';
-  function el(tag,attrs){ var e=document.createElementNS(svgns,tag); for(var k in attrs) e.setAttribute(k,attrs[k]); return e; }
+  // two independent full donuts side by side (left: selected dimension, right: outer dimension)
+  var dimTotals = {};
+  dimCats.forEach(function(c){
+    var s = 0, any = false;
+    if(crossTabAvailable){ btCats.forEach(function(bt){ var v=innerVals[bt][c]; if(v!=null){ s+=v; any=true; } }); }
+    else { var v1=innerVals.all[c]; if(v1!=null){ s=v1; any=true; } }
+    dimTotals[c] = any ? s : null;
+  });
 
-  var legOuter = document.getElementById('donut-legend-outer');
   if(outerTotal<=0){
-    svg.innerHTML = '<text x="'+(W/2)+'" y="'+(H/2)+'" text-anchor="middle" class="axis-text">No data for '+year+'</text>';
+    ['donut-svg','donut-svg-2'].forEach(function(id){
+      var s = document.getElementById(id);
+      s.innerHTML = '<text x="50%" y="50%" text-anchor="middle" class="axis-text">No data for '+year+'</text>';
+    });
     document.getElementById('donut-note').textContent='';
     document.getElementById('donut-legend-inner').innerHTML='';
-    legOuter.innerHTML='';
+    document.getElementById('donut-legend-outer').innerHTML='';
     document.getElementById('donut-table').innerHTML='';
     return;
   }
 
-  var ringScale=window.innerWidth<=700?Math.min(1,(W-24)/300):1;
-  var rOuterIn=118*ringScale, rOuterOut=150*ringScale;
-  var rInnerIn = (hasOuter ? 70 : 90)*ringScale, rInnerOut = (hasOuter ? 112 : 150)*ringScale;
-
-  function polar(cx,cy,r,angle){ return [cx + r*Math.cos(angle), cy + r*Math.sin(angle)]; }
-  function ringPath(cx,cy,rIn,rOut,a0,a1){
-    var large = (a1-a0) > Math.PI ? 1 : 0;
-    var p1=polar(cx,cy,rOut,a0), p2=polar(cx,cy,rOut,a1), p3=polar(cx,cy,rIn,a1), p4=polar(cx,cy,rIn,a0);
-    return 'M'+p1[0].toFixed(2)+','+p1[1].toFixed(2)+
-      ' A'+rOut+','+rOut+' 0 '+large+' 1 '+p2[0].toFixed(2)+','+p2[1].toFixed(2)+
-      ' L'+p3[0].toFixed(2)+','+p3[1].toFixed(2)+
-      ' A'+rIn+','+rIn+' 0 '+large+' 0 '+p4[0].toFixed(2)+','+p4[1].toFixed(2)+' Z';
-  }
-
-  var tip = document.getElementById('chart-tip');
-  var startAngle = -Math.PI/2;
-  var a = startAngle;
-  var innerTotalCombined = {}; dimCats.forEach(function(c){innerTotalCombined[c]=0});
-
-  btCats.forEach(function(bt){
-    var ov = outerVals[bt];
-    if(ov==null || ov<=0){ return; }
-    var span = ov/outerTotal * Math.PI*2;
-    var a0=a, a1=a+span;
-    if(hasOuter){
-      var outerPath = el('path',{d:ringPath(cx,cy,rOuterIn,rOuterOut,a0,a1), fill:dimColor(d3,bt), class:'donut-seg'});
-      outerPath.addEventListener('mousemove', function(evt){
-        tip.innerHTML = '<div class="tip-row"><span class="tip-dot" style="background:'+dimColor(d3,bt)+'"></span>'+dimValLabel(d3,bt)+': '+fmtNum(ov,1)+' '+unitLabel()+' ('+fmtNum(ov/outerTotal*100,0)+'%)</div>';
+  function drawDonut(svgId, legendId, titleId, key, cats, vals){
+    var svg = document.getElementById(svgId);
+    var W = ceudChartWidth(svg,400), H = 300, cx = W/2, cy = H/2;
+    var R = Math.min(W/2-12, H/2-8), rIn = R*0.58;
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    svg.innerHTML = '';
+    var svgns = 'http://www.w3.org/2000/svg';
+    function el(tag,attrs){ var e=document.createElementNS(svgns,tag); for(var k in attrs) e.setAttribute(k,attrs[k]); return e; }
+    function polar(r,ang){ return [cx + r*Math.cos(ang), cy + r*Math.sin(ang)]; }
+    function ring(a0,a1){
+      var large = (a1-a0) > Math.PI ? 1 : 0;
+      var p1=polar(R,a0), p2=polar(R,a1), p3=polar(rIn,a1), p4=polar(rIn,a0);
+      return 'M'+p1[0].toFixed(2)+','+p1[1].toFixed(2)+' A'+R+','+R+' 0 '+large+' 1 '+p2[0].toFixed(2)+','+p2[1].toFixed(2)+
+        ' L'+p3[0].toFixed(2)+','+p3[1].toFixed(2)+' A'+rIn+','+rIn+' 0 '+large+' 0 '+p4[0].toFixed(2)+','+p4[1].toFixed(2)+' Z';
+    }
+    var total = 0;
+    cats.forEach(function(c){ if(vals[c]!=null && vals[c]>0) total += vals[c]; });
+    document.getElementById(titleId).textContent = 'By '+dimTitle(key).toLowerCase();
+    var leg = document.getElementById(legendId);
+    leg.innerHTML = '';
+    if(total<=0) return;
+    var tip = document.getElementById('chart-tip');
+    var a = -Math.PI/2;
+    cats.forEach(function(c){
+      var v = vals[c];
+      if(v==null || v<=0) return;
+      var span = v/total*Math.PI*2, a0=a, a1=a+span;
+      var col = dimColor(key,c);
+      var p = el('path',{d:ring(a0, Math.min(a1, a0+Math.PI*2-0.0001)), fill:col, class:'donut-seg','data-label':dimValLabel(key,c)});
+      p.addEventListener('mousemove', function(evt){
+        tip.innerHTML = '<div class="tip-row"><span class="tip-dot" style="background:'+col+'"></span>'+dimValLabel(key,c)+': '+fmtNum(v,1)+' '+unitLabel()+' ('+fmtNum(v/total*100,0)+'%)</div>';
         tip.style.display='block'; tip.style.left=(evt.clientX+14)+'px'; tip.style.top=(evt.clientY+14)+'px';
       });
-      outerPath.addEventListener('mouseleave', function(){ tip.style.display='none'; });
-      svg.appendChild(outerPath);
-    }
-
-    if(crossTabAvailable){
-      // inner subdivisions within this outer bucket's angular span, proportional to its total
-      var btSum = 0;
-      dimCats.forEach(function(c){ var v=innerVals[bt][c]; if(v!=null) btSum += v; });
-      var ia = a0;
-      dimCats.forEach(function(c){
-        var v = innerVals[bt][c];
-        if(v==null || v<=0 || btSum<=0) return;
-        var ispan = (v/btSum) * span;
-        var ia0=ia, ia1=ia+ispan;
-        var innerPath = el('path',{d:ringPath(cx,cy,rInnerIn,rInnerOut,ia0,ia1), fill:dimColor(dimKey,c), class:'donut-seg', 'fill-opacity':'0.9'});
-        innerPath.addEventListener('mousemove', function(evt){
-          tip.innerHTML = '<div class="tip-row"><span class="tip-dot" style="background:'+dimColor(dimKey,c)+'"></span>'+dimValLabel(dimKey,c)+' — '+dimValLabel(d3,bt)+': '+fmtNum(v,1)+' '+unitLabel()+'</div>';
-          tip.style.display='block'; tip.style.left=(evt.clientX+14)+'px'; tip.style.top=(evt.clientY+14)+'px';
-        });
-        innerPath.addEventListener('mouseleave', function(){ tip.style.display='none'; });
-        svg.appendChild(innerPath);
-        ia = ia1;
-        innerTotalCombined[c] += v;
-      });
-    }
-    a = a1;
-  });
-
-  if(!crossTabAvailable){
-    // inner ring is its own independent full circle (no real cross-tab data
-    // to nest it within the outer ring's segments — see crossTabAvailable above)
-    var ia2 = startAngle;
-    dimCats.forEach(function(c){
-      var v = innerVals.all[c];
-      if(v==null || v<=0 || innerTotal<=0) return;
-      var ispan = (v/innerTotal) * Math.PI*2;
-      var ia0=ia2, ia1=ia2+ispan;
-      var innerPath = el('path',{d:ringPath(cx,cy,rInnerIn,rInnerOut,ia0,ia1), fill:dimColor(dimKey,c), class:'donut-seg', 'fill-opacity':'0.9'});
-      innerPath.addEventListener('mousemove', function(evt){
-        tip.innerHTML = '<div class="tip-row"><span class="tip-dot" style="background:'+dimColor(dimKey,c)+'"></span>'+dimValLabel(dimKey,c)+': '+fmtNum(v,1)+' '+unitLabel()+' ('+fmtNum(v/innerTotal*100,0)+'%)</div>';
-        tip.style.display='block'; tip.style.left=(evt.clientX+14)+'px'; tip.style.top=(evt.clientY+14)+'px';
-      });
-      innerPath.addEventListener('mouseleave', function(){ tip.style.display='none'; });
-      svg.appendChild(innerPath);
-      ia2 = ia1;
-      innerTotalCombined[c] += v;
+      p.addEventListener('mouseleave', function(){ tip.style.display='none'; });
+      svg.appendChild(p);
+      if(v/total>=0.06){
+        var mid=(a0+a1)/2, pt=polar((R+rIn)/2, mid);
+        var t = el('text',{x:pt[0],y:pt[1]+4,'text-anchor':'middle',class:'donut-pct'});
+        t.textContent = fmtNum(v/total*100,0)+'%';
+        svg.appendChild(t);
+      }
+      a = a1;
     });
-  }
-
-  // center label
-  var centerVal = el('text',{x:cx,y:cy-4,'text-anchor':'middle','font-size':'26','class':'donut-center-val'});
-  centerVal.textContent = fmtNum(outerTotal,0);
-  svg.appendChild(centerVal);
-  var centerUnit = el('text',{x:cx,y:cy+16,'text-anchor':'middle','font-size':'11','class':'donut-center-lbl'});
-  centerUnit.textContent = unitLabel()+' · '+year;
-  svg.appendChild(centerUnit);
-
-  // side legends
-  var legInner = document.getElementById('donut-legend-inner');
-  legInner.innerHTML = '<div style="width:100%;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--light);margin-bottom:2px">'+(hasOuter?'Inner — ':'')+dimTitle(dimKey)+'</div>';
-  var innerDenom = crossTabAvailable ? outerTotal : innerTotal;
-  dimCats.forEach(function(c){
-    var v = innerTotalCombined[c];
-    var item = document.createElement('div');
-    item.className='chart-legend-item';
-    item.innerHTML = '<span class="chart-legend-dot" style="background:'+dimColor(dimKey,c)+'"></span>'+dimValLabel(dimKey,c)+' ('+fmtNum(v/innerDenom*100,0)+'%)';
-    legInner.appendChild(item);
-  });
-  if(hasOuter){
-    legOuter.innerHTML = '<div style="width:100%;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--light);margin-bottom:2px">Outer — '+dimTitle(d3)+'</div>';
-    btCats.forEach(function(bt){
-      var v = outerVals[bt];
+    var cv = el('text',{x:cx,y:cy+2,'text-anchor':'middle','font-size':'26',class:'donut-center-val'});
+    cv.textContent = fmtNum(total,0);
+    svg.appendChild(cv);
+    var cu = el('text',{x:cx,y:cy+20,'text-anchor':'middle','font-size':'11',class:'donut-center-lbl'});
+    cu.textContent = unitLabel()+' · '+year;
+    svg.appendChild(cu);
+    cats.forEach(function(c){
+      var v = vals[c];
       var item = document.createElement('div');
-      item.className='chart-legend-item';
-      item.innerHTML = '<span class="chart-legend-dot" style="background:'+dimColor(d3,bt)+'"></span>'+dimValLabel(d3,bt)+(v!=null?' ('+fmtNum(v/outerTotal*100,0)+'%)':' (n/a)');
-      legOuter.appendChild(item);
+      item.className = 'chart-legend-item';
+      item.innerHTML = '<span class="chart-legend-dot" style="background:'+dimColor(key,c)+'"></span>'+dimValLabel(key,c)+(v!=null&&v>0?' ('+fmtNum(v/total*100,0)+'%)':' (n/a)');
+      leg.appendChild(item);
     });
-  } else {
-    legOuter.innerHTML = '';
   }
 
-  document.getElementById('donut-note').textContent = crossTabAvailable
-    ? 'Outer and inner rings are independent breakdowns of the same total for '+year+' — not literally nested shares, since '+dimTitle(d3).toLowerCase()+' and '+dimTitle(dimKey).toLowerCase()+' are cross-tabulated separately in the source tables. Scrub the slider above to see how the mix shifts year to year.'
-    : hasOuter
-      ? 'Outer ring ('+dimTitle(d3).toLowerCase()+') and inner ring ('+dimTitle(dimKey).toLowerCase()+') are each their own independent 100% breakdown of '+year+' — this sector\'s source tables don\'t cross-tabulate the two together, so the rings aren\'t nested shares of each other. Scrub the slider above to see how each mix shifts year to year.'
-      : 'Breakdown by '+dimTitle(dimKey).toLowerCase()+' for '+year+'. Scrub the slider above to see how the mix shifts year to year.';
+  drawDonut('donut-svg','donut-legend-inner','donut-title-1', dimKey, dimCats, dimTotals);
+  var panel2 = document.getElementById('donut-panel-2');
+  if(hasOuter){
+    panel2.style.display = '';
+    drawDonut('donut-svg-2','donut-legend-outer','donut-title-2', d3, btCats, outerVals);
+  } else {
+    panel2.style.display = 'none';
+  }
+  document.getElementById('donut-panel-1').parentNode.classList.toggle('donut-single', !hasOuter);
+
+  document.getElementById('donut-note').textContent = hasOuter
+    ? 'Each donut is its own 100% breakdown of the same '+year+' total. '+(crossTabAvailable ? '' : 'This sector\'s source tables do not cross-tabulate the two, so they are not nested shares of each other. ')+'Scrub the slider above to see how each mix shifts year to year.'
+    : 'Breakdown by '+dimTitle(dimKey).toLowerCase()+' for '+year+'. Scrub the slider above to see how the mix shifts year to year.';
 
   renderBreakdownTable(dimKey, dimCats, btCats, innerVals, outerVals, year, hasOuter, d3, crossTabAvailable);
 }
@@ -2200,13 +2170,38 @@ function renderDataTable(containerId, headers, rows, filename){
   if(!container) return;
   var html = '<div class="data-tbl-wrap"><table class="data-tbl"><thead><tr>'+headers.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr></thead><tbody>';
   rows.forEach(function(r){ html += '<tr>'+r.map(function(v){return '<td>'+v+'</td>';}).join('')+'</tr>'; });
-  html += '</tbody></table></div><button type="button" class="csv-btn">Download CSV</button>';
+  html += '</tbody></table></div>';
   container.innerHTML = html;
-  container.querySelector('.csv-btn').onclick = function(){
+  addChartActions(container, function(){
     var csvRows = [headers].concat(rows);
     var csv = csvRows.map(function(r){ return r.map(csvEscape).join(','); }).join('\r\n');
     downloadCSV(filename, csv);
-  };
+  }, filename.replace(/\.csv$/,''));
+}
+/* CSV + PNG buttons live in the chart card's header, not under "View underlying data".
+   PNG only where the card holds exactly one chart. */
+function addChartActions(container, csvFn, baseName){
+  var card = container.closest('.card');
+  if(!card || typeof CeudCharts==='undefined') return;
+  var titleEl = card.querySelector('.card-title-row') || card.querySelector('.card-title') || card.querySelector('.mini-card-title');
+  if(!titleEl) return;
+  var old = titleEl.querySelector(':scope > .chart-actions');
+  if(old) old.parentNode.removeChild(old);
+  var svgs = Array.prototype.filter.call(card.querySelectorAll('svg'), function(sv){ return !sv.closest('details'); });
+  var pngFn = null;
+  if(svgs.length===1){
+    pngFn = function(){
+      var t = card.querySelector('.card-title') || card.querySelector('.mini-card-title');
+      var legend = Array.prototype.map.call(card.querySelectorAll('.chart-legend-item'), function(it){
+        var dot = it.querySelector('.chart-legend-dot');
+        return {label:it.textContent.trim(), color: dot ? getComputedStyle(dot).backgroundColor : '#888'};
+      });
+      CeudCharts.exportPNG(svgs[0], {title: t ? t.textContent.replace(/\s+/g,' ').trim() : '', legend: legend, filename: baseName});
+    };
+  }
+  var box = CeudCharts.actionButtons(csvFn, pngFn);
+  if(titleEl.classList.contains('card-title-row')) titleEl.appendChild(box);
+  else { box.style.float='right'; titleEl.insertBefore(box, titleEl.firstChild); }
 }
 
 /* ── generic chart helpers, reused across Advanced-mode sections ── */
@@ -2420,13 +2415,31 @@ function renderCompareRegions(){
   var years = yearsRange(state.yearStart, state.yearEnd);
   var year = state.yearEnd;
   var regionOrder = Object.keys(sectorMeta().regions);
+  var resi = state.sector==='residential';
 
+  // value per household (energy -> GJ/household, ghg -> t CO2e/household); residential only
+  function perHH(d, y){
+    var rec = getRecord(d,{},y), hh = lookupExplan(d,'households','all',y);
+    if(!rec || hh==null || hh<=0) return null;
+    if(state.metric==='ghg') return rec.ghg_Mt==null ? null : rec.ghg_Mt*1000/hh;
+    return rec.energy_PJ==null ? null : rec.energy_PJ*1000/hh;
+  }
+  function perM2(d, y){
+    var rec = getRecord(d,{},y), fs = lookupExplan(d,'floor_space','all',y);
+    if(!rec || fs==null || fs<=0 || rec.energy_PJ==null) return null;
+    return rec.energy_PJ/fs;
+  }
+  function totalVal(d, y){ return metricValue(d, getRecord(d,{},y), y); }
+
+  // small multiples: per-household when the metric is a total, so regions are comparable
+  var tileUsesHH = resi && state.metric!=='intensity';
+  var tileUnit = tileUsesHH ? (state.metric==='ghg' ? 't CO₂e/household' : 'GJ/household') : unitLabel();
+  var tileName = tileUsesHH ? (state.metric==='ghg' ? 'GHG emissions per household' : 'Energy use per household') : metricTitle();
   var regionSeries = regionOrder.map(function(code){
     var d = dataCache[state.sector+'/'+code];
     var values = years.map(function(y){
       if(!d) return null;
-      var rec = getRecord(d,{},y);
-      return metricValue(d, rec, y);
+      return tileUsesHH ? perHH(d,y) : totalVal(d,y);
     });
     return {code:code, name: code==='ca'?'Canada':regionName(code), values:values};
   });
@@ -2435,7 +2448,7 @@ function renderCompareRegions(){
   regionSeries.forEach(function(rs){ rs.values.forEach(function(v){ if(v!=null && v>globalMax) globalMax=v; }); });
   globalMax = globalMax>0 ? globalMax*1.08 : 1;
 
-  document.getElementById('compare-lines-title').textContent = metricTitle()+' by region, '+years[0]+'–'+years[years.length-1]+' (shared y-axis)';
+  document.getElementById('compare-lines-title').textContent = tileName+' by region, '+years[0]+'–'+years[years.length-1]+' (shared y-axis)';
 
   var grid = document.getElementById('compare-grid');
   grid.innerHTML = '';
@@ -2444,7 +2457,7 @@ function renderCompareRegions(){
     tile.className = 'compare-tile'+(rs.code===state.region?' is-selected':'');
     var lastVal = null;
     for(var i=rs.values.length-1;i>=0;i--){ if(rs.values[i]!=null){ lastVal=rs.values[i]; break; } }
-    tile.innerHTML = '<div class="compare-tile-label"><span>'+rs.name+'</span><span class="compare-tile-val">'+fmtNum(lastVal,0)+'</span></div>';
+    tile.innerHTML = '<div class="compare-tile-label"><span>'+rs.name+'</span><span class="compare-tile-val">'+fmtNum(lastVal,tileUsesHH&&state.metric==='ghg'?1:0)+'</span></div>';
     var svgEl = document.createElementNS('http://www.w3.org/2000/svg','svg');
     tile.appendChild(svgEl);
     grid.appendChild(tile);
@@ -2452,25 +2465,50 @@ function renderCompareRegions(){
       {W:220,H:60,ML:2,MR:2,MT:4,MB:2,forcedMin:0,forcedMax:globalMax,strokeWidth:rs.code===state.region?2.5:1.5,axis:false,hover:false});
   });
 
-  document.getElementById('compare-lines-note').textContent = 'Each mini-chart is one region, '+years[0]+'–'+years[years.length-1]+', '+unitLabel()+', all sharing the same y-axis (0–'+fmtNum(globalMax,0)+') so heights are directly comparable. '+regionName(state.region)+' is highlighted in amber.';
+  document.getElementById('compare-lines-note').textContent = 'Each mini-chart is one region, '+years[0]+'–'+years[years.length-1]+', '+tileUnit+', all sharing the same y-axis (0–'+fmtNum(globalMax,tileUsesHH&&state.metric==='ghg'?1:0)+') so heights are directly comparable. The number is the latest year. '+regionName(state.region)+' is highlighted in amber.'+(tileUsesHH ? ' Shown per household because province totals mostly reflect how many homes there are.' : '');
 
   renderDataTable('compare-lines-table', ['Region'].concat(years.map(String)),
     regionSeries.map(function(rs){ return [rs.name].concat(rs.values.map(function(v){return fmtNum(v,1);})); }),
     'ceud_compare_regions_'+state.metric+'.csv');
 
-  // ranked bar chart for the selected end year
-  var barItems = regionSeries.map(function(rs){
-    var d = dataCache[state.sector+'/'+rs.code];
-    var rec = d ? getRecord(d,{},year) : null;
-    var v = d ? metricValue(d, rec, year) : null;
-    return {label:rs.name, value:v, color: rs.code===state.region?'#E8A124':'#0B2545', highlight: rs.code===state.region};
-  }).sort(function(a,b){ return (b.value==null?-Infinity:b.value) - (a.value==null?-Infinity:a.value); });
-
+  // ranked bars for the selected end year: totals and per-household side by side
+  var panels = [];
+  if(state.metric==='intensity'){
+    panels.push({title:'Per household', unit:'GJ/household', fn:function(d,y){ var rec=getRecord(d,{},y), hh=lookupExplan(d,'households','all',y); return (rec&&hh>0&&rec.energy_PJ!=null)?rec.energy_PJ*1000/hh:null; }, withCanada:true});
+    if(resi) panels.push({title:'Per floor area', unit:'GJ/m²', fn:perM2, withCanada:true});
+  } else {
+    panels.push({title:'Total', unit:unitLabel(), fn:totalVal, withCanada:false});
+    if(resi) panels.push({title:'Per household', unit:state.metric==='ghg'?'t CO₂e/household':'GJ/household', fn:perHH, withCanada:true});
+  }
   document.getElementById('compare-bar-title').textContent = metricTitle()+' by region — '+year;
-  drawBarChart(document.getElementById('compare-bar-svg'), barItems, {W:780,labelW:175,MR:70});
-  document.getElementById('compare-bar-note').textContent = 'Ranked '+metricTitle().toLowerCase()+' ('+unitLabel()+') for '+year+'. '+regionName(state.region)+' highlighted in amber.';
+  var wrap = document.getElementById('compare-bar-wrap');
+  wrap.innerHTML = '';
+  var tableRows = {}, tableCols = [];
+  panels.forEach(function(p, pi){
+    var items = regionOrder.filter(function(c){ return p.withCanada || c!=='ca'; }).map(function(code){
+      var d = dataCache[state.sector+'/'+code];
+      var v = d ? p.fn(d, year) : null;
+      var isCa = code==='ca';
+      return {code:code, label:isCa?'Canada':regionName(code), value:v, color: code===state.region?'#E8A124':(isCa?'#8A97A6':'#0B2545'), highlight: code===state.region};
+    }).sort(function(a,b){ return (b.value==null?-Infinity:b.value) - (a.value==null?-Infinity:a.value); });
+    var box = document.createElement('div');
+    box.innerHTML = '<div class="mini-card-title">'+p.title+' ('+p.unit+')</div>';
+    var holder = document.createElement('div');
+    var svgEl = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svgEl.setAttribute('style','width:100%;display:block');
+    holder.appendChild(svgEl);
+    box.appendChild(holder);
+    wrap.appendChild(box);
+    drawBarChart(svgEl, items, {W:440,labelW:150,MR:56});
+    tableCols.push(p.title+' ('+p.unit+')');
+    items.forEach(function(it){ if(!tableRows[it.label]) tableRows[it.label]={}; tableRows[it.label][pi]=it.value; });
+  });
+  wrap.className = 'on-grid2';
+  document.getElementById('compare-bar-note').textContent = (panels.length>1 ? 'Ranked for '+year+'. Left: how much; right: how much per '+(state.metric==='intensity'?'unit of floor area':'household')+', which removes the effect of region size. ' : 'Ranked for '+year+'. ')+'Canada is shown in grey where it is a useful reference (it is left out of totals, where it would dwarf the provinces). '+regionName(state.region)+' is highlighted in amber.';
 
-  renderDataTable('compare-bar-table', ['Region', unitLabel()], barItems.map(function(it){ return [it.label, fmtNum(it.value,1)]; }), 'ceud_compare_regions_ranked_'+year+'.csv');
+  renderDataTable('compare-bar-table', ['Region'].concat(tableCols), Object.keys(tableRows).map(function(lbl){
+    return [lbl].concat(panels.map(function(p,pi){ return fmtNum(tableRows[lbl][pi],1); }));
+  }), 'ceud_compare_regions_ranked_'+year+'.csv');
 }
 
 /* ── section 5: equipment & stock (Advanced) ── */
