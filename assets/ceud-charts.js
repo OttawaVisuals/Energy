@@ -101,7 +101,12 @@
     var hasAxisLabel = (spec.left && spec.left.label) || (spec.right && spec.right.label);
     var endLabels = spec.endLabels && !hasRight;
     var rot = !!spec.x.rotate;
-    var ML = 50, MR = hasRight ? 50 : (endLabels ? 44 : 16), MT = hasAxisLabel ? 26 : 12, MB = rot ? 50 : 30;
+    var endW = 44;
+    if (endLabels) spec.layers.forEach(function (L) { L.series.forEach(function (s) {
+      var lv = null; for (var k = s.values.length - 1; k >= 0; k--) { if (s.values[k] != null) { lv = s.values[k]; break; } }
+      if (lv != null) endW = Math.max(endW, String((s.fmt || fmtDefault)(lv)).length * 6.4 + 12);
+    }); });
+    var ML = 50, MR = hasRight ? 50 : (endLabels ? Math.ceil(endW) : 16), MT = hasAxisLabel ? 26 : 12, MB = rot ? 50 : 30;
     var pw = W - ML - MR, ph = H - MT - MB;
     var labels = spec.x.labels, n = labels.length;
     var hasBar = spec.layers.some(function (L) { return L.type === 'bar'; });
@@ -141,11 +146,11 @@
       el('line', { x1: ML, x2: W - MR, y1: y, y2: y, stroke: GRID, 'stroke-width': 1 }, svg);
       text(svg, ML - 8, y + 4, 'end', (L0.cfg.format || fmtDefault)(t));
     });
-    if (L0.cfg.label) text(svg, ML - 8, MT - 12, 'end', L0.cfg.label, { 'font-style': 'italic' });
+    if (L0.cfg.label) text(svg, 2, MT - 12, 'start', L0.cfg.label, { 'font-style': 'italic' });
     if (hasRight) {
       var R0 = scales.right;
       R0.ticks.forEach(function (t) { text(svg, W - MR + 8, R0.Y(t) + 4, 'start', (R0.cfg.format || fmtDefault)(t)); });
-      if (R0.cfg.label) text(svg, W - MR + 8, MT - 12, 'start', R0.cfg.label, { 'font-style': 'italic' });
+      if (R0.cfg.label) text(svg, W - 2, MT - 12, 'end', R0.cfg.label, { 'font-style': 'italic' });
     }
     var every = spec.x.every || Math.max(1, Math.ceil(n / Math.max(2, Math.floor(pw / 60))));
     labels.forEach(function (lb, i) {
