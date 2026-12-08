@@ -697,7 +697,7 @@ footer a:hover{color:var(--amber2)}
         <p class="note" id="on-ghg-total-note"></p>
         <details class="data-details" data-mode="advanced">
           <summary>How this is calculated</summary>
-          <p class="note"><b>Our calculation, not NRCan's.</b> NRCan's GHG tables exclude electricity, so we recompute from energy by source (Tables 34, 36, 38, 40). <b>Fuels:</b> PJ × emission factor in kg CO₂e/GJ, using ECCC's factors: natural gas <span id="on-gasf"></span>, heating oil 71.0 (including CH₄ and N₂O), other 61.2 (matches propane), wood 0 (biomass). Gas CH₄ and N₂O (about 0.5%) are not added. <b>Electricity:</b> PJ ÷ 3.6 = TWh, × <span class="rn">Ontario</span> grid intensity (consumption basis, ECCC National Inventory Report 1990–2024, Annex 7). Published for <span id="on-gridyrs"></span>; other years are linearly interpolated between published points.<span data-on-only> <b>Check:</b> our non-electricity total is within 2.3% of NRCan's "excluding electricity" total in every year (largest gap 2017).</span></p>
+          <p class="note"><b>Our calculation, not NRCan's.</b> NRCan's GHG tables exclude electricity, so we recompute from energy by source (Tables 34, 36, 38, 40). <b>Fuels:</b> PJ × emission factor in kg CO₂e/GJ, using ECCC's factors: natural gas <span id="on-gasf"></span>, heating oil 71.0 (including CH₄ and N₂O), other 61.2 (matches propane), wood 0 (biomass). Gas CH₄ and N₂O (about 0.5%) are not added. <b>Electricity:</b> PJ ÷ 3.6 = TWh, × <span class="rn">Ontario</span> grid intensity (consumption basis, ECCC National Inventory Report 1990–2024, Annex 7). Published for <span id="on-gridyrs"></span>; other years are linearly interpolated between published points. <b>Check:</b> <span id="on-ghg-check"></span></p>
         </details>
       </div>
 
@@ -1338,6 +1338,22 @@ function drawOnMethodNotes(d){
   set('on-gasf', gas);
   document.querySelectorAll('.gasf2').forEach(function(e){ e.textContent=gas; });
   var ok = d.checks.filter(function(c){return c.ok;}).length, mx = Math.max.apply(null, d.checks.map(function(c){return c.max_abs_diff;}));
+  (function(){
+    function row(sec,lab){ var r=d.tables['1'].rows.filter(function(x){ return (x.section||'').indexOf(sec)===0 && x.label.indexOf(lab)===0; })[0]; return r?r.values:null; }
+    var G=d.derived.ghg_by_type, ty=Object.keys(G), n=d.meta.years.length, yrs=d.meta.years;
+    var fos=['Natural Gas','Heating Oil','Other'], ours=[], nrc=[];
+    for(var i=0;i<n;i++){
+      ours.push(fos.reduce(function(s,f){ return s+ty.reduce(function(a,t){ return a+G[t][f][i]; },0); },0));
+      nrc.push(fos.reduce(function(s,f){ var v=row('GHG Emissions by Energy Source',f); return s+((v&&v[i])||0); },0));
+    }
+    var worst=0, wy=0;
+    for(var j=0;j<n;j++){ if(nrc[j]){ var df=(ours[j]/nrc[j]-1)*100; if(Math.abs(df)>Math.abs(worst)){ worst=df; wy=yrs[j]; } } }
+    var last=(ours[n-1]/nrc[n-1]-1)*100;
+    var wood=row('GHG Emissions by Energy Source','Wood'), tot=row('Activity','Total GHG Emissions Excluding');
+    var t='our gas, oil and other emissions are within '+Math.abs(worst).toFixed(1)+'% of the same rows in the NRCan "excluding electricity" table in every year (largest gap '+(worst<0?'−':'+')+Math.abs(worst).toFixed(1)+'% in '+wy+'; 2023: '+(last<0?'−':'+')+Math.abs(last).toFixed(1)+'%).';
+    if(wood && wood[n-1] && tot && tot[n-1]) t+=' NRCan counts wood at about 23.5 kg/GJ; we count it as zero (biomass), which leaves out '+wood[n-1].toFixed(2)+' Mt, '+Math.round(wood[n-1]/tot[n-1]*100)+'% of the NRCan 2023 total for '+RN()+'.';
+    set('on-ghg-check', t);
+  })();
   set('on-checks-line', ok+' of '+d.checks.length+' reconciliation checks pass for '+RN()+'; largest difference '+mx+' (rounding).');
 }
 function drawOntarioStockSize(d){
