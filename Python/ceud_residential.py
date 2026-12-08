@@ -7,7 +7,8 @@ all 10 provinces plus the Territories.
 INPUTS
     NRCan CEUD 2023 release, one region's residential .xls tables (all 41; every
     province and the Territories share the same 41-table layout, checked
-    2026-12-08; Canada has a different 50-table layout and is not handled here).
+    2026-12-08; Canada has a different 50-table layout; its deep-dive is built by
+    ceud_residential_canada.py from the regional outputs).
     Downloaded and cached by ceud_etl.py's helpers into Python/ceud_cache/.
     Grid carbon intensity: ceud_grid_annex7.json, extracted by ceud_grid_annex7.py
     from ECCC National Inventory Report 1990-2024, Annex 7 (consumption
