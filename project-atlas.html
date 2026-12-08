@@ -857,6 +857,13 @@ table.remain tr td:first-child{font-weight:700;color:var(--navy);white-space:now
     <div class="step"><b>3 · One web page</b><span>ceud.html — pick a slice, the page pivots the data</span></div>
   </div>
 
+  <p><b>2026-12-08 · Ontario residential deep-dive (built locally, not yet published).</b>
+  For Residential + Ontario the page now adds 38 charts in five parts: stock and size, heating,
+  cooling and hot water, appliances, and emissions. They use all 41 Ontario tables
+  (<code>Python/ceud_residential_on.py</code> → <code>ceud_json/res_on_detail.json</code>), including
+  a greenhouse-gas recomputation that adds electricity, which NRCan's tables leave out. Other
+  provinces come after Ontario. Details: docs/CEUD.md.</p>
+
   <details class="method"><summary>Full methodology, in plain language</summary><div class="d-inner">
     <h4>The design insight</h4>
     <p>NRCan publishes CEUD as ~50 static tables per sector × 5 sectors × 8 regions — roughly 400
@@ -899,6 +906,16 @@ table.remain tr td:first-child{font-weight:700;color:var(--navy);white-space:now
           <li>⏱️ deeper: run <code>python Python/ceud_etl.py</code> and read its printed validation report.</li>
         </ul></div>
         <div class="where">Python/ceud_etl.py validation printout.</div>
+      </div></li>
+      <li><input type="checkbox" data-key="ce-ghg-elec"><div class="a-body">
+        <span class="tag choice">judgment call</span><b>Ontario emissions are recomputed to include electricity (our calculation, not NRCan's).</b>
+        <p>Fuel energy × ECCC emission factors (gas 1,921 g CO₂e/m³, wood set to 0 as biomass) plus electricity × the Ontario grid intensity from the National Inventory Report (Annex 7, Table A7-7). Years without a published grid value are linearly interpolated and hatched on the chart.</p>
+        <p class="alt"><b>Other options:</b> use NRCan's excluding-electricity figures (understates the 2005 to 2023 fall, since 68% of it came from cleaner electricity); or a generation-basis grid factor (roughly 8-12% lower than the consumption basis used here).</p>
+        <div class="verify"><b>✅ Verify it yourself</b> ⏱️ 5 min<ol>
+          <li>Open ceud.html, choose Ontario, scroll to "Greenhouse gas emissions of Ontario homes, including electricity" and note the 2023 total (18.7 Mt).</li>
+          <li>Open NRCan's Ontario Table 1: the "excluding electricity" total for 2023 should be within about 2% of our natural gas + oil + other bars (16.1 Mt).</li>
+        </ol></div>
+        <div class="where">Python/ceud_residential_on.py (FACTORS, GRID_PUBLISHED); docs/CEUD.md.</div>
       </div></li>
       <li><input type="checkbox" data-key="ce-nocost"><div class="a-body">
         <span class="tag data">source limit</span><b>No dollar figures anywhere — CEUD tracks energy and emissions, not cost.</b>
