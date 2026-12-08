@@ -1,18 +1,23 @@
 """
-ceud_residential_on.py
+ceud_residential.py
 
-Ontario residential deep-dive data for the CEUD page (ceud.html).
+Provincial residential deep-dive data for the CEUD page (ceud.html):
+all 10 provinces plus the Territories.
 
 INPUTS
-    NRCan CEUD 2023 release, Ontario residential, all 41 .xls tables
-    (downloaded and cached by ceud_etl.py's helpers into Python/ceud_cache/).
-    Ontario grid carbon intensity: ECCC National Inventory Report 1990-2024,
-    Annex 7, Table A7-7 (Ontario), consumption intensity, g CO2e/kWh.
+    NRCan CEUD 2023 release, one region's residential .xls tables (all 41; every
+    province and the Territories share the same 41-table layout, checked
+    2026-12-08; Canada has a different 50-table layout and is not handled here).
+    Downloaded and cached by ceud_etl.py's helpers into Python/ceud_cache/.
+    Grid carbon intensity: ceud_grid_annex7.json, extracted by ceud_grid_annex7.py
+    from ECCC National Inventory Report 1990-2024, Annex 7 (consumption
+    intensity, g CO2e/kWh, per province).
     Fuel emission factors: ECCC "Emission factors and reference values" page
-    (see docs/CEUD.md and the decision notes there).
+    (see docs/CEUD.md and the decision notes there). Natural gas differs by
+    province (marketable gas, 2026 table); oil, other and wood are national.
 
 OUTPUT
-    C:\\Energy\\ceud_json\\res_on_detail.json
+    C:\\Energy\\ceud_json\\res_<region>_detail.json
       meta     release, years, sources, factors, per-table titles
       tables   every Ontario table, parsed:  tables[n].rows[] =
                {section, label, values[24]}  (null = dash / not applicable)
@@ -31,8 +36,9 @@ DESIGN RULES (CLAUDE.md)
     - Page loads only this file; no runtime fetches elsewhere.
 
 USAGE
-    python ceud_residential_on.py            (uses the cache)
-    python ceud_residential_on.py --refresh  (re-download all 41 tables)
+    python ceud_residential.py --region on      (one region, uses the cache)
+    python ceud_residential.py --all            (all 10 provinces + Territories)
+    add --refresh to re-download the tables
 """
 
 import re
@@ -44,8 +50,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import ceud_etl as E  # reuse downloader + generic row parser
 
-REGION = "on"
-OUT = Path(r"C:\Energy\ceud_json\res_on_detail.json")
+REGION = "on"      # set by configure()
+OUT = None         # set by configure()
+REGIONS_SLUG = "on"
+GRID_PUBLISHED = {}
+GAS_G_PER_M3 = {   # ECCC offset-system Table 1.3 (2026), marketable natural gas, g CO2/m3
+    "on": 1921, "nl": 1919, "pe": 1919, "ns": 1919, "nb": 1919, "qc": 1926,
+    "mb": 1915, "sk": 1920, "ab": 1962, "bc": 1966, "tr": 1966,
+}
+GAS_HHV_MJ_M3 = 38.39
+GRID_JSON = Path(__file__).with_name("ceud_grid_annex7.json")
 YEARS = list(range(2000, 2024))
 NY = len(YEARS)
 
@@ -62,12 +76,8 @@ FACTORS = {
     "Wood": 0.0,
 }
 
-# NIR 1990-2024 Annex 7 Table A7-7, Ontario, CONSUMPTION intensity (g CO2e/kWh).
-# Years not listed are linearly interpolated and flagged on the page.
-GRID_PUBLISHED = {
-    1990: 219.5, 2005: 240.8, 2010: 152.7, 2015: 46.4,
-    2019: 29.2, 2020: 37.2, 2021: 42.6, 2022: 48.5, 2023: 58.9,
-}
+# Grid intensity (g CO2e/kWh, consumption basis) comes from ceud_grid_annex7.json via
+# configure(). Years not published are linearly interpolated and flagged on the page.
 
 TYPES = [("single_detached", "Single Detached", 34, 35, "Single Detached"),
          ("single_attached", "Single Attached", 36, 37, "Single Attached"),
@@ -125,7 +135,7 @@ def maxdiff(a, b):
 # ---------------------------------------------------------------------------
 def load_tables(refresh):
     listing = E.discover_tables(REGION, REGIONS_SLUG, refresh=refresh)
-    assert len(listing) == 41, f"expected 41 Ontario residential tables, found {len(listing)}"
+    assert len(listing) == 41, f"expected 41 residential tables for {REGION}, found {len(listing)}"
     tabs = {}
     for n, title in listing:
         path = E.download_table_xls(REGION, n, refresh=refresh)
@@ -138,7 +148,15 @@ def load_tables(refresh):
     return tabs
 
 
-REGIONS_SLUG = E.REGIONS[REGION][1]
+def configure(region):
+    """Point the module at one region: tables, gas factor, grid series, output path."""
+    global REGION, OUT, GRID_PUBLISHED, REGIONS_SLUG
+    REGION = region
+    REGIONS_SLUG = E.REGIONS[region][1]
+    OUT = Path(rf"C:\Energy\ceud_json\res_{region}_detail.json")
+    FACTORS["Natural Gas"] = GAS_G_PER_M3[region] / GAS_HHV_MJ_M3
+    g = json.loads(GRID_JSON.read_text(encoding="utf-8"))["regions"][region]
+    GRID_PUBLISHED = {int(y): v for y, v in g.items()}
 
 
 # ---------------------------------------------------------------------------
@@ -286,9 +304,18 @@ def run_checks(tabs):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--refresh", action="store_true")
+    ap.add_argument("--region", default="on")
+    ap.add_argument("--all", action="store_true")
     args = ap.parse_args()
+    regions = [r for r in E.REGIONS if r != "ca"] if args.all else [args.region]
+    for r in regions:
+        print(f"=== {r} ({E.REGIONS[r][0]})")
+        build(r, args.refresh)
 
-    tabs = load_tables(args.refresh)
+
+def build(region, refresh):
+    configure(region)
+    tabs = load_tables(refresh)
     grid = grid_series()
     derived = {
         "grid": grid,
@@ -301,15 +328,16 @@ def main():
 
     # GHG total sanity: four building types must add to the total of T1 sources with the same factors
     ghg23 = sum(sum(v[-1] for v in derived["ghg_by_type"][k].values()) for k in derived["ghg_by_type"])
-    print(f"GHG 2023 incl. electricity, all building types: {ghg23:.2f} Mt CO2e (previous POC: 18.66)")
+    print(f"GHG 2023 incl. electricity, all building types: {ghg23:.2f} Mt CO2e ")
 
     out = {
         "meta": {
             "release": E.RELEASE_YEAR, "region": REGION, "sector": "residential", "years": YEARS,
             "sources": {
-                "tables": "NRCan CEUD 2023 release, Ontario residential (41 tables)",
-                "grid": "ECCC NIR 1990-2024, Annex 7, Table A7-7 (Ontario), consumption intensity",
-                "fuel_factors": "ECCC Emission factors and reference values (Ontario)",
+                "tables": f"NRCan CEUD 2023 release, {E.REGIONS[REGION][0]} residential (41 tables)",
+                "grid": "ECCC NIR 1990-2024, Annex 7 (" + E.REGIONS[REGION][0] + "), consumption intensity"
+                        + ("; Territories = generation-weighted mean of YT, NT, NU" if REGION == "tr" else ""),
+                "fuel_factors": f"ECCC Emission factors and reference values ({E.REGIONS[REGION][0]} natural gas; national oil)",
             },
             "factors_kg_per_GJ": {k: round(v, 3) for k, v in FACTORS.items()},
             "grid_published_years": sorted(GRID_PUBLISHED),

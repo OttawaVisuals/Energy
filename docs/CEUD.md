@@ -32,21 +32,21 @@ Python/ceud_etl.py        # scrapes NRCan CEUD HTML tables (cached in
 CEUD is updated by NRCan roughly annually — refresh is manual (rerun the ETL
 when a new data year appears; no scheduled workflow).
 
-## Ontario residential deep-dive (published 2026-12-08)
+## Provincial residential deep-dive (Ontario published 2026-12-08; all provinces built 2026-12-08)
 
-Added to `ceud.html` for **Residential + Ontario** only: a section of 38 charts in
+Added to `ceud.html` for **Residential + any province or the Territories** (not Canada, whose tables use a different 50-table layout and stay on the older sections): a section of 38 charts in
 five parts (stock & size, heating, cooling & hot water, appliances, emissions &
 end-use), each with a plain note and an advanced "How this is calculated", plus a page
 methodology (simple and advanced). Chart engine: `assets/ceud-charts.js`
 (`CeudCharts.mount(container, spec)`, no dependencies).
 
-**Pipeline:** `Python/ceud_residential_on.py` (imports the downloader and parser from
-`ceud_etl.py`) reads all 41 Ontario residential tables of the CEUD 2023 release and
-writes `ceud_json/res_on_detail.json` (about 253 KB): `tables` (every table, parsed;
+**Pipeline:** `Python/ceud_residential.py --region <code>` or `--all` (imports the downloader and parser from
+`ceud_etl.py`) reads all 41 residential tables of one region of the CEUD 2023 release (identical layout and row labels in all 10 provinces and the Territories, checked 2026-12-08) and
+writes `ceud_json/res_<code>_detail.json` (about 240-260 KB each): `tables` (every table, parsed;
 dash cells `null`), `derived` (grid intensity, GHG including electricity, energy per
 appliance, weather-adjusted heating, the 44-cell archetype table) and `checks` (10 of
-10 reconciliations pass, largest difference 0.001). Run `python Python/ceud_residential_on.py`
-(`--refresh` re-downloads). `ceud_json/` is gitignored on `main`: the file must be added
+10 reconciliations pass, largest difference 0.001). Run `python Python/ceud_residential.py --all`
+(`--refresh` re-downloads). All 11 regions: 10 of 10 reconciliations pass. `ceud_json/` is gitignored on `main`: the file must be added
 to `gh-pages` explicitly (`git add -f`).
 
 **Aggregation map (Ontario residential).** Table 1 = Table 2 = 34+36+38+40 (by source)
@@ -62,9 +62,9 @@ different numbering, so other regions must be mapped by title, not number.
   Fuel factors from ECCC "Emission factors and reference values" (gas 1,921 g/m3 ÷
   38.39 MJ/m3 = 50.04 kg/GJ; heating oil 71.01 incl. CH4 and N2O at AR5; other 61.16 from
   the CEUD-implied factor, matches propane; wood 0 as biomass, Simon's call). Electricity:
-  National Inventory Report 1990-2024, Annex 7, Table A7-7 (Ontario), **consumption**
-  basis; published for 2005, 2010, 2015, 2019-2023, other years linearly interpolated
-  and hatched on the page. Our non-electric total is within 2.3% of NRCan's
+  National Inventory Report 1990-2024, Annex 7 (Tables A7-2 to A7-14, province by province), **consumption**
+  basis, extracted by `Python/ceud_grid_annex7.py` into the committed `Python/ceud_grid_annex7.json`; published for 1990, 2005, 2010, 2015, 2019-2023, other years linearly interpolated
+  and hatched on the page. Natural gas factor is per province (ECCC offset-system Table 1.3, 2026, marketable: 1,915 to 1,966 g/m3). **Territories** = generation-weighted mean of Yukon, NWT and Nunavut (Nunavut has no 1990 value); Annex 7 gives generation, not consumption, so this is approximate. Our non-electric total is within 2.3% of NRCan's
   "excluding electricity" total every year (largest gap 2017). See memory note
   `ceud-ghg-emission-factor-decisions`.
 - **Basis rule:** housing stock (6,207k) for stock/system/vintage/thermal tables,
@@ -89,8 +89,9 @@ different numbering, so other regions must be mapped by title, not number.
   in older homes' heating energy comes from modelled furnace upgrades and milder winters,
   not insulation (Table 33 is flat); gas dryers fell while gas ranges doubled.
 
-**Open:** publish (`res_on_detail.json` + `ceud.html` + `assets/ceud-charts.js` to
-`gh-pages`); "why energy changed" bridge chart not built; other provinces and sectors;
+**Other provinces (2026-12-08):** sentences quoting Ontario-specific numbers (e.g. "heat pumps supply 1.6% of heating energy") are hidden for other regions (`data-on-only` in `ceud.html`); the emissions sentences are generated from each region's data. The "within 2.3% of NRCan excluding-electricity total" check was only run for Ontario. Quebec, Manitoba and BC emissions are almost all fuel because their grids are near-zero carbon.
+
+**Open:** "why energy changed" bridge chart not built; other sectors (commercial etc.);
 confirm Canadian ENERGY STAR thresholds; investigate the 1.37 thermal-need ratio.
 
 **Review fixes (2026-12-08):** charts draw at real pixel width (no stretched text; hover maps to the right year); thermal-need, system-share, emissions and end-use panels are 2×2; every chart has CSV and PNG export; colours: fossil = orange/red/brown, electricity/heat pump = blue/green, wood = dark green. Older sections: "Where the energy goes" is two separate donuts; region small multiples show energy (or GHG) per household; ranked bars show total and per household side by side (Canada as a grey reference on per-household only). Older trend/equipment charts now also draw at real pixel width and redraw on resize (2026-12-08). Building types carry small home icons (own shapes, inline sprite) in legends and Ontario panel titles.
