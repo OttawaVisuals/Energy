@@ -103,6 +103,8 @@ different numbering, so other regions must be mapped by title, not number.
 
 **Sector tab icons (2026-12-08):** `fi-res/com/ind/tran/agr` (house, office tower, sawtooth factory, truck, wheat) in the header sector tabs. Monochrome (`currentColor`, follow the tab text colour) because the tabs sit on the navy bar. Commercial = general office tower (the sector also covers retail, schools, hospitals).
 
+**Section navigation (2026-12-09):** sticky bar below the header with four groups (Big picture; Equipment & intensity; Homes in detail; Emissions & method) and a pill row for the active group, scroll-spy highlighting, and a Top link. A "What are you looking for?" card row opens the page body (10 questions, each a link to one section). Every `.section-head` has an id `s-*` (`s-headline`, `s-trends`, `s-where`, `s-compare`, `s-equipment`, `s-intensity`, `s-on-stock`, `s-on-heating`, `s-on-cooling`, `s-on-appliances`, `s-on-emissions`, `s-on-method`); ids avoid the `on-` prefix because `clearOnCharts()` empties every `#on-deepdive [id^="on-"]`. Items under `data-sector-only="residential"` are left out on other sectors; sections hidden only by Simple mode are listed with an "adv" tag and click switches to Advanced. Links update the URL hash (`#on-heating`) and open at that section after load. Code: `NAV_GROUPS`/`NAV_CARDS` and `nav*` functions in `ceud.html`. Plain JS, MutationObserver plus a 1 s idle check for async content. Limitation: phone-width layout not yet checked (the bars scroll sideways).
+
 **Open:** "why energy changed" bridge chart not built; other sectors (commercial etc.);
 confirm Canadian ENERGY STAR thresholds; investigate the 1.37 thermal-need ratio.
 

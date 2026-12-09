@@ -180,6 +180,30 @@ footer a:hover{color:var(--amber2)}
 .compare-tile-val{font-size:10px;color:var(--muted)}
 .compare-tile svg{width:100%;height:60px;display:block}
 
+/* ── Section navigation ── */
+[id^="s-"]{scroll-margin-top:var(--nav-offset,120px)}
+.secnav{position:sticky;top:var(--hdr-h,48px);z-index:90;background:var(--white);border-bottom:1px solid var(--border);box-shadow:0 2px 6px rgba(11,37,69,.06)}
+.secnav[hidden]{display:none}
+.secnav-in{max-width:1280px;margin:0 auto;padding:0 1.25rem}
+.secnav-groups,.secnav-subs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.secnav-groups::-webkit-scrollbar,.secnav-subs::-webkit-scrollbar{display:none}
+.secnav-groups{padding-top:6px}
+.secnav-g{font-family:'Inter',sans-serif;font-size:13px;font-weight:500;padding:7px 14px;border:none;border-bottom:2px solid transparent;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap}
+.secnav-g:hover{color:var(--navy)}
+.secnav-g.active{color:var(--navy);border-bottom-color:var(--amber2)}
+.secnav-subs{padding:6px 0 8px;border-top:1px solid var(--surface)}
+.secnav-s{font-family:'Inter',sans-serif;font-size:12px;padding:4px 11px;border:1px solid var(--border);border-radius:20px;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap}
+.secnav-s:hover{border-color:var(--navy);color:var(--navy)}
+.secnav-s.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.secnav-s .adv{font-size:9px;letter-spacing:.05em;text-transform:uppercase;margin-left:5px;opacity:.6}
+.secnav-top{margin-left:auto;font-size:12px;padding:4px 10px;color:var(--muted);background:none;border:none;cursor:pointer;white-space:nowrap;font-family:'Inter',sans-serif}
+.secnav-top:hover{color:var(--navy)}
+.jump-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:1rem}
+.jump-cards-title{font-family:'Fraunces',Georgia,serif;font-size:1.15rem;font-weight:300;color:var(--navy);margin:0 0 .6rem}
+.jump-card{text-align:left;font-family:'Inter',sans-serif;background:var(--white);border:1px solid var(--border);border-radius:var(--r-md);padding:.7rem .9rem;box-shadow:var(--shadow);cursor:pointer;color:var(--text);font-size:14px;line-height:1.35;transition:border-color .15s,transform .15s}
+.jump-card:hover{border-color:var(--amber2);transform:translateY(-1px)}
+.jump-card small{display:block;font-size:11px;color:var(--light);margin-top:3px}
+.jump-card[hidden]{display:none}
 .section-loading{padding:1.5rem 1rem;text-align:center;color:var(--muted);font-size:13px}
 
 @media(max-width:600px){
@@ -279,13 +303,23 @@ footer a:hover{color:var(--amber2)}
   </div>
 </div>
 
+<nav class="secnav" id="secnav" aria-label="Jump to a section" hidden>
+  <div class="secnav-in">
+    <div class="secnav-groups" id="secnav-groups"></div>
+    <div class="secnav-subs" id="secnav-subs"></div>
+  </div>
+</nav>
+
 <main>
 
   <div id="loading-msg" class="state-msg"><strong>Loading…</strong>Fetching residential energy-use data.</div>
 
   <div id="app-body" style="display:none">
 
-    <div class="section-head">
+    <h2 class="jump-cards-title">What are you looking for?</h2>
+    <div class="jump-cards" id="jump-cards"></div>
+
+    <div id="s-headline" class="section-head">
       <h2>The headline</h2>
       <p class="sec-sub" id="section1-sub">Residential energy use, emissions and household growth at a glance.</p>
     </div>
@@ -294,7 +328,7 @@ footer a:hover{color:var(--amber2)}
 
     <div class="stats-grid" id="stats-grid"></div>
 
-    <div class="section-head">
+    <div id="s-trends" class="section-head">
       <h2>Trends over time</h2>
       <p class="sec-sub" id="section2-sub">How residential energy has shifted since 2000, broken down by energy source or end-use.</p>
     </div>
@@ -319,7 +353,7 @@ footer a:hover{color:var(--amber2)}
       </details>
     </div>
 
-    <div class="section-head">
+    <div id="s-where" class="section-head">
       <h2>Where the energy goes</h2>
       <p class="sec-sub" id="section3-sub">A single year, broken down two ways: by <span id="breakdown-dim-label">energy source</span> and by building type.</p>
     </div>
@@ -353,7 +387,7 @@ footer a:hover{color:var(--amber2)}
       </details>
     </div>
 
-    <div class="section-head" data-mode="advanced">
+    <div id="s-compare" class="section-head" data-mode="advanced">
       <h2>Compare regions</h2>
       <p class="sec-sub">How the selected metric compares across Canada, over the current year range and for the latest selected year.</p>
     </div>
@@ -378,7 +412,7 @@ footer a:hover{color:var(--amber2)}
       </details>
     </div>
 
-    <div class="section-head" data-mode="advanced" data-sector-only="residential">
+    <div id="s-equipment" class="section-head" data-mode="advanced" data-sector-only="residential">
       <h2>Equipment &amp; stock</h2>
       <p class="sec-sub">What's actually installed in homes — heating equipment, housing mix, floor space and appliances. Independent of the metric toggle above. Residential-only for now.</p>
     </div>
@@ -435,7 +469,7 @@ footer a:hover{color:var(--amber2)}
       </div>
     </div>
 
-    <div class="section-head" data-mode="advanced" data-sector-only="residential">
+    <div id="s-intensity" class="section-head" data-mode="advanced" data-sector-only="residential">
       <h2>Intensity: activity vs. efficiency</h2>
       <p class="sec-sub">Energy per household and per m² trends, always on an energy (PJ) basis regardless of the metric toggle above. Residential-only for now.</p>
     </div>
@@ -465,7 +499,7 @@ footer a:hover{color:var(--amber2)}
     <!-- ═══ Provincial residential deep-dive (data: ceud_json/res_<region>_detail.json) ═══ -->
     <div id="on-deepdive" data-sector-only="residential" style="display:none">
 
-      <div class="section-head">
+      <div id="s-on-stock" class="section-head">
         <h2><span class="rn">Ontario</span> homes in detail: stock &amp; size</h2>
         <p class="sec-sub">How many homes <span class="rn">Ontario</span> has, when they were built, and how big they are. NRCan models every home as one of 44 archetypes: 4 building types × 11 construction periods.</p>
       </div>
@@ -499,7 +533,7 @@ footer a:hover{color:var(--amber2)}
         </details>
       </div>
 
-      <div class="section-head">
+      <div id="s-on-heating" class="section-head">
         <h2><span class="rn">Ontario</span> homes in detail: heating</h2>
         <p class="sec-sub"><span class="fx" data-f="heatshare"></span>These charts show what each type and age of home needs, what equipment heats it, and what fuel it burns.</p>
       </div>
@@ -575,7 +609,7 @@ footer a:hover{color:var(--amber2)}
         </details>
       </div>
 
-      <div class="section-head">
+      <div id="s-on-cooling" class="section-head">
         <h2><span class="rn">Ontario</span> homes in detail: cooling &amp; hot water</h2>
         <p class="sec-sub">Air conditioning is a small but fast-growing load; water heating is about a fifth of the total and has barely changed.</p>
       </div>
@@ -640,7 +674,7 @@ footer a:hover{color:var(--amber2)}
         </details>
       </div>
 
-      <div class="section-head">
+      <div id="s-on-appliances" class="section-head">
         <h2><span class="rn">Ontario</span> homes in detail: appliances</h2>
         <p class="sec-sub">Fridges, freezers, dishwashers, washers, dryers and ranges, plus an "Other appliances" bucket for everything else that plugs in.</p>
       </div>
@@ -689,7 +723,7 @@ footer a:hover{color:var(--amber2)}
         </details>
       </div>
 
-      <div class="section-head">
+      <div id="s-on-emissions" class="section-head">
         <h2><span class="rn">Ontario</span> homes in detail: where the energy and emissions go</h2>
         <p class="sec-sub">Energy use and greenhouse gas emissions by end-use and building type. Emissions here include the electricity homes use, which NRCan's own GHG tables leave out.</p>
       </div>
@@ -736,7 +770,7 @@ footer a:hover{color:var(--amber2)}
         </details>
       </div>
 
-      <div class="section-head">
+      <div id="s-on-method" class="section-head">
         <h2>How the <span class="rn">Ontario</span> detail was built</h2>
         <p class="sec-sub">Where the numbers come from, what we added, and what they cannot tell you.</p>
       </div>
@@ -1080,6 +1114,144 @@ function updateMetricToggleAvailability(){
     document.getElementById('intensity-unit-group').style.display = 'none';
   }
 }
+
+/* ── Section navigation: sticky grouped bar, scroll-spy, "what are you looking for?" cards ──
+   Targets are the s-* ids on each .section-head. Sections hidden by sector (data-sector-only) are
+   left out; sections hidden only by Simple mode stay listed (tagged "adv") and switch to Advanced on click. */
+var NAV_GROUPS = [
+  {k:'big', label:'Big picture', items:[['s-headline','Headline'],['s-trends','Trends'],['s-where','Where it goes'],['s-compare','Compare regions']]},
+  {k:'equip', label:'Equipment & intensity', items:[['s-equipment','Equipment & stock'],['s-intensity','Intensity']]},
+  {k:'homes', label:'Homes in detail', items:[['s-on-stock','Stock & size'],['s-on-heating','Heating'],['s-on-cooling','Cooling & hot water'],['s-on-appliances','Appliances']]},
+  {k:'emis', label:'Emissions & method', items:[['s-on-emissions','Energy & emissions'],['s-on-method','How it was built']]}
+];
+var NAV_CARDS = [
+  ['s-trends','How has energy use changed since 2000?','Trends over time'],
+  ['s-where','Where does the energy go?','By source and building type'],
+  ['s-on-stock','How many homes are there, and how big?','Building stock, age and size'],
+  ['s-on-heating','What heats homes?','Space heating systems and fuels'],
+  ['s-on-cooling','Air conditioning and hot water','Cooling and water heating'],
+  ['s-on-appliances','Which appliances matter?','Appliance stock and use'],
+  ['s-on-emissions','Where do the emissions come from?','Including electricity'],
+  ['s-compare','How does my region compare?','Advanced view'],
+  ['s-equipment','What equipment is installed?','Advanced view'],
+  ['s-intensity','Are homes getting more efficient?','Advanced view']
+];
+var navState = {group:null, active:null, sig:''};
+function navAvail(id){
+  var el = document.getElementById(id);
+  if(!el) return false;
+  var app = document.getElementById('app-body');
+  if(!app || app.style.display==='none') return false;
+  if(el.closest('[data-sector-only="residential"]') && !document.body.classList.contains('sector-residential')) return false;
+  return true;
+}
+function navIsAdv(id){
+  var el = document.getElementById(id);
+  return !!el && el.getAttribute('data-mode')==='advanced' && document.body.classList.contains('mode-simple');
+}
+function navGo(id){
+  if(navIsAdv(id)) setViewMode('advanced');
+  setTimeout(function(){
+    var el = document.getElementById(id);
+    if(!el) return;
+    el.scrollIntoView({block:'start'});
+    try{ history.replaceState(null,'','#'+id.slice(2)); }catch(e){}
+    navSpy();
+  }, 60);
+}
+function navMetrics(){
+  var h = document.querySelector('header'), n = document.getElementById('secnav');
+  var hh = h ? h.offsetHeight : 48;
+  document.documentElement.style.setProperty('--hdr-h', hh+'px');
+  document.documentElement.style.setProperty('--nav-offset', (hh + (n && !n.hidden ? n.offsetHeight : 0) + 8)+'px');
+  return hh + (n && !n.hidden ? n.offsetHeight : 0) + 16;
+}
+function navRender(){
+  var nav = document.getElementById('secnav');
+  var groups = NAV_GROUPS.map(function(g){
+    return {k:g.k, label:g.label, items:g.items.filter(function(it){return navAvail(it[0]);})};
+  }).filter(function(g){return g.items.length;});
+  var mode = document.body.classList.contains('mode-simple') ? 's' : 'a';
+  var sig = mode + '|' + navState.group + '|' + navState.active + '|' + groups.map(function(g){return g.items.map(function(i){return i[0];}).join(',');}).join(';');
+  if(sig===navState.sig) return;
+  navState.sig = sig;
+  nav.hidden = groups.length===0;
+  var gEl = document.getElementById('secnav-groups'), sEl = document.getElementById('secnav-subs');
+  gEl.innerHTML = ''; sEl.innerHTML = '';
+  if(!groups.length){ return; }
+  var cur = groups.filter(function(g){return g.k===navState.group;})[0] || groups[0];
+  groups.forEach(function(g){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'secnav-g'+(g===cur?' active':''); b.textContent = g.label;
+    b.addEventListener('click', function(){ navState.group = g.k; navGo(g.items[0][0]); });
+    gEl.appendChild(b);
+  });
+  cur.items.forEach(function(it){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'secnav-s'+(navState.active===it[0]?' active':'');
+    b.textContent = it[1];
+    if(navIsAdv(it[0])){ var t=document.createElement('span'); t.className='adv'; t.textContent='adv'; b.appendChild(t); }
+    b.addEventListener('click', function(){ navGo(it[0]); });
+    sEl.appendChild(b);
+  });
+  var top = document.createElement('button');
+  top.type = 'button'; top.className = 'secnav-top'; top.textContent = '↑ Top';
+  top.addEventListener('click', function(){ window.scrollTo({top:0}); try{history.replaceState(null,'',location.pathname+location.search);}catch(e){} });
+  sEl.appendChild(top);
+  navMetrics();
+}
+function navRenderCards(){
+  var box = document.getElementById('jump-cards');
+  if(!box) return;
+  var list = NAV_CARDS.filter(function(c){return navAvail(c[0]);});
+  var sig = list.map(function(c){return c[0]+(navIsAdv(c[0])?'*':'');}).join(',');
+  if(box.getAttribute('data-sig')===sig) return;
+  box.setAttribute('data-sig', sig);
+  box.innerHTML = '';
+  list.forEach(function(c){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'jump-card';
+    b.appendChild(document.createTextNode(c[1]));
+    var sm = document.createElement('small'); sm.textContent = c[2]; b.appendChild(sm);
+    b.addEventListener('click', function(){ navGo(c[0]); });
+    box.appendChild(b);
+  });
+}
+function navSpy(){
+  var line = navMetrics(), found = null;
+  NAV_GROUPS.forEach(function(g){ g.items.forEach(function(it){
+    var el = document.getElementById(it[0]);
+    if(!el || !navAvail(it[0]) || !el.getClientRects().length) return;
+    if(el.getBoundingClientRect().top <= line) found = {id:it[0], g:g.k};
+  }); });
+  var id = found ? found.id : null, g = found ? found.g : null;
+  if(id!==navState.active || (g && g!==navState.group)){
+    navState.active = id; if(g) navState.group = g;
+  }
+  navRender();
+}
+var navTimer = null;
+function navSoon(){ clearTimeout(navTimer); navTimer = setTimeout(function(){ navRenderCards(); navSpy(); }, 60); }
+(function navInit(){
+  window.addEventListener('scroll', navSoon, {passive:true});
+  window.addEventListener('resize', navSoon);
+  var mo = new MutationObserver(navSoon);
+  mo.observe(document.body, {attributes:true, attributeFilter:['class']});
+  ['app-body','on-deepdive'].forEach(function(id){
+    var e = document.getElementById(id);
+    if(e) mo.observe(e, {attributes:true, attributeFilter:['style']});
+  });
+  var hashDone = false;
+  setInterval(function(){
+    // catches content that appears after async loads; cheap no-op when nothing changed
+    navRenderCards(); navSpy();
+    if(!hashDone && navAvail('s-headline') && document.getElementById('on-deepdive').children.length){
+      hashDone = true;
+      var h = location.hash.slice(1);
+      if(h && document.getElementById('s-'+h) && navAvail('s-'+h)) setTimeout(function(){ navGo('s-'+h); }, 400);
+    }
+  }, 1000);
+})();
 
 function setSector(sectorKey){
   if(!meta || sectorKey===state.sector) return;
