@@ -43,6 +43,7 @@ header{background:var(--navy);padding:0 1.5rem;position:sticky;top:0;z-index:100
 .sibling-link:hover{color:var(--amber2)}
 .sector-tabs{display:flex;gap:2px;background:rgba(255,255,255,.08);border-radius:20px;padding:2px}
 .sector-tab{font-family:'Inter',sans-serif;font-size:12px;padding:5px 10px;border:none;border-radius:18px;background:transparent;color:rgba(255,255,255,.55);cursor:pointer;white-space:nowrap}
+.sector-icon{width:14px;height:14px;vertical-align:-2px;margin-right:5px}
 .sector-tab.active{background:var(--amber2);color:var(--navy);font-weight:500}
 .sector-tab:disabled{cursor:not-allowed;color:rgba(255,255,255,.25)}
 .sector-tab:disabled:hover{color:rgba(255,255,255,.25)}
@@ -226,11 +227,11 @@ footer a:hover{color:var(--amber2)}
   <div class="header-left">
     <div class="logo">ceud<span>explorer</span></div>
     <div class="sector-tabs" role="tablist" aria-label="Sector" id="sector-tabs">
-      <button type="button" class="sector-tab active" data-sector="residential" aria-selected="true" onclick="setSector('residential')">Residential</button>
-      <button type="button" class="sector-tab" data-sector="com" onclick="setSector('com')">Commercial</button>
-      <button type="button" class="sector-tab" data-sector="ind" onclick="setSector('ind')">Industrial</button>
-      <button type="button" class="sector-tab" data-sector="tran" onclick="setSector('tran')">Transport</button>
-      <button type="button" class="sector-tab" data-sector="agr" onclick="setSector('agr')">Agriculture</button>
+      <button type="button" class="sector-tab active" data-sector="residential" aria-selected="true" onclick="setSector('residential')"><svg class="sector-icon" aria-hidden="true"><use href="#fi-res"/></svg>Residential</button>
+      <button type="button" class="sector-tab" data-sector="com" onclick="setSector('com')"><svg class="sector-icon" aria-hidden="true"><use href="#fi-com"/></svg>Commercial</button>
+      <button type="button" class="sector-tab" data-sector="ind" onclick="setSector('ind')"><svg class="sector-icon" aria-hidden="true"><use href="#fi-ind"/></svg>Industrial</button>
+      <button type="button" class="sector-tab" data-sector="tran" onclick="setSector('tran')"><svg class="sector-icon" aria-hidden="true"><use href="#fi-tran"/></svg>Transport</button>
+      <button type="button" class="sector-tab" data-sector="agr" onclick="setSector('agr')"><svg class="sector-icon" aria-hidden="true"><use href="#fi-agr"/></svg>Agriculture</button>
     </div>
   </div>
   <div class="header-right">
@@ -789,8 +790,8 @@ var DIM_LABELS = {
   building_type:{apartments:'Apartments',mobile_homes:'Mobile homes',single_attached:'Single-attached',single_detached:'Single-detached'}
 };
 var DIM_COLORS = {
-  energy_source:{electricity:'#378ADD',heating_oil:'#B33A2E',natural_gas:'#E8801A',other:'#8C5A0E',wood:'#6B8E23'},
-  end_use:{space_heating:'#B33A2E',water_heating:'#E8A124',appliances:'#378ADD',lighting:'#533AB7',space_cooling:'#1A7A55'},
+  energy_source:{electricity:'#378ADD',heating_oil:'#B33A2E',natural_gas:'#E8801A',other:'#8C5A0E',wood:'#7A5C3A'},
+  end_use:{space_heating:'#B33A2E',water_heating:'#E8A124',appliances:'#533AB7',lighting:'#2E8B57',space_cooling:'#1A9FC4'},
   building_type:{single_detached:'#0B2545',single_attached:'#3D6FB4',apartments:'#7FA8D9',mobile_homes:'#C8881A'}
 };
 var COLOR_PALETTE = ['#378ADD','#B33A2E','#E8A124','#533AB7','#1A7A55','#C8881A','#8A9BB0','#0B2545','#3D6FB4','#7FA8D9','#D6336C','#0CA678'];
@@ -853,7 +854,7 @@ var HEAT_GROUPS = {
 };
 var HEAT_GROUP_ORDER = ['other','wood','heating_oil','electric','natural_gas','heat_pump'];
 var HEAT_GROUP_LABELS = {heat_pump:'Heat pump',electric:'Electric baseboard',natural_gas:'Natural gas',heating_oil:'Heating oil',wood:'Wood',other:'Other'};
-var HEAT_GROUP_COLORS = {heat_pump:'#1A7A55',electric:'#378ADD',natural_gas:'#E8801A',heating_oil:'#B33A2E',wood:'#6B8E23',other:'#8C5A0E'};
+var HEAT_GROUP_COLORS = {heat_pump:'#1A7A55',electric:'#378ADD',natural_gas:'#E8801A',heating_oil:'#B33A2E',wood:'#7A5C3A',other:'#8C5A0E'};
 
 var APPLIANCE_SEGMENTS = ['refrigerator','range','clothes_washer','clothes_dryer','dishwasher','freezer','other_appliances'];
 var APPLIANCE_LABELS = {refrigerator:'Refrigerators',range:'Ranges',clothes_washer:'Clothes washers',clothes_dryer:'Clothes dryers',dishwasher:'Dishwashers',freezer:'Freezers',other_appliances:'Other appliances'};
@@ -1549,6 +1550,55 @@ var BT_ICON_ID = {single_detached:'bi-sd',single_attached:'bi-sa',apartments:'bi
   '</defs></svg>';
   document.body.insertAdjacentHTML('afterbegin', sp);
 })();
+/* ── fuel and end-use icons (own shapes; same inline-sprite approach) ── */
+var FUEL_ICON_ID = {natural_gas:'fi-gas',heating_oil:'fi-oil',electricity:'fi-elec',wood:'fi-wood',other:'fi-other',
+  space_heating:'fi-heat',water_heating:'fi-water',appliances:'fi-app',lighting:'fi-light',space_cooling:'fi-cool'};
+var FUEL_ICON_BY_LABEL = {'natural gas':'fi-gas','heating oil':'fi-oil','electricity':'fi-elec','electric':'fi-elec','wood':'fi-wood',
+  'other (propane etc.)':'fi-other','other':'fi-other','space heating':'fi-heat','water heating':'fi-water','appliances':'fi-app',
+  'lighting':'fi-light','space cooling':'fi-cool','heat pump':'fi-hp','electric baseboard':'fi-base','furnace':'fi-furnace','boiler':'fi-boiler','wood stove':'fi-stove','refrigerators':'fi-fridge','refrigerator':'fi-fridge','freezers':'fi-freezer','ranges':'fi-range','clothes washers':'fi-washer','clothes dryers':'fi-dryer','dishwashers':'fi-dish','central':'fi-ccool','room':'fi-rcool','central units':'fi-ccool','room units':'fi-rcool'};
+var APPLIANCE_ICON_ID = {refrigerator:'fi-fridge',range:'fi-range',clothes_washer:'fi-washer',clothes_dryer:'fi-dryer',dishwasher:'fi-dish',freezer:'fi-freezer'};
+var HEAT_ICON_ID = {heat_pump:'fi-hp',electric:'fi-base',natural_gas:'fi-gas',heating_oil:'fi-oil',wood:'fi-wood',other:'fi-other'};
+(function(){
+  var T='fill="currentColor" fill-opacity=".18"', S='stroke="currentColor" stroke-width="3"', R='stroke-linecap="round" stroke-linejoin="round"';
+  var sp = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+
+  '<symbol id="fi-gas" viewBox="0 0 48 48"><path d="M24 5c2 8 11 13 11 24a11 11 0 0 1-22 0c0-5 3-8 5-11 1 3 2 4 4 4 0-6-1-10 2-17z" '+T+' '+S+' stroke-linejoin="round"/><path d="M24 40a5 5 0 0 1-5-5c0-3 2-5 5-8 3 3 5 5 5 8a5 5 0 0 1-5 5z" fill="currentColor"/></symbol>'+
+  '<symbol id="fi-oil" viewBox="0 0 48 48"><path d="M24 5C19 14 11 21 11 30a13 13 0 0 0 26 0C37 21 29 14 24 5z" '+T+' '+S+' stroke-linejoin="round"/><path d="M17 31a7 7 0 0 0 6 7" fill="none" '+S+' stroke-linecap="round"/></symbol>'+
+  '<symbol id="fi-elec" viewBox="0 0 48 48"><path d="M27 4 10 27h12l-3 17 19-25H26z" '+T+' '+S+' stroke-linejoin="round"/></symbol>'+
+  '<symbol id="fi-wood" viewBox="0 0 48 48"><path d="M35 22H13a9 9 0 0 0 0 18h22A9 9 0 0 1 35 22z" '+T+'/><path d="M35 22H13a9 9 0 0 0 0 18h22" fill="none" '+S+' '+R+'/><circle cx="35" cy="31" r="9" '+T+' '+S+'/><circle cx="35" cy="31" r="4" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M14 22c0-8 5-13 14-14 0 8-5 13-14 14z" fill="#3B8F3B" fill-opacity=".18" stroke="#3B8F3B" stroke-width="3" stroke-linejoin="round"/></symbol>'+
+  '<symbol id="fi-other" viewBox="0 0 48 48"><rect x="12" y="14" width="24" height="28" rx="9" '+T+' '+S+'/><path d="M19 14v-4h10v4M24 10V6" fill="none" '+S+' '+R+'/><path d="M12 25h24" '+S+'/></symbol>'+
+  '<symbol id="fi-heat" viewBox="0 0 48 48"><rect x="7" y="18" width="34" height="22" rx="4" '+T+' '+S+'/><path d="M16 23v12M24 23v12M32 23v12" fill="none" '+S+' stroke-linecap="round"/><path d="M15 12c-2-2 2-4 0-7M24 12c-2-2 2-4 0-7M33 12c-2-2 2-4 0-7" fill="none" '+S+' stroke-linecap="round"/></symbol>'+
+  '<symbol id="fi-water" viewBox="0 0 48 48"><path d="M13 14V8M8 8h10" fill="none" '+S+' stroke-linecap="round"/><rect x="5" y="14" width="30" height="10" rx="3" '+T+' '+S+'/><path d="M31 24v4" fill="none" '+S+' stroke-linecap="round"/><path d="M31 32c-3 4-4 6-4 8a4 4 0 0 0 8 0c0-2-1-4-4-8z" '+T+' '+S+' stroke-linejoin="round"/></symbol>'+
+  '<symbol id="fi-app" viewBox="0 0 48 48"><path d="M18 17V7M30 17V7" fill="none" '+S+' stroke-linecap="round"/><path d="M11 17h26v7a13 13 0 0 1-26 0z" '+T+' '+S+' stroke-linejoin="round"/><path d="M24 37v8" fill="none" '+S+' stroke-linecap="round"/></symbol>'+
+  '<symbol id="fi-light" viewBox="0 0 48 48"><path d="M24 5a13 13 0 0 0-7 24v5h14v-5A13 13 0 0 0 24 5z" '+T+' '+S+' stroke-linejoin="round"/><path d="M18 39h12M20 44h8" fill="none" '+S+' stroke-linecap="round"/></symbol>'+
+  '<symbol id="fi-cool" viewBox="0 0 48 48"><polygon points="24,20 27.5,22 27.5,26 24,28 20.5,26 20.5,22" '+T+' stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 20V4M24 12l-5-4.2M24 12l5-4.2M20.5 22 6.7 14M13.6 18l-6.1 2.2M13.6 18l-1.1-6.4M20.5 26 6.7 34M13.6 30l-1.1 6.4M13.6 30l-6.1-2.2M24 28v16M24 36l5 4.2M24 36l-5 4.2M27.5 26l13.8 8M34.4 30l6.1-2.2M34.4 30l1.1 6.4M27.5 22l13.8-8M34.4 18l1.1-6.4M34.4 18l6.1 2.2" fill="none" '+S+' '+R+'/></symbol>'+
+  '<symbol id="fi-hp" viewBox="0 0 48 48"><rect x="5" y="7" width="38" height="34" rx="4" '+T+' '+S+'/><circle cx="24" cy="24" r="13" fill="none" '+S+'/><g fill="none" '+S+' '+R+'><path d="M24 24c-3-4-3-8 0-11 4 2 5 7 0 11z"/><path d="M24 24c-3-4-3-8 0-11 4 2 5 7 0 11z" transform="rotate(120 24 24)"/><path d="M24 24c-3-4-3-8 0-11 4 2 5 7 0 11z" transform="rotate(240 24 24)"/></g></symbol>'+
+  '<symbol id="fi-base" viewBox="0 0 48 48"><path d="M13 22c-3-3 3-5 0-9M24 22c-3-3 3-5 0-9M35 22c-3-3 3-5 0-9" fill="none" '+S+' '+R+'/><rect x="4" y="28" width="40" height="13" rx="2" '+T+' '+S+'/><path d="M12 32v5M20 32v5M28 32v5M36 32v5" fill="none" '+S+' '+R+'/></symbol>'+
+  '<symbol id="fi-furnace" viewBox="0 0 48 48"><rect x="8" y="5" width="32" height="34" rx="3" '+T+' '+S+'/><path d="M14 11h20M14 15h20M13 39v5M35 39v5" fill="none" '+S+' '+R+'/><path d="M24 36c-5 0-7-3-6-6 1-2 3-3 3-6 3 2 4 4 4 6 1-1 1-2 1-3 2 2 3 5 2 7-1 3-2 2-4 2z" '+T+' '+S+' '+R+'/></symbol>'+
+  '<symbol id="fi-boiler" viewBox="0 0 48 48"><path d="M17 9V3M31 9V3" fill="none" '+S+' '+R+'/><rect x="11" y="9" width="26" height="33" rx="7" '+T+' '+S+'/><circle cx="24" cy="19" r="5" fill="none" '+S+'/><path d="M24 19l2.5-2.5M17 31h14M17 36h14" fill="none" '+S+' '+R+'/></symbol>'+
+  '<symbol id="fi-stove" viewBox="0 0 48 48"><rect x="20" y="3" width="8" height="12" fill="none" '+S+' '+R+'/><rect x="9" y="15" width="30" height="22" rx="3" '+T+' '+S+'/><rect x="15" y="21" width="18" height="11" rx="2" fill="none" '+S+'/><path d="M24 30c-3 0-4-2-3-4 1-1 2-2 2-3 2 1 3 3 3 4 1-.5 1-1 1-1 1 1 1 3 0 4zM13 37v6M35 37v6" fill="none" '+S+' '+R+'/></symbol>'+
+  '<symbol id="fi-fridge" viewBox="0 0 48 48"><rect x="12" y="4" width="24" height="40" rx="3" '+T+' '+S+'/><path d="M12 18h24M18 9v5M18 23v8" fill="none" '+S+' '+R+'/></symbol>'+
+  '<symbol id="fi-freezer" viewBox="0 0 48 48"><rect x="4" y="14" width="40" height="28" rx="3" '+T+' '+S+'/><path d="M4 22h40M24 28v10M19.5 30.5l9 5M28.5 30.5l-9 5" fill="none" '+S+' '+R+'/></symbol>'+
+  '<symbol id="fi-range" viewBox="0 0 48 48"><rect x="7" y="4" width="34" height="40" rx="3" '+T+' '+S+'/><g fill="none" '+S+' '+R+'><circle cx="16" cy="13" r="3.5"/><circle cx="32" cy="13" r="3.5"/><rect x="12" y="22" width="24" height="16" rx="2"/><path d="M16 26h16"/></g></symbol>'+
+  '<symbol id="fi-washer" viewBox="0 0 48 48"><rect x="8" y="4" width="32" height="40" rx="3" '+T+' '+S+'/><g fill="none" '+S+' '+R+'><path d="M8 14h32M14 9h2M20 9h2"/><circle cx="24" cy="29" r="10"/><path d="M16.5 29c2.5-3 5-3 7.5 0s5 3 7.5 0"/></g></symbol>'+
+  '<symbol id="fi-dryer" viewBox="0 0 48 48"><rect x="8" y="4" width="32" height="40" rx="3" '+T+' '+S+'/><g fill="none" '+S+' '+R+'><path d="M8 14h32M14 9h2M20 9h2"/><circle cx="24" cy="29" r="10"/><path d="M19.5 34c-2-2 2-3 0-6s2-3 0-5M28.5 34c-2-2 2-3 0-6s2-3 0-5"/></g></symbol>'+
+  '<symbol id="fi-dish" viewBox="0 0 48 48"><rect x="7" y="4" width="34" height="40" rx="3" '+T+' '+S+'/><g fill="none" '+S+' '+R+'><path d="M7 15h34M15 9.5h18"/><circle cx="24" cy="30" r="9"/><circle cx="24" cy="30" r="3.5"/></g></symbol>'+
+  '<symbol id="fi-ccool" viewBox="0 0 48 48"><rect x="5" y="6" width="38" height="14" rx="3" '+T+' '+S+'/><path d="M11 11h26M11 15h26M16 28v6M24 28v10M32 28v6" fill="none" '+S+' '+R+'/></symbol>'+
+  '<symbol id="fi-rcool" viewBox="0 0 48 48"><rect x="4" y="7" width="40" height="17" rx="4" '+T+' '+S+'/><path d="M10 14h20M10 24l2 3h24l2-3M14 37c-2-2 2-3 0-5M24 40c-2-2 2-3 0-5M34 37c-2-2 2-3 0-5" fill="none" '+S+' '+R+'/></symbol>'+
+  '<symbol id="fi-res" viewBox="0 0 48 48"><path d="M6 24 24 7l18 17v18H6z" '+T+' '+S+' '+R+'/><path d="M20 42V30h8v12" fill="none" '+S+' '+R+'/></symbol>'+
+  '<symbol id="fi-com" viewBox="0 0 48 48"><rect x="9" y="4" width="30" height="38" rx="2" '+T+' '+S+'/><path d="M4 42h40M16 11h4M28 11h4M16 19h4M28 19h4M16 27h4M28 27h4M21 42v-7h6v7" fill="none" '+S+' '+R+'/></symbol>'+
+  '<symbol id="fi-ind" viewBox="0 0 48 48"><path d="M5 42V24l10 6V24l10 6V24l10 6V10h8v32z" '+T+' '+S+' '+R+'/><path d="M12 36h2M20 36h2M28 36h2" fill="none" '+S+' '+R+'/></symbol>'+
+  '<symbol id="fi-tran" viewBox="0 0 48 48"><path d="M3 14h24v20H3zM27 20h10l8 8v6H27z" '+T+' '+S+' '+R+'/><path d="M33 22v6h8" fill="none" '+S+' '+R+'/><circle cx="13" cy="36" r="4" fill="none" '+S+'/><circle cx="37" cy="36" r="4" fill="none" '+S+'/></symbol>'+
+  '<symbol id="fi-agr" viewBox="0 0 48 48"><path d="M24 44V12" fill="none" '+S+' '+R+'/><path d="M24 12c0-4-4-6-4-10 4 1 4 6 4 10zM24 12c0-4 4-6 4-10-4 1-4 6-4 10zM24 26c-1-4-6-5-7-9 4 0 7 4 7 9zM24 26c1-4 6-5 7-9-4 0-7 4-7 9zM24 40c-1-4-6-5-7-9 4 0 7 4 7 9zM24 40c1-4 6-5 7-9-4 0-7 4-7 9z" '+T+' '+S+' '+R+'/></symbol>'+
+  '</defs></svg>';
+  document.body.insertAdjacentHTML('afterbegin', sp);
+})();
+function fuelIconSvg(id, color, px){
+  return '<svg class="bt-icon" width="'+px+'" height="'+px+'" style="color:'+color+'" aria-hidden="true"><use href="#'+id+'"/></svg>';
+}
+window.CeudCharts.iconFor = function(label, color){
+  var id = FUEL_ICON_BY_LABEL[String(label).toLowerCase()];
+  return id ? fuelIconSvg(id, color, 16) : '';
+};
 function bldgIcon(key, px){
   var id = BT_ICON_ID[key]; if(!id) return '';
   var col = (typeof DIM_COLORS!=='undefined' && DIM_COLORS.building_type[key]) || '#0B2545';
@@ -1556,6 +1606,7 @@ function bldgIcon(key, px){
 }
 function legendDot(dimKey, key, color){
   if(dimKey==='building_type' && BT_ICON_ID[key]) return bldgIcon(key,18);
+  if(state.sector==='residential' && (dimKey==='energy_source'||dimKey==='end_use') && FUEL_ICON_ID[key]) return fuelIconSvg(FUEL_ICON_ID[key], color, 16);
   return '<span class="chart-legend-dot" style="background:'+color+'"></span>';
 }
 function onPanel(parent,title){
@@ -1723,8 +1774,8 @@ function drawOntarioCoolWater(d){
   CeudCharts.mount(document.getElementById('on-cool-space'),{
     title:'Cooled floor space and cooling intensity', desc:'Bars of cooled floor space in million square metres, line of MJ per square metre',
     x:{labels:labels}, left:{label:'million m²',min:0,format:function(x){return Math.round(x);}}, right:{label:'MJ / m²',min:0,format:function(x){return Math.round(x);}}, height:280,
-    layers:[{type:'bar',series:[{label:'Cooled floor space',color:'#1A7A55',values:cf,axis:'left',fmt:function(x){return Math.round(x)+' M m²';}}]},
-            {type:'line',series:[{label:'Cooling energy per cooled m²',color:'#533AB7',values:mj,axis:'right',fmt:function(x){return x.toFixed(1)+' MJ/m²';}}]}]
+    layers:[{type:'bar',series:[{label:'Cooled floor space',color:'#1A9FC4',values:cf,axis:'left',fmt:function(x){return Math.round(x)+' M m²';}}]},
+            {type:'line',series:[{label:'Cooling energy per cooled m²',color:'#0E6F8A',values:mj,axis:'right',fmt:function(x){return x.toFixed(1)+' MJ/m²';}}]}]
   });
   /* AC stock + central share of homes */
   var stk=onSec(d,27,'System Stock by Type'), stkRoom=stk[0].values, stkCen=stk[1].values;
@@ -1769,7 +1820,7 @@ function drawOntarioCoolWater(d){
   });
   /* water heating energy by fuel + GJ per household */
   var we=onSec(d,10,'Energy Use by Energy Source'), gjhh=onRowAny(d,10,'Energy Intensity (GJ/household)');
-  var weCol={'Natural Gas':'#E8801A','Electricity':'#378ADD','Heating Oil':'#B33A2E','Other':'#8C5A0E','Wood':'#6B8E23'};
+  var weCol={'Natural Gas':'#E8801A','Electricity':'#378ADD','Heating Oil':'#B33A2E','Other':'#8C5A0E','Wood':'#7A5C3A'};
   CeudCharts.mount(document.getElementById('on-wh-energy'),{
     title:'Water heating energy by fuel and per household', desc:'Stacked area in PJ with a line of GJ per household on the right axis',
     x:{labels:labels}, left:{label:'PJ',min:0,format:function(x){return Math.round(x);}}, right:{label:'GJ / household',min:0,format:function(x){return Math.round(x);}}, height:280,
@@ -1903,7 +1954,7 @@ function drawOntarioEmissions(d){
   /* end-use mix per type (share) */
   var tbl={single_detached:35,single_attached:37,apartments:39,mobile_homes:41};
   var euKeys=['Space Heating','Water Heating','Appliances','Lighting','Space Cooling'];
-  var euColor={'Space Heating':'#B33A2E','Water Heating':'#E8A124','Appliances':'#378ADD','Lighting':'#533AB7','Space Cooling':'#1A7A55'};
+  var euColor={'Space Heating':'#B33A2E','Water Heating':'#E8A124','Appliances':'#533AB7','Lighting':'#2E8B57','Space Cooling':'#1A9FC4'};
   var euGrid=document.getElementById('on-eu-grid'); euGrid.innerHTML='';
   types.forEach(function(t,k){
     var rows=onSec(d,tbl[t],'Energy Use by End-Use'), by={}; rows.forEach(function(r){ by[r.label]=r.values; });
@@ -2761,7 +2812,7 @@ function renderEquipment(){
     function(c){return HEAT_GROUP_COLORS[c];}, function(c){return HEAT_GROUP_LABELS[c];}, heatSeries,
     {W:900,H:280,hover:true,unit:'thousand homes'});
   document.getElementById('heat-stock-legend').innerHTML = HEAT_GROUP_ORDER.map(function(c){
-    return '<div class="chart-legend-item"><span class="chart-legend-dot" style="background:'+HEAT_GROUP_COLORS[c]+'"></span>'+HEAT_GROUP_LABELS[c]+'</div>';
+    return '<div class="chart-legend-item">'+fuelIconSvg(HEAT_ICON_ID[c],HEAT_GROUP_COLORS[c],16)+HEAT_GROUP_LABELS[c]+'</div>';
   }).join('');
   var lastIdx = years.length-1, sumAll=0;
   HEAT_GROUP_ORDER.forEach(function(g){ var v=heatSeries[g][lastIdx]; if(v!=null) sumAll+=v; });
@@ -2783,7 +2834,7 @@ function renderEquipment(){
   var applLines = chartedSegments.map(function(seg){ return {label:APPLIANCE_LABELS[seg], color:APPLIANCE_COLORS[seg], values:applSeries[seg]}; });
   drawLineChart(document.getElementById('appliance-stock-svg'), years, applLines, {W:900,H:240,hover:true,yFormat:function(v){return fmtNum(v,0);}});
   document.getElementById('appliance-stock-legend').innerHTML = chartedSegments.map(function(seg){
-    return '<div class="chart-legend-item"><span class="chart-legend-dot" style="background:'+APPLIANCE_COLORS[seg]+'"></span>'+APPLIANCE_LABELS[seg]+'</div>';
+    return '<div class="chart-legend-item">'+fuelIconSvg(APPLIANCE_ICON_ID[seg],APPLIANCE_COLORS[seg],16)+APPLIANCE_LABELS[seg]+'</div>';
   }).join('');
   var otherLatest = applSeries.other_appliances[years.length-1];
   document.getElementById('appliance-stock-note').textContent = '"Other appliances" (a broad NRCan catch-all covering everything from small electronics to secondary fridges — '+fmtNum(otherLatest,0)+' thousand units in '+years[years.length-1]+') is omitted from this chart because it dwarfs the named categories, but it is included in the data table below.';

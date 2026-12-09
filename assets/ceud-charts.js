@@ -413,7 +413,8 @@
           it.className = 'chart-legend-item';
           it.tabIndex = 0;
           it.setAttribute('role', 'button');
-          it.innerHTML = '<span class="chart-legend-dot" style="background:' + s.color + (L.type === 'line' ? ';height:3px' : '') + '"></span>' + s.label;
+          var ic = root.CeudCharts && root.CeudCharts.iconFor ? root.CeudCharts.iconFor(s.label, s.color) : '';
+          it.innerHTML = (ic || '<span class="chart-legend-dot" style="background:' + s.color + (L.type === 'line' ? ';height:3px' : '') + '"></span>') + s.label;
           function toggle() { hidden[s.key] = !hidden[s.key]; it.classList.toggle('dim', !!hidden[s.key]); redraw(); }
           it.addEventListener('click', toggle);
           it.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
