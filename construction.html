@@ -171,6 +171,7 @@ footer a:hover{color:var(--amber2)}
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicons/construction.png">
 <link rel="stylesheet" href="assets/visual-polish.css">
 <script defer src="assets/visual-polish.js"></script>
+<script src="assets/ceud-charts.js"></script>
 </head>
 <body data-energy-tool="construction" class="mode-simple">
 <script>
@@ -1035,6 +1036,57 @@ function dataTable(mountId,series,opts){
   }).join('');
   mount.innerHTML='<details class="data-details"><summary>View as table (last 24 months)</summary>'+
     '<div class="data-tbl-wrap"><table class="data-tbl">'+head+rows+'</table></div></details>';
+  addChartActions(mount,series);
+}
+
+/* ── CSV + PNG buttons (same pattern as ceud.html) ──────────────────
+   CSV = every point of every series (not just the 24 table months), raw
+   numbers, blank = no data. PNG only where the card holds exactly one chart. */
+function csvCell(v){
+  v=(v==null)?'':String(v);
+  return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+}
+function seriesCSV(series){
+  var months={};
+  series.forEach(function(s){ s.pts.forEach(function(p){months[p.m]=1}); });
+  var ms=Object.keys(months).map(Number).sort(function(a,b){return a-b});
+  var annual=ms.length&&ms.every(function(m){return m%12===6});
+  var lines=[[annual?'Year':'Month'].concat(series.map(function(s){return s.label})).map(csvCell).join(',')];
+  ms.forEach(function(m){
+    var per=annual?String(Math.floor(m/12)):Math.floor(m/12)+'-'+('0'+(m%12+1)).slice(-2);
+    lines.push([per].concat(series.map(function(s){
+      var v=null; s.pts.forEach(function(p){if(p.m===m)v=p.v});
+      return v==null?null:+v.toFixed(3);
+    })).map(csvCell).join(','));
+  });
+  return lines.join('\r\n');
+}
+function addChartActions(mount,series){
+  var card=mount.closest('.card');
+  if(!card||typeof CeudCharts==='undefined') return;
+  var row=card.querySelector('.card-title-row')||card.querySelector('.card-title');
+  var titleEl=card.querySelector('.card-title');
+  if(!row||!titleEl) return;
+  var old=row.querySelector(':scope > .chart-actions');
+  if(old) row.removeChild(old);
+  var title=titleEl.textContent.replace(/\s+/g,' ').trim();
+  var slug=title.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,60);
+  var svgs=Array.prototype.filter.call(card.querySelectorAll('svg'),function(sv){return !sv.closest('details')});
+  var csvFn=function(){
+    CeudCharts.download(new Blob(['﻿'+seriesCSV(series)],{type:'text/csv;charset=utf-8;'}),'construction_'+slug+'.csv');
+  };
+  var pngFn=null;
+  if(svgs.length===1) pngFn=function(){
+    var legend=Array.prototype.map.call(card.querySelectorAll('.chart-legend-item'),function(it){
+      var dot=it.querySelector('.chart-legend-dot');
+      return {label:it.textContent.trim(),color:dot?getComputedStyle(dot).backgroundColor:'#888'};
+    });
+    CeudCharts.exportPNG(svgs[0],{title:title,legend:legend,filename:'construction_'+slug,
+      source:'Source: CMHC via Statistics Canada · ottawavisuals.github.io/Energy/construction'});
+  };
+  var box=CeudCharts.actionButtons(csvFn,pngFn);
+  if(row.classList.contains('card-title-row')) row.appendChild(box);
+  else { box.style.float='right'; row.insertBefore(box,row.firstChild); }
 }
 
 /* ── loading ────────────────────────────────────────────────────── */
