@@ -96,10 +96,12 @@ h2.q{font-family:'Fraunces',Georgia,serif;font-weight:400;font-size:clamp(19px,2
 .pcard.picked{border-color:var(--amber);box-shadow:0 0 0 3px rgba(232,161,36,.35)}
 .podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end}
 .pslot{display:flex;flex-direction:column;gap:4px}
+.pslot .pbox{margin-bottom:-2px}
 .plab{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-align:center}
-.pbox{border:2px solid var(--ctl);border-radius:var(--r-md);background:var(--surface);min-height:78px;display:flex;align-items:center;justify-content:center;padding:6px}
-.pslot.s0 .pbox{min-height:110px;background:#FFF6E3;border-color:var(--amber)}
-.pslot.s2 .pbox{min-height:60px}
+.pbox{border:2px solid var(--ctl);border-radius:var(--r-md);background:var(--surface);min-height:132px;display:flex;align-items:center;justify-content:center;padding:6px}
+.pslot.s0 .pbox{background:#FFF6E3;border-color:var(--amber)}
+.ped{border-radius:0 0 var(--r-sm) var(--r-sm);background:linear-gradient(180deg,#1b3d73,var(--navy))}
+.pslot.s0 .ped{height:44px;background:linear-gradient(180deg,#E8A124,#C8881A)}.pslot.s1 .ped{height:26px}.pslot.s2 .ped{height:12px}
 .pslot .pcard{flex-direction:column;text-align:center;width:100%;padding:.3rem .4rem;font-size:14px}
 .hole{border:0;background:none;font:inherit;color:var(--muted);cursor:pointer;width:100%;height:100%;min-height:44px}
 .pslot.right .pbox{border-color:var(--green);background:var(--green-bg)}.pslot.wrong .pbox{border-color:var(--red);background:var(--red-bg)}
@@ -221,6 +223,63 @@ footer{max-width:1040px;margin:0 auto;padding:1rem 1rem 2.5rem;font-size:12px;co
   .hero{padding:.5rem 1.5rem 1.1rem}.hero p{display:none}.hero .eyebrow{display:none}
   .hero h1{font-size:22px}main{margin-top:-.7rem}
 }
+/* ---- polish and motion layer: every animation is switched off by prefers-reduced-motion below ---- */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes drop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes settle{0%{transform:translateY(-12px) scale(1.08);box-shadow:0 10px 20px rgba(11,37,69,.28)}100%{transform:none;box-shadow:none}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.4);color:var(--amber2)}100%{transform:scale(1)}}
+@keyframes ringfill{from{stroke-dashoffset:327}}
+@keyframes fall{0%{transform:translateY(-24px) rotate(0);opacity:1}100%{transform:translateY(300px) rotate(560deg);opacity:0}}
+.enter>*{animation:rise .42s cubic-bezier(.2,.7,.2,1) backwards}
+.enter>:nth-child(2){animation-delay:.04s}.enter>:nth-child(3){animation-delay:.08s}.enter>:nth-child(4){animation-delay:.12s}
+.enter>:nth-child(5){animation-delay:.16s}.enter>:nth-child(6){animation-delay:.2s}.enter>:nth-child(n+7){animation-delay:.28s}
+.enter #play .choices>*,.enter #play .gapcards>.gc,.enter #play .pcard,.enter #play .pslot,.enter #play .anchor{animation:rise .4s cubic-bezier(.2,.7,.2,1) backwards}
+.enter #play .choices>:nth-child(1),.enter #play .pslot.s1{animation-delay:.2s}.enter #play .choices>:nth-child(2),.enter #play .pslot.s0{animation-delay:.27s}
+.enter #play .choices>:nth-child(3),.enter #play .pslot.s2{animation-delay:.34s}.enter #play .choices>:nth-child(4){animation-delay:.41s}
+.enter .progress .current{transform-origin:left;animation:grow .6s .2s cubic-bezier(.2,.7,.2,1) backwards}
+.choice,.btn,.slot,.pcard,.hole,.pbox{transition:transform .15s,border-color .15s,background-color .15s,box-shadow .15s}
+.choice:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 18px rgba(11,37,69,.14)}
+.choice:active:not(:disabled),.btn:active:not(:disabled){transform:scale(.985)}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 14px rgba(11,37,69,.2)}
+.pcard:hover{border-color:var(--navy);box-shadow:0 6px 14px rgba(11,37,69,.14)}
+.choice.right,.pslot.right .pbox,.slot.right,.gc.big{animation:pop .5s cubic-bezier(.2,.8,.3,1.2)}
+.choice.wrong,.pslot.wrong .pbox,.slot.wrong{animation:shake .45s}
+.reveal{animation:rise .38s .12s cubic-bezier(.2,.7,.2,1) backwards}
+.bar-row .fill{transform-origin:left;animation:grow .75s cubic-bezier(.2,.7,.2,1) backwards}
+.bar-row:nth-child(2) .fill{animation-delay:.08s}.bar-row:nth-child(3) .fill{animation-delay:.16s}.bar-row:nth-child(n+4) .fill{animation-delay:.24s}
+.est-band{transform-origin:center;animation:grow .6s .1s cubic-bezier(.2,.7,.2,1) backwards}
+.est-track i{animation:drop .5s .3s backwards}
+#score{display:inline-block}#score.bump{animation:bump .55s}
+#streak.hot{color:var(--amber2)}
+#game{border-top:3px solid var(--amber2);box-shadow:0 1px 2px rgba(11,37,69,.06),0 12px 32px rgba(11,37,69,.08)}
+.hero{background:radial-gradient(110% 150% at 50% 130%,#1c4380 0,var(--navy) 70%)}
+.score{background:linear-gradient(155deg,#12356b,var(--navy) 60%)}
+.score .big{font-size:46px}
+.choices:not(.four) .shp.lg{width:56px;height:56px}.choices:not(.four) .shp.wide.lg{width:118px}
+.choices:not(.four) .shp.ico.lg{padding:12px}
+.choices:not(.four) .choice{min-height:96px;font-size:18px;gap:5px}
+.choice:disabled{color:var(--text)}
+.pslot.s0 .pbox{background:linear-gradient(180deg,#FFEFC8,#FFF8E8)}
+.plab::before{content:attr(data-n);display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--navy);color:var(--white);align-items:center;justify-content:center;font-size:11px;margin-right:6px;vertical-align:1px}
+.pslot.s0 .plab::before{background:var(--amber)}
+.pcard.just{animation:settle .42s cubic-bezier(.2,.8,.3,1)}
+.pslot.over .pbox{transform:translateY(-3px)}
+.drag-ghost{transform:rotate(2deg) scale(1.04);box-shadow:0 16px 34px rgba(11,37,69,.32)}
+.summary{position:relative;overflow:hidden}
+.summary .ring{display:inline-block;position:relative;width:92px;height:92px;vertical-align:middle;margin:0 .5rem}
+.summary .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.summary .ring circle{fill:none;stroke-width:9}
+.summary .ring .rb{stroke:var(--surface)}
+.summary .ring .rf{stroke:var(--amber2);stroke-linecap:round;stroke-dasharray:327;animation:ringfill 1s .2s cubic-bezier(.2,.7,.2,1) backwards}
+.summary .ring .rn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',Georgia,serif;font-size:32px;font-weight:300;color:var(--navy)}
+.summary .ring .rn small{font-size:14px;color:var(--light);margin-left:2px}
+.review li{animation:rise .35s backwards}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:0;width:8px;height:14px;border-radius:2px;animation:fall 2s ease-in forwards}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-3QLS1Q554N"></script>
@@ -420,12 +479,19 @@ function bars(rows,fmtRow){
   return '<div class="bars" aria-label="Correct values">'+rows.map(function(r){
     return '<div class="bar-row"><span>'+esc(r.n)+'</span><div class="track"><div class="fill'+(r.v<0?' neg':'')+'" style="width:'+(Math.abs(r.v)/mx*100)+'%"></div></div><b>'+esc(r.d)+'</b></div>'}).join('')+'</div>';
 }
+var enterT=null;
+function enter(){var g=$('game');g.classList.remove('enter');void g.offsetWidth;g.classList.add('enter');
+  clearTimeout(enterT);enterT=setTimeout(function(){g.classList.remove('enter')},900)}   // entrance plays once per question, never on in-place redraws
+function confetti(){var c=['#E8A124','#1A7A55','#1F6FB5','#B33A2E','#533AB7'],h='';for(var i=0;i<30;i++)h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+c[i%5]+';animation-delay:'+(Math.random()*.6).toFixed(2)+'s;animation-duration:'+(1.6+Math.random()*1.2).toFixed(2)+'s"></i>';return '<div class="confetti" aria-hidden="true">'+h+'</div>'}
 function render(){
   var g=$('game');
   if(S.done){
     var w=S.score>=8?'Sharp. You know where the energy goes.':S.score>=5?'A solid feel for the numbers.':'Plenty of surprises waiting in the data.';
-    g.innerHTML='<div class="summary"><div class="eyebrow">Round complete</div><div class="big">'+S.score+'<small style="font-size:22px;color:var(--light)"> / 10</small></div><h2>'+w+'</h2><ul class="review">'+S.results.map(function(r,i){return '<li><span class="'+(r.won?'ok':'no')+'" title="'+(r.won?'Correct':'Missed')+'">'+(r.won?'✓':'✗')+'</span><div><b>'+(i+1)+'. '+esc(STYLES[r.q.s])+' · '+esc(mdefs[r.q.t+':'+r.q.m].label)+'</b><span>'+esc(r.q.ex)+' <a href="'+esc(topics[r.q.t].topic.page)+'">chart →</a></span></div></li>'}).join('')+'</ul><button class="btn amber" id="again" type="button">Play another round</button></div>';
-    $('again').onclick=newRound;side(null);return;
+    g.innerHTML='<div class="summary">'+(S.score>=8?confetti():'')+'<div class="eyebrow">Round complete</div><div class="ring" role="img" aria-label="Score '+S.score+' out of 10"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rb" cx="60" cy="60" r="52"/><circle class="rf" cx="60" cy="60" r="52" style="stroke-dashoffset:'+(327*(1-S.score/10)).toFixed(1)+'"/></svg><div class="rn"><span id="cu">'+S.score+'</span><small>/ 10</small></div></div><h2>'+w+'</h2><ul class="review">'+S.results.map(function(r,i){return '<li style="animation-delay:'+(i*45+250)+'ms"><span class="'+(r.won?'ok':'no')+'" title="'+(r.won?'Correct':'Missed')+'">'+(r.won?'✓':'✗')+'</span><div><b>'+(i+1)+'. '+esc(STYLES[r.q.s])+' · '+esc(mdefs[r.q.t+':'+r.q.m].label)+'</b><span>'+esc(r.q.ex)+' <a href="'+esc(topics[r.q.t].topic.page)+'">chart →</a></span></div></li>'}).join('')+'</ul><button class="btn amber" id="again" type="button">Play another round</button></div>';
+    $('again').onclick=newRound;side(null);enter();
+    var cu=$('cu'),tg=S.score;
+    if(tg>0&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)){var n=0;cu.textContent='0';var iv=setInterval(function(){n++;cu.textContent=n;if(n>=tg)clearInterval(iv)},Math.max(60,Math.round(800/tg)))}
+    return;
   }
   var q=S.qs[S.i],m=mdefs[q.t+':'+q.m],t=topics[q.t].topic;
   var h='<div class="game-top"><span>'+ICON[q.s]+' '+STYLES[q.s]+'</span><span>Question <b>'+String(S.i+1).padStart(2,'0')+'</b> / 10</span></div>';
@@ -434,7 +500,7 @@ function render(){
   h+='<h2 class="q">'+esc(title(q))+'</h2><p class="help">'+esc(helpText(q))+'</p>';
   h+='<div id="play">'+play(q)+'</div><div id="rev"></div>';
   h+='<div class="actions"><span class="hint" id="hint"></span><span id="btns"></span></div>';
-  g.innerHTML=h;bind(q);
+  g.innerHTML=h;bind(q);enter();
   if(S.answered)reveal(q);else updateBtns(q);
   side(q);
 }
@@ -458,7 +524,7 @@ function play(q){
   }
   if(q.s==='rank'){
     var sorted=q.it.slice().sort(function(a,b){return b[1]-a[1]}),mxv=sorted[0][1];
-    var card=function(r,k,ph){var on=S.pick===k;return '<button type="button" class="pcard'+(on?' picked':'')+'" data-k="'+k+'" aria-pressed="'+on+'"'+dis+'>'+shp(r[0],'md')+'<span>'+esc(r[0])+'</span></button>'};
+    var card=function(r,k,ph){var on=S.pick===k;return '<button type="button" class="pcard'+(on?' picked':'')+(S.last===k?' just':'')+'" data-k="'+k+'" aria-pressed="'+on+'"'+dis+'>'+shp(r[0],'md')+'<span>'+esc(r[0])+'</span></button>'};
     var bank=q.it.map(function(r,k){return S.pod.indexOf(r)<0?card(r,k):''}).join('');
     var names=['Highest','Middle','Lowest'];
     var steps=[1,0,2].map(function(p){
@@ -467,7 +533,7 @@ function play(q){
         h='<div class="pres">'+shp(r[0],'md',.25+.75*r[1]/mxv)+'<b>'+esc(r[0])+'</b><small><span class="mk">'+(ok?'✓':'✗')+'</span>'+esc(r[2])+'</small>'+(ok?'':'<small>should be '+names[sorted.indexOf(r)].toLowerCase()+'</small>')+'</div>'}
       else if(r)h=card(r,q.it.indexOf(r));
       else h='<button type="button" class="hole" data-hole="'+p+'"'+(S.pick===null?' tabindex="-1"':'')+'>'+(S.pick===null?'Drop here':'Place here')+'</button>';
-      return '<div class="pslot s'+p+cls+'" data-p="'+p+'"><div class="plab">'+names[p]+'</div><div class="pbox">'+h+'</div></div>'}).join('');
+      return '<div class="pslot s'+p+cls+'" data-p="'+p+'"><div class="plab" data-n="'+(p+1)+'">'+names[p]+'</div><div class="pbox">'+h+'</div><div class="ped" aria-hidden="true"></div></div>'}).join('');
     return '<div class="rankwrap"><div><div class="pbank'+(bank?'':' empty')+'" data-bank="1">'+(bank||'<span class="small">All placed. Drag a card back here to take it off.</span>')+'</div><div class="podium">'+steps+'</div></div><div id="rev-r"></div></div>';
   }
   if(q.s==='insert'){
@@ -492,9 +558,9 @@ function bind(q){
     el.addEventListener('click',function(){if(S.answered)return;S.sel=Number(el.dataset.i);$('play').innerHTML=play(q);bind(q);updateBtns(q)});
   });
   if(q.s==='rank'&&!S.answered){
-    var redraw=function(){$('play').innerHTML=play(q);bind(q);updateBtns(q)};
+    var redraw=function(){$('play').innerHTML=play(q);S.last=null;bind(q);updateBtns(q)};
     // place card k on step p: swaps with whoever is there (to the card's old step, or back to the bank)
-    var place=function(k,p){var it=q.it[k],src=S.pod.indexOf(it),occ=S.pod[p];S.pod[p]=it;if(src>=0)S.pod[src]=occ;S.pick=null};
+    var place=function(k,p){var it=q.it[k],src=S.pod.indexOf(it),occ=S.pod[p];S.pod[p]=it;if(src>=0)S.pod[src]=occ;S.pick=null;S.last=k};
     var tap=function(k,p){   // p = step tapped (card on it, or empty hole), k = card tapped (or null)
       if(k!==null&&p===null){S.pick=S.pick===k?null:k}            // bank card: pick up / put down
       else if(S.pick===null){if(k!==null)S.pick=k}                // placed card: pick it up
@@ -581,7 +647,9 @@ function reveal(q){
   $('next').onclick=function(){if(S.i===9){S.done=true}else S.i++;if(S.done)render();else loadQ()};
 }
 function side(q){
-  $('score').textContent=S.score;$('streak').textContent=S.streak;
+  var sc=$('score'),prev=sc.textContent;sc.textContent=S.score;
+  if(String(S.score)!==prev&&S.score>0){sc.classList.remove('bump');void sc.offsetWidth;sc.classList.add('bump')}
+  $('streak').textContent=S.streak;$('streak').classList.toggle('hot',S.streak>=3);
   if(!q){$('side').innerHTML='<h3>Field notes</h3><p>Open the advanced notes below to see every source, year and the gates that removed questions.</p>';return}
   var t=topics[q.t].topic,m=mdefs[q.t+':'+q.m];
   $('side').innerHTML='<h3>Where this number is from</h3><p><b>'+esc(t.source.label)+'</b></p><p>'+esc(t.source.vintage)+'. Retrieved '+esc(t.source.retrieved)+'.</p><p>'+esc(t.source.note)+'</p><p><a href="'+esc(t.source.url)+'" target="_blank" rel="noopener">Original source ↗</a></p>'+(hasShapes(q)?'<p class="small">Outlines are fitted to their frames and are <b>not</b> drawn to relative size.</p>':'');

@@ -126,6 +126,15 @@ Adding a topic: write `build_<topic>()` returning measures (see `build_ceud`), a
   where a wrong card belonged. Replaces the HTML5 drag list and ▲▼ arrows (the 34×30 px arrow
   touch-target gap is gone; cards are ~40 px, holes 44 px). Verified at 1366×768 (fits, reveal beside
   the podium) and 375 px (no horizontal overflow); the bank is now 3,037 questions.
+- **2026-11-07 — polish and motion pass ("premium" feel), CSS only.** No library: the repo invariant
+  (no build/CDN) is met with CSS keyframes and transitions plus a few lines of JS. Added: staggered
+  entrance of each new question; pop on right answers and shake on wrong ones; bars and the estimate
+  band grow in; score bump and amber streak (>=3); hover lift and press states; podium step medals
+  (1/2/3) and real step heights (equal boxes on gold/navy pedestals of 44/26/12 px, so the tallest step is always Highest even with long names), settle animation on a placed card, tilted drag card; bigger icons on head-to-head;
+  gradient hero and score card, amber top rule on the question card; end screen with an animated score
+  ring, count-up, staggered review list and confetti for 8+/10. Everything is switched off under
+  `prefers-reduced-motion` (confetti hidden). Verified by real renders at 1366x768 (answered states
+  fit with the sticky Next button in view) and 375 px (no overflow). No sound, no timer, by design.
 - **2026-11-07 — rank/insert capped at 60 sampled questions per measure** to keep the CEUD
   bank under 1 MB.
 - **2026-11-07 — design critique applied** (`design:design-critique`): Guess-the-gap shows the two
