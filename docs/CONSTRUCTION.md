@@ -427,6 +427,10 @@ size breakdown is not supportable; a 2011-2018 band table is shown for reference
 **Limits:** every-trade-closed selection removes slow builds (more so in recent years); the 100+
 band is 65 buildings, 2020's 100+ cell (695 d, n=10) is an outlier; no causal claim.
 
+## Chart downloads (added 2026-12-10)
+
+`dataTable()` in `construction.html` also adds **CSV** and **PNG** buttons to the card's title row, reusing `CeudCharts.exportPNG` / `actionButtons` from `assets/ceud-charts.js`. CSV: all months of every series (raw values, blank = no data; annual series show a Year column), file `construction_<card-title>.csv`. PNG: title, legend and a CMHC/StatCan source line; only offered when the card holds exactly one SVG outside `<details>`. Charts that don't call `dataTable()` (HMI, EWRB, CaGBC, programs, municipal) have no buttons yet.
+
 ## Data pipeline
 
 ```
