@@ -55,6 +55,10 @@ header{background:var(--navy);padding:0 1.5rem;position:sticky;top:0;z-index:100
 #region-sel option{color:#1C2B3A;background:#fff}
 body.mode-simple [data-mode="advanced"]{display:none!important}
 body:not(.sector-residential) [data-sector-only="residential"]{display:none!important}
+body:not(.sector-com) [data-sector-only="com"]{display:none!important}
+.cd-ctl{display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;align-items:center;margin:-.2rem 0 .8rem}
+.cd-ctl label{font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.cd-sel{height:32px;border:1px solid var(--border,#D2D8E3);border-radius:var(--r-sm);padding:0 10px;font-family:'Inter',sans-serif;font-size:13px;color:var(--navy);background:#fff}
 
 /* ── Hero ── */
 .hero{background:var(--navy);padding:2.25rem 1.5rem 0;text-align:center}
@@ -794,6 +798,256 @@ footer a:hover{color:var(--amber2)}
 
     </div>
 
+    <!-- ═══ Commercial deep-dive (data: ceud_json/com_<region>_detail.json) ═══ -->
+    <div id="com-deepdive" data-sector-only="com" style="display:none">
+
+      <div id="s-cd-mix" class="section-head">
+        <h2><span class="cdn">Ontario</span> commercial buildings in detail: mix &amp; growth</h2>
+        <p class="sec-sub">NRCan splits commercial and institutional buildings into 10 activity types (a business-sector grouping, not a building shape). These charts show how much floor space each holds, how much energy it uses, and which grew fastest.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Floor space by activity type, 2000–2023</div>
+        <div id="cd-floor"></div>
+        <p class="note"><span id="cd-floor-note"></span></p>
+        <details class="data-details" data-mode="advanced">
+          <summary>How this is calculated</summary>
+          <p class="note"><b>Source:</b> the "Floor Space" row inside each activity type's lighting block, <span class="cdn">Ontario</span> commercial Tables 35, 37, … 53 (million m²). <b>Basis:</b> floor space is modelled by NRCan from building-stock estimates, not measured. Cooling uses a smaller "cooled area" in some years; that is a different row and is not used here.</p>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <div class="card-title">Energy use by activity type, 2000–2023</div>
+          <div class="seg-toggle" id="cd-energy-mode" role="group" aria-label="Show energy as">
+            <button type="button" class="seg-btn active" data-mode="pj">PJ</button>
+            <button type="button" class="seg-btn" data-mode="share">Share of total</button>
+          </div>
+        </div>
+        <div id="cd-energy"></div>
+        <p class="note"><span id="cd-energy-note"></span></p>
+        <details class="data-details" data-mode="advanced">
+          <summary>How this is calculated</summary>
+          <p class="note"><b>Source:</b> for each activity type, the six end-use blocks (lighting, auxiliary motors, auxiliary equipment, water heating, space cooling, space heating) in Tables 35–54 are added together. This equals Table 3 in every year (checked on every run). Street lighting (Table 34, not tied to an activity type) is left out of the stack. <b>Share</b> = type PJ ÷ the sum of the ten types.</p>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Which types grew fastest, 2000 → 2023</div>
+        <div id="cd-growth"></div>
+        <p class="note"><span id="cd-growth-note"></span></p>
+        <details class="data-details" data-mode="advanced">
+          <summary>How this is calculated</summary>
+          <p class="note"><b>Calculation:</b> % change = 2023 ÷ 2000 − 1, for floor space and for energy, per activity type. Energy growing faster than floor space means higher energy per m²; slower means lower. Raw figures: weather is not removed (see the intensity section).</p>
+        </details>
+      </div>
+
+      <div id="s-cd-fuels" class="section-head">
+        <h2><span class="cdn">Ontario</span> commercial buildings in detail: fuels</h2>
+        <p class="sec-sub">Which fuels the buildings burn, and for what. Fuel is shown for the whole region only: NRCan's split of heating, cooling and water-heating fuel is modelled and nearly identical for every activity type, so a per-type fuel chart would show the model, not the buildings.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <div class="card-title">Energy use by fuel, 2000–2023</div>
+          <div class="seg-toggle" id="cd-fuel-mode" role="group" aria-label="Show fuel as">
+            <button type="button" class="seg-btn active" data-mode="pj">PJ</button>
+            <button type="button" class="seg-btn" data-mode="share">Share of total</button>
+          </div>
+        </div>
+        <div id="cd-fuel"></div>
+        <p class="note"><span id="cd-fuel-note"></span></p>
+        <details class="data-details" data-mode="advanced">
+          <summary>How this is calculated</summary>
+          <p class="note"><b>Source:</b> <span class="cdn">Ontario</span> commercial Table 1, "Energy Use by Energy Source" (PJ). Includes street lighting (Table 34), so the total is slightly above the sum of the ten activity types in the earlier charts. "Other" is NRCan's grouping of propane, wood and other fuels.</p>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <div class="card-title">What each fuel is used for</div>
+          <select class="cd-sel" id="cd-fuelyear" aria-label="Year"></select>
+        </div>
+        <div id="cd-fuel-use"></div>
+        <p class="note"><span id="cd-fuel-use-note"></span></p>
+        <details class="data-details" data-mode="advanced">
+          <summary>How this is calculated</summary>
+          <p class="note"><b>Source:</b> the fuel rows inside each end-use block of Tables 35–54, added over the ten activity types. Lighting and auxiliary motors have no fuel table; NRCan treats them as electricity (table 2 shows no GHG for either). Auxiliary equipment for Transportation and Warehousing (Table 39) has no fuel split published in any region (blank, not zero); its energy is shown as "Not split by fuel". <b>Measured vs modelled:</b> heating, cooling and water-heating fuel shares are NRCan model assumptions, not metered data. <b>Known gap:</b> electricity in these tables is ~0.7% (1.3 PJ in Ontario, 2023) below Table 1; cause unknown, shown openly in the methodology checks.</p>
+        </details>
+      </div>
+
+      <div id="s-cd-end" class="section-head">
+        <h2><span class="cdn">Ontario</span> commercial buildings in detail: what the energy is used for</h2>
+        <p class="sec-sub">Six end uses: space heating, water heating, space cooling, auxiliary equipment (plug loads, refrigeration, IT), auxiliary motors (fans, pumps) and lighting. See how the mix differs by activity type, and compare types on any end use.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <div class="card-title">End-use mix by activity type</div>
+          <div class="cd-ctl" style="margin:0">
+            <select class="cd-sel" id="cd-barsyear" aria-label="Year"></select>
+            <div class="seg-toggle" id="cd-bars-mode" role="group" aria-label="Show end uses as">
+              <button type="button" class="seg-btn active" data-mode="share">Share</button>
+              <button type="button" class="seg-btn" data-mode="pj">PJ</button>
+            </div>
+          </div>
+        </div>
+        <div id="cd-bars"></div>
+        <p class="note"><span id="cd-bars-note"></span></p>
+        <details class="data-details" data-mode="advanced">
+          <summary>How this is calculated</summary>
+          <p class="note"><b>Source:</b> the PJ at the top of each end-use block in Tables 35–54 (<span class="cdn">Ontario</span> commercial), per activity type and year. Share = end-use PJ &divide; the type's total. Street lighting (Table 34) is not tied to a type and is left out. Energy in the six blocks equals Table 3 in every year (checked on every run).</p>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <div class="card-title">End uses over time</div>
+          <div class="cd-ctl" style="margin:0"><label for="cd-pick">Building type</label><select class="cd-sel" id="cd-pick"></select></div>
+        </div>
+        <div id="cd-eutime"></div>
+        <p class="note"><span id="cd-eutime-note"></span></p>
+        <details class="data-details" data-mode="advanced">
+          <summary>How this is calculated</summary>
+          <p class="note"><b>Source:</b> the end-use PJ in Tables 35–54. "All buildings" adds the ten activity types. Raw energy: weather is not removed, so heating and cooling move with the winter and summer of each year.</p>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Compare building types</div>
+        <div class="cd-ctl">
+          <span><label for="cd-cmp-eu">End use</label><select class="cd-sel" id="cd-cmp-eu"></select></span>
+          <span><label for="cd-cmp-fuel">Fuel (modelled)</label><select class="cd-sel" id="cd-cmp-fuel"></select></span>
+          <div class="seg-toggle" id="cd-cmp-metric" role="group" aria-label="Measure">
+            <button type="button" class="seg-btn active" data-mode="pj">Total (PJ)</button>
+            <button type="button" class="seg-btn" data-mode="int">Per m&sup2;</button>
+          </div>
+        </div>
+        <div id="cd-cmp"></div>
+        <p class="note"><span id="cd-cmp-note"></span></p>
+        <details class="data-details" data-mode="advanced">
+          <summary>How this is calculated</summary>
+          <p class="note"><b>Total:</b> the end-use (or fuel) PJ from Tables 35–54, per activity type. <b>Per m&sup2;:</b> PJ &divide; the floor space published in the <i>same block</i> &times; 1,000 = MJ/m&sup2;. Each end use therefore uses its own floor space, as NRCan does: for space cooling that is the <i>cooled</i> area, which is smaller than total area in the early years (equal by 2023); for "All end uses" it is total floor space. <b>Fuel:</b> NRCan's fuel split for heating, cooling and water heating is modelled and the same for every type, so picking a fuel mostly rescales the end-use line. Lighting and auxiliary motors count as electricity. Transportation and Warehousing has no fuel split for auxiliary equipment (shown as zero for any single fuel).</p>
+        </details>
+      </div>
+
+      <div id="s-cd-int" class="section-head">
+        <h2><span class="cdn">Ontario</span> commercial buildings in detail: intensity &amp; weather</h2>
+        <p class="sec-sub">Energy per square metre tells you how hungry a building is, regardless of its size. Heating and cooling also depend on the weather, so the degree-day line is drawn alongside.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Energy per m&sup2; over time, with the weather</div>
+        <div class="cd-ctl">
+          <span><label for="cd-int-pick">Building type</label><select class="cd-sel" id="cd-int-pick"></select></span>
+          <span><label for="cd-int-eu">End use</label><select class="cd-sel" id="cd-int-eu"></select></span>
+        </div>
+        <div id="cd-int"></div>
+        <p class="note"><span id="cd-int-note"></span></p>
+        <details class="data-details" data-mode="advanced">
+          <summary>How this is calculated</summary>
+          <p class="note"><b>Intensity</b> = end-use PJ &divide; the floor space published in the same block &times; 1,000 = MJ/m&sup2; (for "All end uses": total PJ &divide; total floor space). "All buildings" divides the summed PJ by the summed floor space, so larger types count for more. <b>Weather:</b> NRCan's heating and cooling degree-day <i>indices</i> (Tables 1 and 36, 38, &hellip;; one series for the whole region, 1.0 = the long-run level). They are shown, not used to adjust the numbers. <b>Why no "weather-adjusted" figure:</b> dividing heating intensity by the degree-day index is a crude correction. Buildings have a base heating load that does not follow the weather, and the match is weak (the correlation is printed under the chart); NRCan's own weather correction is not published in these tables. <b>Limitation:</b> intensity is modelled from NRCan's building-stock estimates, not metered per building.</p>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <div class="card-title">Which building types use the most per m&sup2;?</div>
+          <div class="cd-ctl" style="margin:0">
+            <select class="cd-sel" id="cd-rank-eu" aria-label="End use"></select>
+            <select class="cd-sel" id="cd-rank-year" aria-label="Year"></select>
+          </div>
+        </div>
+        <div id="cd-rank"></div>
+        <p class="note"><span id="cd-rank-note"></span></p>
+        <details class="data-details" data-mode="advanced">
+          <summary>How this is calculated</summary>
+          <p class="note"><b>Source:</b> the "Energy Intensity (MJ/m&sup2;)" rows of Tables 35&ndash;54 recomputed from PJ and floor space as above. Each end use uses its own floor space; space cooling uses the cooled area, which was smaller than total area before 2023, so cooling intensity in early years is not comparable with other end uses.</p>
+        </details>
+      </div>
+
+      <div id="s-cd-ghg" class="section-head">
+        <h2><span class="cdn">Ontario</span> commercial buildings in detail: emissions</h2>
+        <p class="sec-sub">NRCan's published emissions leave out electricity. Electricity has no emissions at the building, but it does at the power plant, so we add them with the provincial grid factor. Use the switch to see both.</p>
+      </div>
+      <div class="cd-ctl" id="cd-ghg-ctl">
+        <div class="seg-toggle" id="cd-ghg-mode" role="group" aria-label="Emissions basis">
+          <button type="button" class="seg-btn active" data-mode="incl">Including electricity</button>
+          <button type="button" class="seg-btn" data-mode="excl">Excluding electricity (NRCan convention)</button>
+        </div>
+        <span class="note" id="cd-ghg-basis" style="margin:0"></span>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Emissions by activity type, 2000&ndash;2023 (Mt CO&#8322;e)</div>
+        <div id="cd-ghg"></div>
+        <p class="note"><span id="cd-ghg-note"></span></p>
+        <details class="data-details" data-mode="advanced">
+          <summary>How this is calculated</summary>
+          <p class="note"><b>Fuels:</b> each fuel's PJ in Tables 35&ndash;54 &times; NRCan's own implied factor for that fuel and year (Table 1: published GHG &divide; published PJ). This reproduces NRCan's published emissions excluding electricity (checked: the ten types add to Table 1). Steam has no emissions in NRCan's tables (counted at the plant that makes it). <b>Electricity:</b> kWh &times; the grid factor in the last card of this section (ECCC National Inventory Report, Annex 7, consumption basis). Lighting and auxiliary motors are treated as all electricity. Street lighting (Table 34) is not tied to a type and is left out of this chart.</p>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Emissions by end use, 2000&ndash;2023 (Mt CO&#8322;e)</div>
+        <div id="cd-ghgeu"></div>
+        <p class="note"><span id="cd-ghgeu-note"></span></p>
+        <details class="data-details" data-mode="advanced">
+          <summary>How this is calculated</summary>
+          <p class="note">Same method as above, summed over the ten types per end use. Street lighting (Table 34) is included here when electricity is included: its energy &times; the grid factor. Without electricity it has no emissions, as NRCan shows.</p>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <div class="card-title">Emissions per m&sup2; by activity type</div>
+          <select class="cd-sel" id="cd-ghgm-year" aria-label="Year"></select>
+        </div>
+        <div id="cd-ghgm"></div>
+        <p class="note"><span id="cd-ghgm-note"></span></p>
+        <details class="data-details" data-mode="advanced">
+          <summary>How this is calculated</summary>
+          <p class="note">Mt CO&#8322;e &divide; total floor space (million m&sup2;) &times; 1,000 = kg CO&#8322;e per m&sup2;, per type and year, using each type's total floor space (the lighting block's floor space).</p>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-title">The electricity factor we used (g CO&#8322;e per kWh)</div>
+        <div id="cd-grid"></div>
+        <p class="note"><span id="cd-grid-note"></span></p>
+        <details class="data-details" data-mode="advanced">
+          <summary>How this is calculated</summary>
+          <p class="note"><b>Used:</b> ECCC National Inventory Report 1990&ndash;2024, Annex 7, provincial consumption intensity (published for some years, straight-line interpolated in between and flagged). Atlantic and BC + Territories have no single series: we average their provinces' factors weighted by each province's residential electricity use (NRCan publishes commercial electricity only for the whole region). <b>For comparison:</b> NRCan's own implied factor = Table 34 street-lighting GHG intensity (tonne/TJ) &times; 3.6. The two differ because NRCan does not state its electricity method in these tables.</p>
+        </details>
+      </div>
+
+      <div id="s-cd-method" class="section-head">
+        <h2>How the <span class="cdn">Ontario</span> commercial detail was built</h2>
+        <p class="sec-sub">Where the numbers come from, what we added, and what they cannot tell you.</p>
+      </div>
+
+      <div class="card" id="cd-method">
+        <div class="card-title">In plain language</div>
+        <p class="note" style="font-size:13px;color:var(--text)"><b>Where the numbers come from.</b> Natural Resources Canada (NRCan) publishes 54 tables about <span class="cdn">Ontario</span>'s commercial and institutional buildings in its Comprehensive Energy Use Database, one value per year from 2000 to 2023. We read all 54 and show them as charts.</p>
+        <p class="note" style="font-size:13px;color:var(--text)"><b>These are model estimates, not meter readings.</b> NRCan does not read every building's meter. It estimates energy use and floor space for 10 kinds of business activity (offices, retail, schools, hospitals and so on). These are business categories, not building shapes: an "office" can be a tower or a one-storey plaza.</p>
+        <p class="note" style="font-size:13px;color:var(--text)"><b>What we added ourselves.</b> Three things, each labelled where it appears: (1) greenhouse gas emissions <i>including</i> electricity, which NRCan's tables leave out; (2) energy compared across building types per unit of floor area; (3) a weather line drawn next to heating and cooling. We do not adjust any number for weather.</p>
+        <p class="note" style="font-size:13px;color:var(--text)"><b>What to be careful with.</b> Which fuel heats, cools or warms the water is an NRCan model assumption and is almost the same for every building type, so we only show fuel for the region as a whole. Floor space is modelled. The newest years are estimates. A gap in a chart means NRCan published nothing, never zero. The checks below show where NRCan's own tables disagree with each other.</p>
+        <details class="data-details" data-mode="advanced">
+          <summary>Advanced methodology: sources, formulas, limits</summary>
+          <p class="note"><b>Pipeline.</b> <code>Python/ceud_commercial.py</code> reuses the downloader and parser in <code>ceud_etl.py</code>, reads the 54 commercial tables of the CEUD 2023 release for each of the seven commercial regions (<code>com_<span class="cdc">on</span>_e_1</code> to <code>com_<span class="cdc">on</span>_e_54</code>) and writes <code>ceud_json/com_<span class="cdc">on</span>_detail.json</code>: the totals tables (1, 2, 3, 34), every activity-by-end-use block of Tables 35&ndash;54 (PJ, floor space, intensity, fuel split where published), the degree-day indices, a <code>derived</code> block and a <code>checks</code> log. Blank cells stay <code>null</code>. NRCan's commercial regions are Atlantic, Quebec, Ontario, Manitoba, Saskatchewan, Alberta, and BC with the Territories; Canada uses a different 78-table layout and is not built yet.</p>
+          <p class="note"><b>Table map.</b> Tables 1&ndash;3: totals by fuel, end use and activity type. Tables 4&ndash;23: each activity type by fuel and by end use. Tables 24&ndash;34: each end use by fuel and by activity type (34 = street lighting). Tables 35&ndash;54: per activity type, odd tables = lighting, auxiliary motors, auxiliary equipment, water heating; even tables = space cooling, space heating and the degree-day indices. Tables 4&ndash;34 are aggregations of 35&ndash;54, so the page is built from 35&ndash;54 and 1&ndash;3 and 34 are used only as checks.</p>
+          <p class="note"><b>Denominators.</b> Each block publishes its own floor space. Cooling uses the <i>cooled</i> area, which is smaller than total area before 2023. Per-m&sup2; figures divide each end use by its own floor space (matching NRCan's published intensities), and "all end uses" by total floor space. Lighting and auxiliary motors have no fuel table and are treated as electricity.</p>
+          <p class="note"><b>Derived series.</b> GHG excluding electricity = &Sigma; fuel PJ &times; NRCan's implied factor (Table 1 published GHG &divide; published PJ, per fuel and year); this reproduces NRCan's published totals. Electricity GHG = PJ &divide; 3.6 &times; grid factor (g CO&#8322;e/kWh, ECCC National Inventory Report 1990&ndash;2024, Annex 7, consumption basis; interpolated between published years and flagged). Atlantic and BC + Territories use their provinces' factors weighted by residential electricity use, because NRCan publishes commercial electricity only for the whole region. Intensity = PJ &divide; floor space (million m&sup2;) &times; 1,000 = MJ/m&sup2;.</p>
+          <p class="note"><b>Checks run on every build</b> (this region):</p>
+          <div id="cd-checks"></div>
+          <p class="note"><b>What the data cannot tell us.</b> Individual buildings (everything is an activity-type average); metered fuel use by building type; why heating, cooling and water-heating fuel shares are identical across types; why NRCan's electricity falls slightly short of Table 1 in some regions; NRCan's electricity emission method.</p>
+          <p class="note"><b>What we assumed.</b> The Annex 7 grid factor for electricity emissions (NRCan's own implied factor is shown beside it and differs); residential electricity use as the weight for multi-province regions; NRCan's implied factor per fuel for on-site fuels; no weather adjustment.</p>
+          <p class="note"><b>What would change the answer.</b> A different electricity emission method (marginal or generation-based instead of consumption-based) would change the "including electricity" totals, not the fuel totals. Metered data for any one type would replace its modelled fuel split.</p>
+        </details>
+      </div>
+
+    </div>
+
   </div>
 
   <div id="error-msg" class="state-msg" style="display:none"><strong>Couldn't load data</strong><span id="error-detail"></span></div>
@@ -1091,12 +1345,13 @@ function populateRegionSelect(){
 
 function currentMode(){ return document.body.className.indexOf('mode-advanced')!==-1 ? 'advanced' : 'simple'; }
 
+function sectorClass(){ return state.sector==='residential'?'sector-residential':(state.sector==='com'?'sector-other sector-com':'sector-other'); }
 function applyBodyClasses(){
-  document.body.className = 'mode-'+currentMode()+' '+(state.sector==='residential'?'sector-residential':'sector-other');
+  document.body.className = 'mode-'+currentMode()+' '+sectorClass();
 }
 
 function setViewMode(mode){
-  document.body.className = 'mode-'+mode+' '+(state.sector==='residential'?'sector-residential':'sector-other');
+  document.body.className = 'mode-'+mode+' '+sectorClass();
   try{localStorage.setItem('ceudViewMode',mode);}catch(e){}
   document.querySelectorAll('.mode-btn').forEach(function(b){b.classList.toggle('active', b.dataset.view===mode)});
   if(mode==='advanced' && meta) ensureAdvanced();
@@ -1122,6 +1377,7 @@ var NAV_GROUPS = [
   {k:'big', label:'Big picture', items:[['s-headline','Headline'],['s-trends','Trends'],['s-where','Where it goes'],['s-compare','Compare regions']]},
   {k:'equip', label:'Equipment & intensity', items:[['s-equipment','Equipment & stock'],['s-intensity','Intensity']]},
   {k:'homes', label:'Homes in detail', items:[['s-on-stock','Stock & size'],['s-on-heating','Heating'],['s-on-cooling','Cooling & hot water'],['s-on-appliances','Appliances']]},
+  {k:'comd', label:'Buildings in detail', items:[['s-cd-mix','Mix & growth'],['s-cd-fuels','Fuels'],['s-cd-end','End uses'],['s-cd-int','Intensity'],['s-cd-ghg','Emissions'],['s-cd-method','How it was built']]},
   {k:'emis', label:'Emissions & method', items:[['s-on-emissions','Energy & emissions'],['s-on-method','How it was built']]}
 ];
 var NAV_CARDS = [
@@ -1132,6 +1388,7 @@ var NAV_CARDS = [
   ['s-on-cooling','Air conditioning and hot water','Cooling and water heating'],
   ['s-on-appliances','Which appliances matter?','Appliance stock and use'],
   ['s-on-emissions','Where do the emissions come from?','Including electricity'],
+  ['s-cd-mix','Which building types use the most energy?','Floor space and energy by activity type'],
   ['s-compare','How does my region compare?','Advanced view'],
   ['s-equipment','What equipment is installed?','Advanced view'],
   ['s-intensity','Are homes getting more efficient?','Advanced view']
@@ -1143,6 +1400,7 @@ function navAvail(id){
   var app = document.getElementById('app-body');
   if(!app || app.style.display==='none') return false;
   if(el.closest('[data-sector-only="residential"]') && !document.body.classList.contains('sector-residential')) return false;
+  if(el.closest('[data-sector-only="com"]') && !document.body.classList.contains('sector-com')) return false;
   return true;
 }
 function navIsAdv(id){
@@ -1452,6 +1710,473 @@ function renderAll(){
   }
   if(advancedLoadedSector===state.sector) renderCompareRegions();
   renderOntarioDeepDive();
+  renderComDeepDive();
+}
+
+/* ── Commercial deep-dive (data: ceud_json/com_<region>_detail.json, written by Python/ceud_commercial.py) ── */
+var COM_COLORS = {wholesale:'#8C5A0E',retail:'#E8801A',transport:'#8A9BB0',information:'#533AB7',offices:'#0B2545',education:'#378ADD',health:'#B33A2E',arts:'#D6336C',accommodation:'#1A7A55',other:'#C8B26B'};
+var COM_TINY = {wholesale:'Wholesale',retail:'Retail',transport:'Transport',information:'Info & culture',offices:'Offices',education:'Education',health:'Health care',arts:'Arts & rec.',accommodation:'Lodging & food',other:'Other'};
+var COM_SHORT = {wholesale:'Wholesale',retail:'Retail',transport:'Transport & warehousing',information:'Information & culture',offices:'Offices',education:'Education',health:'Health care',arts:'Arts & recreation',accommodation:'Accommodation & food',other:'Other services'};
+var comDetailCache = {}, comDetail = null, comEnergyMode = 'pj';
+function comLoad(region){
+  if(!comDetailCache[region]) comDetailCache[region] = loadJSON('ceud_json/com_'+region+'_detail.json');
+  return comDetailCache[region].then(function(d){ comDetail=d; return d; });
+}
+function comZ(v){ return v==null?0:v; }
+function comTotalPJ(a){ // one activity type: all six end-use blocks added
+  var out=[], eu=a.enduses, k;
+  for(var i=0;i<24;i++){ var t=0; for(k in eu) t+=comZ(eu[k].pj[i]); out.push(t); }
+  return out;
+}
+function renderComDeepDive(){
+  var box = document.getElementById('com-deepdive');
+  if(!box) return;
+  var show = state.sector==='com';
+  box.style.display = show ? 'block' : 'none';
+  if(!show) return;
+  var region = state.region, rn = regionName(region);
+  box.querySelectorAll('.cdn').forEach(function(e){ e.textContent = rn; });
+  ['cd-floor','cd-energy','cd-growth','cd-fuel','cd-fuel-use','cd-bars','cd-eutime','cd-cmp','cd-int','cd-rank','cd-ghg','cd-ghgeu','cd-ghgm','cd-grid'].forEach(function(id){ document.getElementById(id).innerHTML=''; });
+  ['cd-floor-note','cd-energy-note','cd-growth-note','cd-fuel-note','cd-fuel-use-note','cd-bars-note','cd-eutime-note','cd-cmp-note','cd-int-note','cd-rank-note','cd-ghg-note','cd-ghgeu-note','cd-ghgm-note','cd-grid-note'].forEach(function(id){ document.getElementById(id).textContent=''; });
+  var msg = document.getElementById('cd-ca-msg');
+  if(msg) msg.remove();
+  var cards = box.querySelectorAll('.card');
+  if(region==='ca'){
+    cards.forEach(function(c){ c.style.display='none'; });
+    box.insertAdjacentHTML('beforeend','<p class="note" id="cd-ca-msg">The building-type detail is published region by region. Pick a region in the menu at the top to see it; a Canada total is not built yet.</p>');
+    return;
+  }
+  cards.forEach(function(c){ c.style.display=''; });
+  var token = loadToken;
+  comLoad(region).then(function(d){
+    if(token!==loadToken || state.region!==region) return;
+    drawComMix(d);
+    drawComFuels(d);
+    drawComEnd(d);
+    drawComIntensityControls(d); drawComInt(d); drawComRank(d);
+    drawComGhg(d);
+    drawComMethod(d);
+  }).catch(function(e){
+    box.insertAdjacentHTML('beforeend','<p class="note" id="cd-ca-msg">Could not load the '+rn+' commercial detail data ('+e.message+').</p>');
+  });
+}
+(function(){
+  document.querySelectorAll('#cd-energy-mode .seg-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      comEnergyMode = b.dataset.mode;
+      document.querySelectorAll('#cd-energy-mode .seg-btn').forEach(function(x){ x.classList.toggle('active', x===b); });
+      if(comDetail && state.sector==='com') drawComEnergy(comDetail);
+    });
+  });
+})();
+var COM_FUELS = [['Electricity','Electricity','#378ADD'],['Natural Gas','Natural gas','#E8801A'],['Light Fuel Oil and Kerosene','Light oil','#8C5A0E'],['Heavy Fuel Oil','Heavy oil','#533AB7'],['Steam','Steam','#1A7A55'],['Other','Other','#8A9BB0']];
+var COM_USES = [['space_heating','Space heating'],['water_heating','Water heating'],['space_cooling','Space cooling'],['aux_equipment','Auxiliary equipment'],['aux_motors','Auxiliary motors'],['lighting','Lighting']];
+var comFuelMode='pj', comFuelYear=null;
+(function(){
+  document.querySelectorAll('#cd-fuel-mode .seg-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      comFuelMode=b.dataset.mode;
+      document.querySelectorAll('#cd-fuel-mode .seg-btn').forEach(function(x){ x.classList.toggle('active', x===b); });
+      if(comDetail && state.sector==='com') drawComFuelTime(comDetail);
+    });
+  });
+  document.getElementById('cd-fuelyear').addEventListener('change', function(){
+    comFuelYear=+this.value; if(comDetail && state.sector==='com') drawComFuelUse(comDetail);
+  });
+})();
+function drawComFuels(d){
+  var sel=document.getElementById('cd-fuelyear'), ys=d.meta.years;
+  sel.innerHTML=ys.slice().reverse().map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join('');
+  comFuelYear=ys[ys.length-1]; sel.value=comFuelYear;
+  drawComFuelTime(d); drawComFuelUse(d);
+}
+function comT1(d,fuel){
+  var r=d.totals['1'].filter(function(x){ return x.section && x.section.indexOf('Energy Use by Energy Source')===0 && x.label===fuel; })[0];
+  return r.values.map(comZ);
+}
+function drawComFuelTime(d){
+  var years=d.meta.years, labels=years.map(String), n=years.length, iy=n-1, share=comFuelMode==='share';
+  var v={}, tot=[]; COM_FUELS.forEach(function(f){ v[f[0]]=comT1(d,f[0]); });
+  for(var i=0;i<n;i++) tot.push(COM_FUELS.reduce(function(s,f){return s+v[f[0]][i];},0));
+  var host=document.getElementById('cd-fuel'); host.innerHTML='';
+  CeudCharts.mount(host,{
+    title:regionName(state.region)+' commercial energy use by fuel'+(share?' (share)':''), desc:'Stacked area, '+(share?'percent of total':'petajoules')+', 2000 to 2023',
+    x:{labels:labels}, left:{label:share?'% of total':'PJ',min:0,max:share?100:null,format:function(t){return share?Math.round(t)+'%':Math.round(t);}}, height:300,
+    layers:[{type:'area',stack:'fu',series:COM_FUELS.map(function(f){
+      return {key:f[0],label:f[1],color:f[2],values:v[f[0]].map(function(x,i){return share? x/tot[i]*100 : x;}),
+        fmt:function(x){return share? x.toFixed(1)+'%' : x.toFixed(1)+' PJ';}};
+    })}]
+  });
+  var e0=v.Electricity[0]/tot[0]*100, e1=v.Electricity[iy]/tot[iy]*100, g0=v['Natural Gas'][0]/tot[0]*100, g1=v['Natural Gas'][iy]/tot[iy]*100;
+  document.getElementById('cd-fuel-note').textContent='Electricity went from '+Math.round(e0)+'% to '+Math.round(e1)+'% of energy; natural gas from '+Math.round(g0)+'% to '+Math.round(g1)+'%. Oil use fell from '+(v['Light Fuel Oil and Kerosene'][0]+v['Heavy Fuel Oil'][0]).toFixed(1)+' to '+(v['Light Fuel Oil and Kerosene'][iy]+v['Heavy Fuel Oil'][iy]).toFixed(1)+' PJ.';
+}
+function drawComFuelUse(d){
+  var years=d.meta.years, iy=years.indexOf(comFuelYear), keys=comKeys(d);
+  var rows=COM_USES.map(function(u){
+    var fu={}, tot=0, split=0;
+    COM_FUELS.forEach(function(f){ fu[f[0]]=0; });
+    keys.forEach(function(k){
+      var b=d.activities[k].enduses[u[0]]; tot+=comZ(b.pj[iy]);
+      if(b.fuels){ COM_FUELS.forEach(function(f){ if(b.fuels[f[0]]){ var x=comZ(b.fuels[f[0]][iy]); fu[f[0]]+=x; split+=x; } }); }
+      else if(u[0]==='lighting'||u[0]==='aux_motors'){ fu.Electricity+=comZ(b.pj[iy]); split+=comZ(b.pj[iy]); }
+    });
+    return {u:u, fu:fu, tot:tot, un:Math.max(0,tot-split)};
+  });
+  var series=COM_FUELS.map(function(f){ return {key:f[0],label:f[1],color:f[2],values:rows.map(function(r){return r.fu[f[0]];}),fmt:function(x){return x.toFixed(1)+' PJ';}}; });
+  if(rows.some(function(r){return r.un>0.05;})) series.push({key:'un',label:'Not split by fuel',color:'#D2D8E3',values:rows.map(function(r){return r.un;}),fmt:function(x){return x.toFixed(1)+' PJ';}});
+  var host=document.getElementById('cd-fuel-use'); host.innerHTML='';
+  CeudCharts.mount(host,{
+    title:regionName(state.region)+' commercial fuel by end use, '+years[iy], desc:'Stacked bars, petajoules by end use and fuel',
+    x:{labels:rows.map(function(r){return r.u[1];}),every:1,rotate:true}, left:{label:'PJ',min:0,format:function(t){return Math.round(t);}}, height:320,
+    layers:[{type:'bar',stack:'fuse',series:series}]
+  });
+  var h=rows[0], gasShare=h.tot? h.fu['Natural Gas']/h.tot*100:0, elH=h.tot? h.fu.Electricity/h.tot*100:0;
+  document.getElementById('cd-fuel-use-note').textContent='Space heating is the biggest use in '+years[iy]+' ('+Math.round(h.tot)+' PJ): '+Math.round(gasShare)+'% natural gas, '+Math.round(elH)+'% electricity. Fuel shares for heating, cooling and water heating are NRCan model assumptions, not metered data.';
+}
+var COM_EU_COLORS={space_heating:'#E8801A',water_heating:'#B33A2E',space_cooling:'#378ADD',aux_equipment:'#8A9BB0',aux_motors:'#533AB7',lighting:'#D6A21E'};
+var comBarsMode='share', comBarsYear=null, comPick='all', comCmp={eu:'all',fuel:'all',metric:'pj'};
+(function(){
+  function redo(fn){ if(comDetail && state.sector==='com') fn(comDetail); }
+  document.querySelectorAll('#cd-bars-mode .seg-btn').forEach(function(b){ b.addEventListener('click',function(){
+    comBarsMode=b.dataset.mode; document.querySelectorAll('#cd-bars-mode .seg-btn').forEach(function(x){x.classList.toggle('active',x===b);}); redo(drawComBars); }); });
+  document.getElementById('cd-barsyear').addEventListener('change',function(){ comBarsYear=+this.value; redo(drawComBars); });
+  document.getElementById('cd-pick').addEventListener('change',function(){ comPick=this.value; redo(drawComEuTime); });
+  document.getElementById('cd-cmp-eu').addEventListener('change',function(){ comCmp.eu=this.value; redo(drawComCmp); });
+  document.getElementById('cd-cmp-fuel').addEventListener('change',function(){ comCmp.fuel=this.value; redo(drawComCmp); });
+  document.querySelectorAll('#cd-cmp-metric .seg-btn').forEach(function(b){ b.addEventListener('click',function(){
+    comCmp.metric=b.dataset.mode; document.querySelectorAll('#cd-cmp-metric .seg-btn').forEach(function(x){x.classList.toggle('active',x===b);}); redo(drawComCmp); }); });
+})();
+function drawComEnd(d){
+  var ys=d.meta.years, keys=comKeys(d);
+  var sy=document.getElementById('cd-barsyear');
+  sy.innerHTML=ys.slice().reverse().map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join('');
+  comBarsYear=ys[ys.length-1]; sy.value=comBarsYear;
+  var pk=document.getElementById('cd-pick');
+  pk.innerHTML='<option value="all">All buildings</option>'+keys.map(function(k){return '<option value="'+k+'">'+COM_SHORT[k]+'</option>';}).join('');
+  comPick='all'; pk.value='all';
+  document.getElementById('cd-cmp-eu').innerHTML='<option value="all">All end uses</option>'+COM_USES.map(function(u){return '<option value="'+u[0]+'">'+u[1]+'</option>';}).join('');
+  document.getElementById('cd-cmp-fuel').innerHTML='<option value="all">All fuels</option>'+COM_FUELS.map(function(f){return '<option value="'+f[0]+'">'+f[1]+'</option>';}).join('');
+  comCmp={eu:'all',fuel:'all',metric:'pj'};
+  document.querySelectorAll('#cd-cmp-metric .seg-btn').forEach(function(x){x.classList.toggle('active',x.dataset.mode==='pj');});
+  drawComBars(d); drawComEuTime(d); drawComCmp(d);
+}
+function drawComBars(d){
+  var ys=d.meta.years, iy=ys.indexOf(comBarsYear), keys=comKeys(d), share=comBarsMode==='share';
+  var rows=keys.map(function(k){
+    var eu=d.activities[k].enduses, o={k:k,v:{},t:0};
+    COM_USES.forEach(function(u){ var x=comZ(eu[u[0]].pj[iy]); o.v[u[0]]=x; o.t+=x; });
+    return o;
+  }).sort(function(a,b){return b.t-a.t;});
+  var host=document.getElementById('cd-bars'); host.innerHTML='';
+  CeudCharts.mount(host,{
+    title:regionName(state.region)+' commercial end-use mix by activity type, '+ys[iy], desc:'Stacked bars by activity type, '+(share?'percent of the type\'s energy':'petajoules'),
+    x:{labels:rows.map(function(r){return COM_TINY[r.k];}),every:1,rotate:true}, left:{label:share?'% of type':'PJ',min:0,max:share?100:null,format:function(t){return share?Math.round(t)+'%':Math.round(t);}}, height:340,
+    layers:[{type:'bar',stack:'eb',series:COM_USES.map(function(u){
+      return {key:u[0],label:u[1],color:COM_EU_COLORS[u[0]],values:rows.map(function(r){return share? (r.t? r.v[u[0]]/r.t*100:0) : r.v[u[0]];}),fmt:function(x){return share? x.toFixed(1)+'%' : x.toFixed(1)+' PJ';}};
+    })}]
+  });
+  var by=function(u){ return rows.slice().sort(function(a,b){return (b.v[u]/(b.t||1))-(a.v[u]/(a.t||1));})[0]; };
+  var h=by('space_heating'), l=rows.slice().sort(function(a,b){return (a.v.space_heating/(a.t||1))-(b.v.space_heating/(b.t||1));})[0], a=by('aux_equipment');
+  document.getElementById('cd-bars-note').textContent='In '+ys[iy]+', space heating is '+Math.round(h.v.space_heating/h.t*100)+'% of the energy in '+COM_SHORT[h.k].toLowerCase()+' but only '+Math.round(l.v.space_heating/l.t*100)+'% in '+COM_SHORT[l.k].toLowerCase()+'. Auxiliary equipment is largest in '+COM_SHORT[a.k].toLowerCase()+' ('+Math.round(a.v.aux_equipment/a.t*100)+'%).';
+}
+function drawComEuTime(d){
+  var ys=d.meta.years, n=ys.length, keys=comKeys(d), sel=comPick==='all'?keys:[comPick];
+  var series=COM_USES.map(function(u){
+    var v=ys.map(function(_,i){ return sel.reduce(function(s,k){return s+comZ(d.activities[k].enduses[u[0]].pj[i]);},0); });
+    return {key:u[0],label:u[1],color:COM_EU_COLORS[u[0]],values:v,fmt:function(x){return x.toFixed(1)+' PJ';}};
+  });
+  var host=document.getElementById('cd-eutime'); host.innerHTML='';
+  var nm=comPick==='all'?'all buildings':COM_SHORT[comPick].toLowerCase();
+  CeudCharts.mount(host,{
+    title:regionName(state.region)+' commercial end uses over time, '+nm, desc:'Stacked area, petajoules, 2000 to 2023',
+    x:{labels:ys.map(String)}, left:{label:'PJ',min:0,format:function(t){return Math.round(t);}}, height:300,
+    layers:[{type:'area',stack:'et',series:series}]
+  });
+  var tot0=series.reduce(function(s,x){return s+x.values[0];},0), tot1=series.reduce(function(s,x){return s+x.values[n-1];},0);
+  var grow=series.slice().sort(function(a,b){return (b.values[n-1]-b.values[0])-(a.values[n-1]-a.values[0]);})[0];
+  document.getElementById('cd-eutime-note').textContent=(comPick==='all'?'All buildings':COM_SHORT[comPick])+': '+Math.round(tot0)+' \u2192 '+Math.round(tot1)+' PJ ('+comSigned(comPct(tot0,tot1))+'). The biggest increase is '+grow.label.toLowerCase()+' ('+((grow.values[n-1]-grow.values[0])>=0?'+':'')+(grow.values[n-1]-grow.values[0]).toFixed(1)+' PJ).';
+}
+function comCmpSeries(d,k,eu,fuel,metric){
+  var ys=d.meta.years, e=d.activities[k].enduses, list=eu==='all'?COM_USES.map(function(u){return u[0];}):[eu];
+  return ys.map(function(_,i){
+    var pj=0, any=false;
+    list.forEach(function(u){
+      var b=e[u], x=null;
+      if(fuel==='all') x=b.pj[i];
+      else if(fuel==='Electricity' && (u==='lighting'||u==='aux_motors')) x=b.pj[i];
+      else if(b.fuels && b.fuels[fuel]) x=b.fuels[fuel][i];
+      if(x!=null){ pj+=x; any=true; }
+    });
+    if(!any) return fuel==='all'? null : 0;
+    if(metric==='pj') return pj;
+    var fl=(eu==='all'? e.lighting.floor_m2 : e[eu].floor_m2)[i];
+    return fl? pj/fl*1000 : null;
+  });
+}
+function drawComCmp(d){
+  var ys=d.meta.years, keys=comKeys(d), m=comCmp.metric;
+  var series=keys.map(function(k){
+    return {key:k,label:COM_SHORT[k],color:COM_COLORS[k],values:comCmpSeries(d,k,comCmp.eu,comCmp.fuel,m),fmt:function(x){return m==='pj'? x.toFixed(2)+' PJ' : Math.round(x)+' MJ/m²';}};
+  });
+  var euL=comCmp.eu==='all'?'all end uses':COM_USES.filter(function(u){return u[0]===comCmp.eu;})[0][1].toLowerCase();
+  var fL=comCmp.fuel==='all'?'all fuels':COM_FUELS.filter(function(f){return f[0]===comCmp.fuel;})[0][1].toLowerCase();
+  var host=document.getElementById('cd-cmp'); host.innerHTML='';
+  CeudCharts.mount(host,{
+    title:regionName(state.region)+' commercial: '+euL+', '+fL+(m==='pj'?' (PJ)':' (MJ per m²)'), desc:'One line per activity type, 2000 to 2023',
+    x:{labels:ys.map(String)}, left:{label:m==='pj'?'PJ':'MJ per m²',min:0,format:function(t){return m==='pj'?(t<10?t.toFixed(1):Math.round(t)):Math.round(t);}}, height:320, endLabels:false,
+    layers:[{type:'line',series:series}]
+  });
+  var iy=ys.length-1, last=series.map(function(s){return {l:s.label,v:s.values[iy]};}).filter(function(x){return x.v!=null;}).sort(function(a,b){return b.v-a.v;});
+  var note='';
+  if(last.length && last[0].v>0){
+    var f=m==='pj'?function(x){return x.toFixed(1)+' PJ';}:function(x){return Math.round(x)+' MJ/m²';};
+    note='In '+ys[iy]+', '+last[0].l.toLowerCase()+' is highest ('+f(last[0].v)+') and '+last[last.length-1].l.toLowerCase()+' lowest ('+f(last[last.length-1].v)+') for '+euL+', '+fL+'.';
+  } else note='No energy for this end use and fuel combination.';
+  if(m==='int'){ note+=' Per m² uses this end use\'s own floor space'+(comCmp.eu==='space_cooling'?' (the cooled area, smaller than total area before 2023)':comCmp.eu==='all'?' (total floor space)':'')+'.'; }
+  if(comCmp.fuel!=='all') note+=' Fuel split is modelled by NRCan, the same for every type for heating, cooling and water heating.';
+  document.getElementById('cd-cmp-note').textContent=note;
+}
+var comIntPick='all', comIntEu='space_heating', comRankEu='space_heating', comRankYear=null;
+(function(){
+  function redo(fn){ if(comDetail && state.sector==='com') fn(comDetail); }
+  document.getElementById('cd-int-pick').addEventListener('change',function(){ comIntPick=this.value; redo(drawComInt); });
+  document.getElementById('cd-int-eu').addEventListener('change',function(){ comIntEu=this.value; redo(drawComInt); });
+  document.getElementById('cd-rank-eu').addEventListener('change',function(){ comRankEu=this.value; redo(drawComRank); });
+  document.getElementById('cd-rank-year').addEventListener('change',function(){ comRankYear=+this.value; redo(drawComRank); });
+})();
+function comIntensity(d,keys,eu){
+  var ys=d.meta.years;
+  return ys.map(function(_,i){
+    var pj=0, fl=0;
+    keys.forEach(function(k){
+      var e=d.activities[k].enduses;
+      if(eu==='all'){ COM_USES.forEach(function(u){ pj+=comZ(e[u[0]].pj[i]); }); fl+=comZ(e.lighting.floor_m2[i]); }
+      else { pj+=comZ(e[eu].pj[i]); fl+=comZ(e[eu].floor_m2[i]); }
+    });
+    return fl>0? pj/fl*1000 : null;
+  });
+}
+function comCorr(a,b){
+  var n=0,sa=0,sb=0,i; for(i=0;i<a.length;i++){ if(a[i]!=null&&b[i]!=null){n++;sa+=a[i];sb+=b[i];} }
+  if(n<3) return null; var ma=sa/n, mb=sb/n, c=0,va=0,vb=0;
+  for(i=0;i<a.length;i++){ if(a[i]!=null&&b[i]!=null){ c+=(a[i]-ma)*(b[i]-mb); va+=Math.pow(a[i]-ma,2); vb+=Math.pow(b[i]-mb,2);} }
+  return c/Math.sqrt(va*vb);
+}
+function drawComIntensityControls(d){
+  var keys=comKeys(d), ys=d.meta.years;
+  var eus='<option value="all">All end uses</option>'+COM_USES.map(function(u){return '<option value="'+u[0]+'">'+u[1]+'</option>';}).join('');
+  document.getElementById('cd-int-pick').innerHTML='<option value="all">All buildings</option>'+keys.map(function(k){return '<option value="'+k+'">'+COM_SHORT[k]+'</option>';}).join('');
+  document.getElementById('cd-int-eu').innerHTML=eus; document.getElementById('cd-rank-eu').innerHTML=eus;
+  document.getElementById('cd-rank-year').innerHTML=ys.slice().reverse().map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join('');
+  comIntPick='all'; comIntEu='space_heating'; comRankEu='space_heating'; comRankYear=ys[ys.length-1];
+  document.getElementById('cd-int-pick').value='all'; document.getElementById('cd-int-eu').value=comIntEu;
+  document.getElementById('cd-rank-eu').value=comRankEu; document.getElementById('cd-rank-year').value=comRankYear;
+}
+function drawComInt(d){
+  var ys=d.meta.years, keys=comKeys(d), sel=comIntPick==='all'?keys:[comIntPick];
+  var v=comIntensity(d,sel,comIntEu);
+  var wx = comIntEu==='space_heating'?'hdd':(comIntEu==='space_cooling'?'cdd':null);
+  var wl = wx==='hdd'?'Heating degree-day index (right axis)':'Cooling degree-day index (right axis)';
+  var series=[{key:'i',label:'Energy per m²',color:'#0B2545',values:v,axis:'left',fmt:function(x){return Math.round(x)+' MJ/m²';}}];
+  var wser=null;
+  if(wx && d.weather && d.weather[wx]) wser={key:'w',label:wl,color:'#E8A124',values:d.weather[wx],axis:'right',dashed:true,fmt:function(x){return x.toFixed(2);}};
+  var host=document.getElementById('cd-int'); host.innerHTML='';
+  var layers=[{type:'line',series:series}]; if(wser) layers.push({type:'line',series:[wser]});
+  var euL=comIntEu==='all'?'all end uses':COM_USES.filter(function(u){return u[0]===comIntEu;})[0][1].toLowerCase();
+  CeudCharts.mount(host,{
+    title:regionName(state.region)+' commercial energy per m², '+(comIntPick==='all'?'all buildings':COM_SHORT[comIntPick].toLowerCase())+', '+euL, desc:'Line chart, MJ per square metre, 2000 to 2023'+(wser?', with degree-day index':''),
+    x:{labels:ys.map(String)}, left:{label:'MJ per m²',min:0,format:function(t){return Math.round(t);}},
+    right:wser?{label:'index',min:0,format:function(t){return t.toFixed(1);}}:undefined, height:300, layers:layers
+  });
+  var n=ys.length, f0=v[0], f1=v[n-1], note=(comIntPick==='all'?'All buildings':COM_SHORT[comIntPick])+', '+euL+': '+Math.round(f0)+' → '+Math.round(f1)+' MJ/m² ('+comSigned(comPct(f0,f1))+').';
+  if(wser){
+    var r=comCorr(v,wser.values);
+    note+=' The '+(wx==='hdd'?'heating':'cooling')+' degree-day index went from '+wser.values[0].toFixed(2)+' to '+wser.values[n-1].toFixed(2)+'.';
+    if(r!=null) note+=' Year to year, intensity and the index move together only '+(Math.abs(r)>=0.7?'fairly closely':'loosely')+' (correlation '+r.toFixed(2)+'), so no weather-adjusted figure is shown.';
+  } else note+=' Weather has little direct effect on this end use, so no weather line is drawn.';
+  document.getElementById('cd-int-note').textContent=note;
+}
+function drawComRank(d){
+  var ys=d.meta.years, iy=ys.indexOf(comRankYear), keys=comKeys(d);
+  var rows=keys.map(function(k){ return {k:k,v:comIntensity(d,[k],comRankEu)[iy]}; }).filter(function(r){return r.v!=null;}).sort(function(a,b){return b.v-a.v;});
+  var all=comIntensity(d,keys,comRankEu)[iy];
+  var euL=comRankEu==='all'?'all end uses':COM_USES.filter(function(u){return u[0]===comRankEu;})[0][1].toLowerCase();
+  var host=document.getElementById('cd-rank'); host.innerHTML='';
+  CeudCharts.mount(host,{
+    title:regionName(state.region)+' commercial energy per m² by activity type, '+euL+', '+ys[iy], desc:'Bars ranked high to low, MJ per square metre',
+    x:{labels:rows.map(function(r){return COM_TINY[r.k];}),every:1,rotate:true}, left:{label:'MJ per m²',min:0,format:function(t){return Math.round(t);}}, height:320,
+    layers:[{type:'bar',series:[{key:'v',label:'Energy per m²',color:'#0B2545',values:rows.map(function(r){return r.v;}),fmt:function(x){return Math.round(x)+' MJ/m²';}}]}],
+    legend:false
+  });
+  if(!rows.length){ document.getElementById('cd-rank-note').textContent='No data for this combination.'; return; }
+  document.getElementById('cd-rank-note').textContent='In '+ys[iy]+', '+COM_SHORT[rows[0].k].toLowerCase()+' is highest for '+euL+' ('+Math.round(rows[0].v)+' MJ/m²) and '+COM_SHORT[rows[rows.length-1].k].toLowerCase()+' lowest ('+Math.round(rows[rows.length-1].v)+'). All buildings together: '+Math.round(all)+' MJ/m².'+(comRankEu==='space_cooling'&&iy<ys.length-1?' Cooling uses the cooled area, smaller than total area before 2023.':'');
+}
+var comGhgMode='incl', comGhgYear=null;
+(function(){
+  document.querySelectorAll('#cd-ghg-mode .seg-btn').forEach(function(b){ b.addEventListener('click',function(){
+    if(b.disabled) return;
+    comGhgMode=b.dataset.mode; document.querySelectorAll('#cd-ghg-mode .seg-btn').forEach(function(x){x.classList.toggle('active',x===b);});
+    if(comDetail && state.sector==='com') drawComGhgCharts(comDetail); }); });
+  document.getElementById('cd-ghgm-year').addEventListener('change',function(){ comGhgYear=+this.value; if(comDetail && state.sector==='com') drawComGhgPerM2(comDetail); });
+})();
+function comGhgSeries(d,k,u){ // Mt, per current mode; null elec -> treated as 0 only when mode excl
+  var g=d.derived.ghg_mt[k][u], ex=g.excl_elec.map(comZ);
+  if(comGhgMode==='excl' || !g.elec) return ex;
+  return ex.map(function(x,i){ return x+comZ(g.elec[i]); });
+}
+function drawComGhg(d){
+  var hasGrid=!!d.derived.grid, incl=document.querySelector('#cd-ghg-mode [data-mode="incl"]'), exc=document.querySelector('#cd-ghg-mode [data-mode="excl"]');
+  incl.disabled=!hasGrid;
+  if(!hasGrid){ comGhgMode='excl'; }
+  incl.classList.toggle('active',comGhgMode==='incl'); exc.classList.toggle('active',comGhgMode==='excl');
+  var ys=d.meta.years;
+  document.getElementById('cd-ghgm-year').innerHTML=ys.slice().reverse().map(function(y){return '<option value="'+y+'">'+y+'</option>';}).join('');
+  comGhgYear=ys[ys.length-1]; document.getElementById('cd-ghgm-year').value=comGhgYear;
+  drawComGhgCharts(d); drawComGrid(d);
+}
+function drawComGhgCharts(d){
+  document.getElementById('cd-ghg-basis').textContent = comGhgMode==='incl' ? 'Electricity counted at the power plant using the provincial grid factor (modelled by us, not NRCan).' : 'As NRCan publishes: fuels burned in the building only.';
+  drawComGhgType(d); drawComGhgEu(d); drawComGhgPerM2(d);
+}
+function drawComGhgType(d){
+  var ys=d.meta.years, keys=comKeys(d), n=ys.length, incl=comGhgMode==='incl';
+  var data={}, tot=[];
+  keys.forEach(function(k){ data[k]=ys.map(function(_,i){ return COM_USES.reduce(function(s,u){ return s+comGhgSeries(d,k,u[0])[i]; },0); }); });
+  for(var i=0;i<n;i++) tot.push(keys.reduce(function(s,k){return s+data[k][i];},0));
+  var grid=d.derived.grid, hatch=incl&&grid? grid.map(function(g){return g.source==='interpolated';}) : null;
+  var host=document.getElementById('cd-ghg'); host.innerHTML='';
+  CeudCharts.mount(host,{
+    title:regionName(state.region)+' commercial emissions by activity type ('+(incl?'including':'excluding')+' electricity)', desc:'Stacked area, Mt CO2e, 2000 to 2023',
+    x:{labels:ys.map(String)}, left:{label:'Mt CO₂e',min:0,format:function(t){return t<10?t.toFixed(1):Math.round(t);}}, height:300,
+    hatch:hatch&&hatch.some(Boolean)?hatch:undefined, hatchNote:'Hatched: grid factor interpolated between published years',
+    layers:[{type:'area',stack:'g',series:keys.map(function(k){ return {key:k,label:COM_SHORT[k],color:COM_COLORS[k],values:data[k],fmt:function(x){return x.toFixed(2)+' Mt';}}; })}]
+  });
+  var top=keys.slice().sort(function(a,b){return data[b][n-1]-data[a][n-1];})[0];
+  var ex=ys.map(function(_,i){ return keys.reduce(function(s,k){ return s+COM_USES.reduce(function(t,u){return t+comZ(d.derived.ghg_mt[k][u[0]].excl_elec[i]);},0); },0); });
+  var txt='Total '+tot[0].toFixed(1)+' → '+tot[n-1].toFixed(1)+' Mt CO₂e ('+comSigned(comPct(tot[0],tot[n-1]))+'), '+ys[0]+' to '+ys[n-1]+'. '+COM_SHORT[top]+' is the largest source in '+ys[n-1]+' ('+Math.round(data[top][n-1]/tot[n-1]*100)+'%).';
+  if(incl) txt+=' Without electricity the total would be '+ex[n-1].toFixed(1)+' Mt; electricity adds '+(tot[n-1]-ex[n-1]).toFixed(1)+' Mt in '+ys[n-1]+' (it was '+(tot[0]-ex[0]).toFixed(1)+' Mt in '+ys[0]+').';
+  document.getElementById('cd-ghg-note').textContent=txt;
+}
+function drawComGhgEu(d){
+  var ys=d.meta.years, keys=comKeys(d), n=ys.length, incl=comGhgMode==='incl';
+  var ser=COM_USES.map(function(u){
+    return {key:u[0],label:u[1],color:COM_EU_COLORS[u[0]],values:ys.map(function(_,i){ return keys.reduce(function(s,k){ return s+comGhgSeries(d,k,u[0])[i]; },0); }),fmt:function(x){return x.toFixed(2)+' Mt';}};
+  });
+  var st=d.derived.street_lighting;
+  if(incl && st.elec_ghg_mt) ser.push({key:'st',label:'Street lighting',color:'#C8B26B',values:st.elec_ghg_mt.map(comZ),fmt:function(x){return x.toFixed(2)+' Mt';}});
+  var host=document.getElementById('cd-ghgeu'); host.innerHTML='';
+  CeudCharts.mount(host,{
+    title:regionName(state.region)+' commercial emissions by end use ('+(incl?'including':'excluding')+' electricity)', desc:'Stacked area, Mt CO2e, 2000 to 2023',
+    x:{labels:ys.map(String)}, left:{label:'Mt CO₂e',min:0,format:function(t){return t<10?t.toFixed(1):Math.round(t);}}, height:300,
+    layers:[{type:'area',stack:'ge',series:ser}]
+  });
+  var tot=ser.reduce(function(s,x){return s+x.values[n-1];},0), big=ser.slice().sort(function(a,b){return b.values[n-1]-a.values[n-1];})[0], sh=ser.filter(function(x){return x.key==='space_heating';})[0];
+  document.getElementById('cd-ghgeu-note').textContent='In '+ys[n-1]+', '+big.label.toLowerCase()+' is '+Math.round(big.values[n-1]/tot*100)+'% of emissions'+(big.key!=='space_heating'?' and space heating is '+Math.round(sh.values[n-1]/tot*100)+'%':'')+'. '+(incl?'Lighting and auxiliary motors only appear because electricity is counted; they burn nothing on site.':'Lighting and auxiliary motors have no on-site emissions, so they do not appear.');
+}
+function drawComGhgPerM2(d){
+  var ys=d.meta.years, iy=ys.indexOf(comGhgYear), keys=comKeys(d), incl=comGhgMode==='incl';
+  var rows=keys.map(function(k){
+    var m=COM_USES.reduce(function(s,u){return s+comGhgSeries(d,k,u[0])[iy];},0), fl=comZ(d.activities[k].enduses.lighting.floor_m2[iy]);
+    return {k:k,v:fl>0? m/fl*1000 : null};
+  }).filter(function(r){return r.v!=null;}).sort(function(a,b){return b.v-a.v;});
+  var host=document.getElementById('cd-ghgm'); host.innerHTML='';
+  CeudCharts.mount(host,{
+    title:regionName(state.region)+' commercial emissions per m² by activity type, '+ys[iy], desc:'Bars ranked high to low, kg CO2e per square metre',
+    x:{labels:rows.map(function(r){return COM_TINY[r.k];}),every:1,rotate:true}, left:{label:'kg CO₂e per m²',min:0,format:function(t){return Math.round(t);}}, height:320, legend:false,
+    layers:[{type:'bar',series:[{key:'v',label:'kg CO₂e per m²',color:'#0B2545',values:rows.map(function(r){return r.v;}),fmt:function(x){return x.toFixed(1)+' kg/m²';}}]}]
+  });
+  document.getElementById('cd-ghgm-note').textContent='In '+ys[iy]+' ('+(incl?'including':'excluding')+' electricity), '+COM_SHORT[rows[0].k].toLowerCase()+' is highest ('+rows[0].v.toFixed(1)+' kg CO₂e/m²) and '+COM_SHORT[rows[rows.length-1].k].toLowerCase()+' lowest ('+rows[rows.length-1].v.toFixed(1)+').';
+}
+function drawComGrid(d){
+  var ys=d.meta.years, grid=d.derived.grid, host=document.getElementById('cd-grid'); host.innerHTML='';
+  if(!grid){ document.getElementById('cd-grid-note').textContent='No grid series for this region.'; return; }
+  var r34=d.totals['34'].filter(function(x){return x.label.indexOf('GHG Intensity')===0;})[0];
+  var nrc=r34? r34.values.map(function(v){return v==null?null:v*3.6;}) : null;
+  var ser=[{key:'g',label:'Used here (ECCC NIR Annex 7)',color:'#0B2545',values:grid.map(function(g){return g.g_per_kwh;}),fmt:function(x){return Math.round(x)+' g/kWh';}}];
+  if(nrc) ser.push({key:'n',label:'NRCan implied (Table 34)',color:'#E8A124',values:nrc,dashed:true,fmt:function(x){return Math.round(x)+' g/kWh';}});
+  CeudCharts.mount(host,{
+    title:regionName(state.region)+' electricity emission factor', desc:'Two lines, g CO2e per kWh, 2000 to 2023',
+    x:{labels:ys.map(String)}, left:{label:'g CO₂e / kWh',min:0,format:function(t){return Math.round(t);}}, height:260,
+    layers:[{type:'line',series:ser}]
+  });
+  var n=ys.length, src=grid.filter(function(g){return g.source!=='published';}).length;
+  document.getElementById('cd-grid-note').textContent='Factor used: '+Math.round(grid[0].g_per_kwh)+' g/kWh in '+ys[0]+' → '+Math.round(grid[n-1].g_per_kwh)+' in '+ys[n-1]+'.'+
+    (src?' '+src+' of '+n+' years are '+(grid[0].source==='weighted'?'a weighted blend of provincial series':'interpolated between published years')+'.':'')+
+    (nrc?' NRCan’s implied factor ('+Math.round(nrc[0])+' → '+Math.round(nrc[n-1])+') is shown for comparison; the choice changes the electricity part of the totals, not the fuel part.':'');
+}
+function drawComMethod(d){
+  var box=document.getElementById('com-deepdive');
+  box.querySelectorAll('.cdc').forEach(function(e){ e.textContent=d.meta.region; });
+  var host=document.getElementById('cd-checks'); if(!host) return;
+  var ok=d.checks.filter(function(c){return c.ok;}).length;
+  var rows=d.checks.map(function(c){
+    var st=c.ok?'✓ matches':(c.known_gap?'⚠ known gap':'✗ mismatch');
+    var col=c.ok?'#1A7A55':(c.known_gap?'#B8860B':'#B33A2E');
+    var df=c.max_abs_diff==null?'':c.max_abs_diff.toFixed(2);
+    return '<tr><td>'+c.name+(c.note?'<br><span style="color:var(--muted)">'+c.note+'</span>':'')+(c.mismatches?'<br><span style="color:var(--muted)">'+c.mismatches.slice(0,3).join('; ')+(c.mismatches.length>3?' … ('+c.mismatches.length+' in all)':'')+'</span>':'')+'</td><td style="text-align:right;white-space:nowrap">'+df+'</td><td style="color:'+col+';white-space:nowrap">'+st+'</td></tr>';
+  }).join('');
+  host.innerHTML='<p class="note" style="margin:.2rem 0">'+ok+' of '+d.checks.length+' checks match. Largest difference shown in PJ (or PJ per block) across all 24 years.</p><div style="overflow-x:auto"><table class="note" style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left">Check</th><th style="text-align:right">Max gap (PJ)</th><th style="text-align:left;padding-left:10px">Result</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    (d.meta.no_fuel_split.length?'<p class="note">No fuel split published (blank, not zero): '+d.meta.no_fuel_split.join(', ')+'.</p>':'');
+}
+function comKeys(d){ return d.meta.activities.map(function(a){ return a.key; }); }
+function comPct(a,b){ return a? (b/a-1)*100 : null; }
+function comSigned(x){ return (x<0?'−':'+')+Math.abs(x).toFixed(0)+'%'; }
+function drawComMix(d){
+  var years=d.meta.years, labels=years.map(String), keys=comKeys(d), n=years.length, iy=n-1;
+  var floor={}, pj={};
+  keys.forEach(function(k){ floor[k]=d.activities[k].enduses.lighting.floor_m2; pj[k]=comTotalPJ(d.activities[k]); });
+  // 1) floor space, stacked
+  CeudCharts.mount(document.getElementById('cd-floor'),{
+    title:regionName(state.region)+' commercial floor space by activity type', desc:'Stacked area, million square metres, 2000 to 2023',
+    x:{labels:labels}, left:{label:'million m²',min:0,format:function(t){return Math.round(t);}}, height:300,
+    layers:[{type:'area',stack:'f',series:keys.map(function(k){
+      return {key:k,label:COM_SHORT[k],color:COM_COLORS[k],values:floor[k],fmt:function(x){return x.toFixed(1)+' M m²';}};
+    })}]
+  });
+  var fTot0=keys.reduce(function(s,k){return s+comZ(floor[k][0]);},0), fTot1=keys.reduce(function(s,k){return s+comZ(floor[k][iy]);},0);
+  var big=keys.slice().sort(function(a,b){return comZ(floor[b][iy])-comZ(floor[a][iy]);})[0];
+  document.getElementById('cd-floor-note').textContent =
+    'Total floor space '+(fTot1>=fTot0?'grew':'fell')+' '+comSigned(comPct(fTot0,fTot1))+' ('+Math.round(fTot0)+' → '+Math.round(fTot1)+' million m²). '+
+    COM_SHORT[big]+' is the largest type in '+years[iy]+' ('+Math.round(comZ(floor[big][iy])/fTot1*100)+'% of floor space). Modelled by NRCan, not measured.';
+  drawComEnergy(d);
+  // 3) growth: floor space vs energy
+  var rows=keys.map(function(k){ return {k:k, f:comPct(floor[k][0],floor[k][iy]), e:comPct(pj[k][0],pj[k][iy])}; })
+    .sort(function(a,b){ return b.e-a.e; });
+  CeudCharts.mount(document.getElementById('cd-growth'),{
+    title:regionName(state.region)+' commercial growth by activity type, 2000 to 2023', desc:'Clustered bars, percent change in floor space and in energy use',
+    x:{labels:rows.map(function(r){return COM_TINY[r.k];}),every:1,rotate:true}, left:{label:'% change 2000 → 2023',format:function(t){return Math.round(t)+'%';}}, height:340,
+    layers:[{type:'bar',cluster:true,series:[
+      {key:'f',label:'Floor space',color:'#8A9BB0',values:rows.map(function(r){return r.f;}),fmt:function(x){return comSigned(x);}},
+      {key:'e',label:'Energy use',color:'#0B2545',values:rows.map(function(r){return r.e;}),fmt:function(x){return comSigned(x);}}
+    ]}]
+  });
+  var up=rows.filter(function(r){ return r.e>r.f; });
+  var first=rows[0], last=rows[rows.length-1];
+  document.getElementById('cd-growth-note').textContent =
+    COM_SHORT[first.k]+' grew fastest in energy ('+comSigned(first.e)+'); '+COM_SHORT[last.k]+' the slowest ('+comSigned(last.e)+'). '+
+    up.length+' of '+rows.length+' types grew their energy use faster than their floor space, which means more energy per m². Weather is not removed.';
+}
+function drawComEnergy(d){
+  var years=d.meta.years, labels=years.map(String), keys=comKeys(d), n=years.length, iy=n-1;
+  var pj={}, tot=[];
+  keys.forEach(function(k){ pj[k]=comTotalPJ(d.activities[k]); });
+  for(var i=0;i<n;i++) tot.push(keys.reduce(function(s,k){return s+pj[k][i];},0));
+  var share = comEnergyMode==='share';
+  var host = document.getElementById('cd-energy'); host.innerHTML='';
+  CeudCharts.mount(host,{
+    title:regionName(state.region)+' commercial energy use by activity type'+(share?' (share)':''), desc:'Stacked area, '+(share?'percent of total':'petajoules')+', 2000 to 2023',
+    x:{labels:labels}, left:{label:share?'% of total':'PJ',min:0,max:share?100:null,format:function(t){return share?Math.round(t)+'%':Math.round(t);}}, height:300,
+    layers:[{type:'area',stack:'e',series:keys.map(function(k){
+      return {key:k,label:COM_SHORT[k],color:COM_COLORS[k],
+        values:pj[k].map(function(v,i){ return share? v/tot[i]*100 : v; }),
+        fmt:function(x){return share? x.toFixed(1)+'%' : x.toFixed(1)+' PJ';}};
+    })}]
+  });
+  var rank=keys.slice().sort(function(a,b){return pj[b][iy]-pj[a][iy];});
+  var top4=rank.slice(0,4), s4=top4.reduce(function(s,k){return s+pj[k][iy];},0)/tot[iy]*100;
+  document.getElementById('cd-energy-note').textContent =
+    'Total '+Math.round(tot[0])+' → '+Math.round(tot[iy])+' PJ ('+comSigned(comPct(tot[0],tot[iy]))+'). In '+years[iy]+', four types hold '+Math.round(s4)+'% of the energy: '+
+    top4.map(function(k){return COM_SHORT[k].toLowerCase()+' '+Math.round(pj[k][iy]/tot[iy]*100)+'%';}).join(', ')+'.';
 }
 
 /* ── Ontario residential deep-dive ── */
