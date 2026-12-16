@@ -527,6 +527,31 @@ def build_aggregates(fac):
                         "median": round(med(v) * scale, 1) if v else None}
         network.append(row)
 
+    # ── added 2026-12-16: how systems differ by build era ──
+    # A snapshot of today's records grouped by commissioning year, NOT a
+    # history: fuels/customers are as currently reported, closed systems absent.
+    ERAS = [(0, 1969, "Before 1970"), (1970, 1989, "1970-89"), (1990, 1999, "1990s"),
+            (2000, 2009, "2000s"), (2010, 2022, "2010-22")]
+    by_era = []
+    for lo, hi, lbl in ERAS:
+        s_ = [f for f in op if f["year"] and lo <= f["year"] <= hi]
+        with_users = [f for f in s_ if f["users"]]
+        with_fuel = [f for f in s_ if f["fuels"]]
+        with_svc = [f for f in s_ if any(f["services"].values())]
+        ucount = Counter(u for f in with_users for u in f["users"])
+        by_era.append({
+            "era": lbl, "systems": len(s_),
+            "n_users": len(with_users), "users": dict(ucount),
+            "n_fuel": len(with_fuel),
+            "fuels": {c: sum(1 for f in with_fuel if c in f["fuels"])
+                      for c in ("ng", "biom", "geo", "hr", "lfo", "hfo")},
+            "n_services": len(with_svc),
+            "services": {c: sum(1 for f in with_svc if f["services"].get(c))
+                         for c, _ in SERVICES},
+            "chp": sum(1 for f in s_ if f["chp"]),
+            "year_1970": sum(1 for f in s_ if f["year"] == 1970),
+        })
+
     return {
         "n_operating": n_op,
         "n_planned": sum(1 for f in fac if f["status"] == "Planned"),
@@ -554,6 +579,7 @@ def build_aggregates(fac):
         "built_by_year": {"rows": cum, "n": sum(by_year.values()), "n_unknown": n_op - sum(by_year.values())},
         "fuel_quantity": {"rows": fuel_qty, "n_systems": len({f["id"] for f in op if f.get("fuel_gj")})},
         "network": network,
+        "by_era": by_era,
         "renewables_by_era": ren_by_era,
         "data_vintage": {"years": [{"year": k, "systems": v} for k, v in sorted(vintage.items())],
                          "n": sum(vintage.values()), "n_unknown": n_op - sum(vintage.values())},

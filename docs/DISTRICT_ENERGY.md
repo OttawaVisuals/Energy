@@ -476,3 +476,15 @@ shows its own n.
   values above zero.
 - **Not available:** an end-use split. The file has heat (steam), heat (hot
   water) and cooling only.
+
+### Era comparison (added 2026-12-16)
+
+`aggregates.json` -> `by_era`: operating systems with a commissioning year,
+bucketed Before 1970 / 1970-89 / 1990s / 2000s / 2010-22. Each line is
+(systems with the attribute) / (systems reporting that field type at all), not
+the era total; eras with fewer than 5 reporters are not drawn. This is a
+**cross-section, not a time series**: current fuels and customers grouped by
+build year, with closed systems absent. 15 of 19 systems in 1970-89 are dated
+exactly 1970 (suspected placeholder), so that era is drawn hollow. The year
+chart is capped at 2022: CEEDC's newest record is 2022 and the file was last
+updated 2024-01-24.
