@@ -19,6 +19,8 @@ Created 2026-09-03. Restructured 2026-09-04.
 
 ---
 
+See also [DISTRICT_ENERGY_DECK.md](DISTRICT_ENERGY_DECK.md) (2026-12-11): the presentation deck built from this page. Correction for the pipelines points map below: CER route lines do exist as a generalized layer (hosted on ArcGIS Online, licence unconfirmed); the deck uses them, this page still shows points only.
+
 ## What it is
 
 An explainer *and* an explorer for Canadian district energy, aimed at both
@@ -332,6 +334,17 @@ Section "Who is paying" on the page, between the project cards and the planned-s
 - **Not used:** the Azure Maps key visible in GMF's page source.
 - **Limits:** amounts are as reported by the funder; a GMF study is not a built system; a CIB commitment is a ceiling.
 
+## Funding programs table (added 2026-12-15)
+
+Section 05 "Funding available in Canada" (methodology moved to section 06). Static HTML, hand-compiled, no pipeline or JSON. Full working file with links and a verification column: [DISTRICT_ENERGY_FUNDING.md](DISTRICT_ENERGY_FUNDING.md).
+
+- **Scope:** funding *programs*, not projects (the "Who is paying" table above lists projects). Three groups: open, paused or closed for now, ended. **Decision (Simon, 2026-12-15):** include closed and ended programs; place before the methodology.
+- **Verification rule:** each row says whether it was read on the program's own page or comes from news or search results. Rows read on the page: GMF Community Energy Systems, SREPs, LCEF, CRA CT ITC (rate and sunset), CIB clean-energy and process pages, BC CCF, Québec ÉcoPerformance heat-recovery.
+- **Search only:** award amounts; LCEF intake dates; ERA dates; SREPs utility-stream open date; ICIP close year.
+- **Limits:** the CT ITC statute (s.127.45) was behind a bot check and was not read, so whether heat-network pipes qualify is unconfirmed (the CRA list names heat pumps, solar heating, geothermal heat, waste-biomass heat). Québec's 2027-03-31 study-aid date from a search result conflicts with the program page. "None found" for ON, NS, NB, SK, MB and cities comes from web searches only.
+- **Not searched:** programs older than ICIP and the LCEF, utility incentives, Territories, Indigenous-specific funding.
+- **Refresh:** program status changes; re-check each row's page before relying on it. The "checked 2026-12-15" date is on the page.
+
 ## Fuel supply and trade (added 2026-11-26)
 
 Section "Where Canada's fuels come from", at the end of section 02, after "What operators say they're considering next". Moved here from the Grid page by decision on 2026-11-26 (it fits district energy fuel choice better); the Grid page keeps only its biomass-heat capacity section.
@@ -428,6 +441,7 @@ cannot support.
 
 ## Backlog
 
+- **Funding table open checks (2026-12-15).** Read CT ITC s.127.45 (or ask NRCan/CRA) for heat-network eligibility; confirm Québec's 2027-03-31 date in the ÉcoPerformance normative framework; find the SREPs utility-stream closing date and the ICIP close year; check ON, NS, NB, SK, MB ministries directly. The older "section 08" mention in the page text is stale.
 - **No OG card for `permits.html`** — noticed while adding the district energy
   card to `Python/build_og_images.py`. `assets/og/permits.png` does not exist,
   so the Permits Explorer has a broken social preview. Unrelated to this tool;
@@ -442,3 +456,23 @@ cannot support.
   about heat pump performance in cold climates. No link between them yet.
 - **Cross-link to CEUD.** The 3.1% and 1.4% context figures come from CEUD,
   which is a tool in this suite; currently only mentioned in the sources panel.
+
+## Inventory charts added 2026-12-16
+
+Section "What the inventory can tell us" (after the era chart): commissioning
+year, customer types, energy delivered, fuel quantities, network size. All from
+operating systems in `CEEDC_IEF_district_energy.xlsx`, computed in
+`district_energy_etl.py` into `aggregates.json` (`built_by_year`, `customers`,
+`production`, `fuel_quantity`, `network`). Each total sums reporters only and
+shows its own n.
+
+- **Year:** `year_commission`; pre-1990 lumped. 15 systems read exactly 1970
+  (Toronto, Ottawa and Vancouver among them): suspected placeholder, flagged on
+  the page, not corrected.
+- **Customers:** eleven `user_*` flags; a system counts once per type.
+- **Fuel:** `*_quantity` in GJ, shown as TJ. Fuel input, not delivered heat;
+  heating-value basis not stated. 58 of 238 systems report any.
+- **Network:** `de_*_length` ft to km, `de_*_floor` ft2 to m2. Medians use
+  values above zero.
+- **Not available:** an end-use split. The file has heat (steam), heat (hot
+  water) and cooling only.

@@ -491,6 +491,42 @@ def build_aggregates(fac):
     for f in op:
         density[sum(1 for code, k in QUANT if det_of(f, code).get(k) is not None)] += 1
 
+    # ── added 2026-12-16: timeline by year, fuel quantities, network size ──
+    by_year = Counter(f["year"] for f in op if f["year"])
+    cum, run = [], 0
+    for y in sorted(by_year):
+        run += by_year[y]
+        cum.append({"year": y, "systems": by_year[y], "cumulative": run})
+
+    # Fuel quantities are GJ as reported, one value per system per fuel.
+    # Units are the workbook's own (Metadata sheet says GJ); not converted.
+    fq = defaultdict(list)
+    for f in op:
+        for c, v in (f.get("fuel_gj") or {}).items():
+            if v and v > 0:
+                fq[c].append(v)
+    fuel_qty = sorted(
+        [{"code": c, "label": FUEL_LABEL[c], "cls": FUEL_CLASS[c],
+          "total_gj": round(sum(v)), "n": len(v)} for c, v in fq.items()],
+        key=lambda r: -r["total_gj"])
+
+    # Network size per service: totals and medians, each with its own n.
+    def med(v):
+        v = sorted(v); m = len(v) // 2
+        return v[m] if len(v) % 2 else (v[m - 1] + v[m]) / 2
+    network = []
+    for code, lbl in SERVICES:
+        row = {"code": code, "label": lbl}
+        for key, out, scale in (("pipe_ft", "pipe_km", 0.0003048),
+                                ("buildings", "buildings", 1),
+                                ("floor_ft2", "floor_m2", 0.09290304)):
+            v = [det_of(f, code)[key] for f in op
+                 if det_of(f, code).get(key) is not None and det_of(f, code)[key] > 0]
+            row[out] = {"n": len(v),
+                        "total": round(sum(v) * scale, 1) if v else None,
+                        "median": round(med(v) * scale, 1) if v else None}
+        network.append(row)
+
     return {
         "n_operating": n_op,
         "n_planned": sum(1 for f in fac if f["status"] == "Planned"),
@@ -515,6 +551,9 @@ def build_aggregates(fac):
         "vintage_built": {"decades": [{"decade": k, "systems": v} for k, v in sorted(decades.items())],
                           "n": n_year, "n_unknown": n_op - n_year,
                           "oldest": min((f["year"] for f in op if f["year"]), default=None)},
+        "built_by_year": {"rows": cum, "n": sum(by_year.values()), "n_unknown": n_op - sum(by_year.values())},
+        "fuel_quantity": {"rows": fuel_qty, "n_systems": len({f["id"] for f in op if f.get("fuel_gj")})},
+        "network": network,
         "renewables_by_era": ren_by_era,
         "data_vintage": {"years": [{"year": k, "systems": v} for k, v in sorted(vintage.items())],
                          "n": sum(vintage.values()), "n_unknown": n_op - sum(vintage.values())},
