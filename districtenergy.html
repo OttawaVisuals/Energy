@@ -225,6 +225,7 @@ details.data-details[open] summary::before{content:'▾ '}
   <a href="#sec-canada">Canada</a>
   <a href="#sec-policy">Policy &amp; barriers</a>
   <a href="#sec-world">World leaders</a>
+  <a href="#sec-programs">Funding</a>
   <a href="#sec-method">Method</a>
 </nav>
 
@@ -414,6 +415,49 @@ details.data-details[open] summary::before{content:'▾ '}
     </div>
     <svg id="era-chart" viewBox="0 0 900 260" role="img" aria-label="Share of systems including a renewable or recovered energy source, by construction era"></svg>
     <p class="note" id="era-note"></p>
+  </div>
+
+  <h3 class="subhead subhead-lg">What the inventory can tell us</h3>
+  <p class="sub-note">Timeline, customers, energy delivered, fuel burned and network size — each chart states how many systems actually report it.</p>
+
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-title">Systems commissioned, by year</div>
+      <svg id="year-chart" viewBox="0 0 460 300" role="img" aria-label="Operating district energy systems by year commissioned, 1990 onward"></svg>
+      <p class="note" id="year-note"></p>
+    </div>
+    <div class="card">
+      <div class="card-title">Who the customers are</div>
+      <svg id="cust-chart" viewBox="0 0 460 300" role="img" aria-label="Operating systems by customer type served"></svg>
+      <p class="note" id="cust-note"></p>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-title">Energy delivered, by service</div>
+      <svg id="deliv-chart" viewBox="0 0 460 200" role="img" aria-label="Energy delivered by service, GWh per year"></svg>
+      <p class="note" id="deliv-note"></p>
+    </div>
+    <div class="card">
+      <div class="card-title-row">
+        <span class="card-title">Fuel and energy consumed</span>
+        <div class="chart-legend-inline" id="fq-legend"></div>
+      </div>
+      <svg id="fq-chart" viewBox="0 0 460 300" role="img" aria-label="Fuel and energy consumed by source, terajoules"></svg>
+      <p class="note" id="fq-note"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">How big are the networks?</div>
+    <div class="tbl-wrap"><table class="dt" id="net-tbl"></table></div>
+    <p class="note" id="net-note"></p>
+  </div>
+
+  <div class="card" data-mode="advanced" style="display:none">
+    <div class="card-title">Fields behind these five charts</div>
+    <p class="note">Commissioning year <code>year_commission</code> (operating systems only; pre-1990 grouped). Customers: the eleven <code>user_*</code> flags, a system counts once per type it serves, so bars sum to more than the system count. Delivered energy: <code>de_hs_production</code>, <code>de_hw_production</code>, <code>de_cw_production</code> (MWh), summed only where reported. Fuel: <code>*_quantity</code> fields, reported in GJ and shown here as TJ (÷1,000) with no further conversion — quantities are fuel inputs, not delivered heat, and the file does not say whether they are higher or lower heating value. Network: <code>de_*_length</code> (ft→km ×0.0003048), <code>de_*_bldg</code>, <code>de_*_floor</code> (ft²→m² ×0.09290304); medians are of systems reporting a value above zero. Each total is a sum over reporters only and understates the national figure — see the file-vs-report table. The workbook has no end-use split (space heat vs. hot water vs. process): "service" is the finest split available. Computed in <code>Python/district_energy_etl.py</code> → <code>aggregates.json</code> (<code>built_by_year</code>, <code>customers</code>, <code>production</code>, <code>fuel_quantity</code>, <code>network</code>).</p>
   </div>
 
   <div class="card" data-mode="advanced" style="display:none">
@@ -666,9 +710,48 @@ details.data-details[open] summary::before{content:'▾ '}
     <div class="proj-src">Sources: <a href="https://www.hitachienergy.com/us/en/news-and-events/features/2024/03/fortum-to-use-waste-heat-from-data-centers-to-heat-premises-and-homes" target="_blank" rel="noopener">Hitachi Energy</a> · <a href="https://www.helen.fi/en/companies/cooling-for-companies/Heat-recovery-service-for-data-centers" target="_blank" rel="noopener">Helen, Helsinki</a> — checked 2026-09-04</div>
   </div>
 
-  <!-- ══ 05 Methodology ══ -->
-  <div class="section-head" id="sec-method">
+  <!-- ══ 05 Funding programs ══ -->
+  <div class="section-head" id="sec-programs">
     <span class="sec-num">05</span>
+    <h2>Funding available in Canada</h2>
+    <p class="sec-sub">What money exists for district energy, what it pays for, and which programs have closed. Checked 2026-12-15; programs change, so confirm with the funder before relying on a row.</p>
+  </div>
+
+  <div class="prose plain">
+    <p>The table in section 02 shows who has <em>been</em> paid. This one shows what is on offer now. In short: <b>two federal sources are open</b> (the Green Municipal Fund and the Canada Infrastructure Bank), <b>one tax credit is open but unclear for heat networks</b>, and <b>Québec has an open program for waste-heat networks</b>. Most other programs that funded district energy have closed or are paused. We found <b>no district-energy program in Ontario, Nova Scotia, New Brunswick, Saskatchewan or Manitoba</b>, and none run by cities, though absence from a web search is not proof that none exists. Cities mostly own or lend to the network themselves.</p>
+  </div>
+
+  <h3 class="subhead subhead-lg">Open now</h3>
+  <div class="card">
+    <div class="tbl-wrap"><table class="dt"><thead><tr><th>Program</th><th>Supports</th><th>Level</th><th>What it funds</th><th>Status</th><th>Key dates</th><th>Checked how</th></tr></thead><tbody>
+<tr><td><b><a href="https://greenmunicipalfund.ca/community-energy-systems" target="_blank" rel="noopener">Green Municipal Fund: Community Energy Systems</a></b></td><td>Studies and capital</td><td>Federal (run by FCM)</td><td>Business cases, feasibility studies and construction of district heating and cooling, heat recovery, geothermal and other local clean energy. Construction: grant plus loan covering up to 80% of eligible costs, up to $10M. Biomass only as a backup fuel; no switching to natural gas.</td><td><b>Open</b></td><td>Applications year-round, no deadline. It can close once the money is allocated.</td><td class="dim">Read on the program page</td></tr>
+<tr><td><b><a href="https://cib-bic.ca/en/sectors/clean-energy/" target="_blank" rel="noopener">Canada Infrastructure Bank: Clean Energy</a></b></td><td>Capital (loans)</td><td>Federal (loans)</td><td>Large low-cost loans. District energy is named in its scope. Markham District Energy received $135M over 15 years. No minimum project size is published.</td><td><b>Open</b>, by contacting the bank</td><td>No application window. Contact: investments@cib-bic.ca.</td><td class="dim">Read on the program page (other deals: reported in news or search results, not yet confirmed on the program page)</td></tr>
+<tr><td><b><a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/business-tax-credits/clean-economy-itc/clean-technology-itc/about-ct-itc.html" target="_blank" rel="noopener">Clean Technology Investment Tax Credit</a></b></td><td>Capital</td><td>Federal (tax)</td><td>Refundable tax credit on clean technology equipment. The CRA list names heat pumps, solar heating, geothermal heat and waste-biomass heat. Whether the pipes and plant of a heat network qualify is <b>not confirmed</b>; ask a tax advisor.</td><td><b>Open</b>, ending</td><td>Up to 30% to 2033-12-31, up to 15% in 2034, none after.</td><td class="dim">Rate and dates: read on the program page. Heat-network wording: not confirmed</td></tr>
+<tr><td><b><a href="https://www.quebec.ca/agriculture-environnement-et-ressources-naturelles/energie/reussir-ses-projets-transition-energetique/valorisation-rejets-thermiques/aide-financiere/programme-aide-financiere-valorisation-rejets-thermiques" target="_blank" rel="noopener">Québec: ÉcoPerformance, heat recovery</a></b></td><td>Studies and capital</td><td>Provincial</td><td>Feasibility studies (up to $150,000) and the pipes, plant and connections that capture and distribute waste heat (up to $40M). Up to 75% of eligible costs.</td><td><b>Open</b></td><td>Merged into ÉcoPerformance on 2026-07-07. No deadline on the page; one report says study funding runs to 2027-03-31, unconfirmed.</td><td class="dim">Read on the program page</td></tr>
+</tbody></table></div>
+  </div>
+  <h3 class="subhead subhead-lg">Paused or closed for now</h3>
+  <div class="card">
+    <div class="tbl-wrap"><table class="dt"><thead><tr><th>Program</th><th>Supports</th><th>Level</th><th>What it funds</th><th>Status</th><th>Key dates</th><th>Checked how</th></tr></thead><tbody>
+<tr><td><b><a href="https://natural-resources.canada.ca/climate-change/sreps" target="_blank" rel="noopener">Smart Renewables and Electrification Pathways (SREPs)</a></b></td><td>Capital. A capacity-building stream exists (not confirmed).</td><td>Federal</td><td>Grid, storage and renewables. Edmonton's Blatchford district energy received $23.7M in 2024.</td><td><b>Closed to new applications</b>. Budget 2026 proposes $2.4B more.</td><td>Program ends 2037-03-31. The utility stream opened for expressions of interest on 2024-10-10; its closing date was not found.</td><td class="dim">Status: read on the program page. Blatchford: reported in news or search results, not yet confirmed on the program page</td></tr>
+<tr><td><b><a href="https://www.canada.ca/en/environment-climate-change/services/climate-change/low-carbon-economy-fund.html" target="_blank" rel="noopener">Low Carbon Economy Fund</a></b></td><td>Capital. A readiness stream exists (detail not read).</td><td>Federal</td><td>Cuts in greenhouse gas emissions. District energy awards include Markham (up to $16.7M), Brock University (about $2.9M) and Saint John.</td><td><b>Closed</b>, new intakes not announced</td><td>Past deadlines: 2022-03-25 and 2024-02-08. Page last updated 2024-10-18.</td><td class="dim">Status: read on the program page. Dates and awards: reported in news or search results, not yet confirmed on the program page</td></tr>
+</tbody></table></div>
+  </div>
+  <h3 class="subhead subhead-lg">Ended</h3>
+  <div class="card">
+    <div class="tbl-wrap"><table class="dt"><thead><tr><th>Program</th><th>Supports</th><th>Level</th><th>What it funds</th><th>Status</th><th>Key dates</th><th>Checked how</th></tr></thead><tbody>
+<tr><td><b><a href="https://www2.gov.bc.ca/gov/content/environment/climate-change/clean-buildings/cleanbc-communities-fund" target="_blank" rel="noopener">British Columbia: CleanBC Communities Fund</a></b></td><td>Capital</td><td>Provincial and federal</td><td>Community clean energy. Up to $249M across three intakes; funded Lonsdale Energy (North Vancouver) and Oval Village (Richmond).</td><td><b>Ended</b> for new applications</td><td>Final intake closed May 2022. Still pays for approved projects.</td><td class="dim">Read on the program page</td></tr>
+<tr><td><b><a href="https://housing-infrastructure.canada.ca/plan/icp-pic-INFC-eng.html" target="_blank" rel="noopener">Investing in Canada Infrastructure Program, green stream</a></b></td><td>Capital (from search results)</td><td>Federal and provincial</td><td>The parent program of the BC fund. Funded district energy such as Cogswell in Halifax ($5.5M+).</td><td><b>Ended</b></td><td>Provincial intake closed on a 31 March; the year was not stated. Alberta reports its share fully allocated.</td><td class="dim">Reported in news or search results, not yet confirmed on the program page</td></tr>
+<tr><td><b><a href="https://www.eralberta.ca/technology-funding/" target="_blank" rel="noopener">Emissions Reduction Alberta: Reshaping Energy Systems</a></b></td><td>Not confirmed</td><td>Provincial</td><td>A 2023 competition that named district energy as eligible. $33.7M to 13 projects.</td><td><b>Ended</b></td><td>Expressions of interest due 2023-06-15. Awards announced 2024-03-28.</td><td class="dim">Status: read on the program page. Dates and amounts: reported in news or search results, not yet confirmed on the program page</td></tr>
+<tr><td><b>Québec: Valorisation des rejets thermiques (stand-alone)</b></td><td>Studies and capital</td><td>Provincial</td><td>Heat-recovery networks. Replaced by the ÉcoPerformance streams above.</td><td><b>Ended</b> as a separate program</td><td>Previous rules ran 2023-10-03 to 2026-07-06.</td><td class="dim">Read on the program page</td></tr>
+</tbody></table></div>
+  </div>
+
+  <p class="note"><b>Supports</b> says whether a program pays for technical studies, capital construction, or both, from the program page where we read it. <b>Not confirmed:</b> whether the tax credit covers heat-network pipes and plant (the law's text was not readable by us); the last intake dates of SREPs and the federal infrastructure program; the Québec 2027-03-31 date. <b>Not searched:</b> programs older than the federal infrastructure program, and utility incentives. Full list and sources: <a href="docs/DISTRICT_ENERGY_FUNDING.md" target="_blank" rel="noopener">docs/DISTRICT_ENERGY_FUNDING.md</a>.</p>
+
+  <!-- ══ 06 Methodology ══ -->
+  <div class="section-head" id="sec-method">
+    <span class="sec-num">06</span>
     <h2>How this page was built</h2>
     <p class="sec-sub">Two versions — the short one, and the one with the field names in it.</p>
   </div>
@@ -685,6 +768,7 @@ details.data-details[open] summary::before{content:'▾ '}
       <p><strong>The fuel chart is separate too.</strong> It comes from Statistics Canada's national energy tables, not from CEEDC. For each heating fuel it shows how much Canada makes, imports and exports in a year, all converted to the same energy unit (petajoules) so fuels can be compared. It covers Canada as a whole only: Statistics Canada counts trade where fuel crosses the border, so a province-by-province split can make a province look like it imports nothing when its gas simply arrived through a neighbour. It says nothing about how much is burned, and it has nothing on wood, because Statistics Canada does not publish wood volumes or trade.</p>
       <p><strong>The pipeline map is separate too.</strong> It uses two open files from the Canada Energy Regulator. One records every reportable incident on the pipelines it regulates since 2008 (fires, leaks, injuries and similar). The other lists how much gas or oil pipeline companies report moving past certain measuring points. We plot those points and incidents where the regulator says they are. Under the map we turn the reported gas-leak volumes into a rough methane figure. It is a floor, not a total: about a third of gas incidents gave no volume, the regulator does not say how its volumes were measured, and routine venting and small leaks are not incidents at all. We do not draw the pipelines themselves, because the regulator does not publish their routes as open data. Only the big federally regulated pipelines are included, so most local gas lines are missing. Where a company gave no coordinates for a measuring point, it is listed but not placed on the map. Where a leak volume was not recorded, it says so instead of showing zero.</p>
       <p><strong>The pipe cost card is separate.</strong> It copies figures from two published engineering feasibility studies (Mississauga, Ontario and Port Alberni, British Columbia) and adds no estimates of our own. They are modelled costs from different years, not prices anyone paid. The one pipe supplier named comes from the supplier's own website.</p>
+      <p><strong>The funding programs table is separate.</strong> It lists funding programs, not projects. We read each program's own web page where we could, on 2026-12-15, and the last column says which rows were read there and which come from news releases or search results. We show closed programs on purpose. A program that has closed can reopen, and past awards show what a future one might fund.</p>
       <p><strong>The funding table is separate.</strong> It comes from the public project lists of two federal funders, the Green Municipal Fund and the Canada Infrastructure Bank, not from CEEDC. We copy only the facts (name, place, type, dates, dollar amounts) and link to each funder's page. Dollar figures are what the funder reports, and many GMF entries are studies, not built systems.</p>
     </div>
   </div>
@@ -704,6 +788,7 @@ details.data-details[open] summary::before{content:'▾ '}
       <p><b>Pipelines map.</b> <a href="Python/pipeline_etl.py" target="_blank" rel="noopener">Python/pipeline_etl.py</a> &rarr; <code>districtenergy_json/pipelines.json</code>. CER open data, Open Government Licence &ndash; Canada. <b>Incidents:</b> <code>pipeline-incidents-data.csv</code> (dataset fd17f08f, cp1252, 2,039 rows 2008&ndash;2026, quarterly). Release volume is numeric for 594 rows; 252 are &ldquo;Not Provided&rdquo; and 1,193 &ldquo;Not Applicable&rdquo; (no release); both stay null, never 0. <code>Significant</code> is the CER&rsquo;s own flag (362 rows). <code>Release Type</code> (Gas / Liquid / Miscellaneous / Not Applicable) drives the type filter. One record is in Maine. <b>Flows:</b> 19 per-pipeline files from <code>throughput-capacity/</code> (dataset dc343c43): gas reports daily, oil monthly, into per-year means with n; a year is &ldquo;full&rdquo; at &ge;360 days or 12 months. Oil product rows are summed per month; capacity (repeated on each product row) is taken once. Rows with the same pipeline, key point and direction are summed for the dot (different directions never are); the tooltip shows the trade-type split. Never sum across key points. Gas capacity uses the <code>Capacity (1000 m&sup3;/d)</code> column although the data dictionary calls it GJ/d. <b>Gaps:</b> 98 pipeline/key-point/direction groups, 35 with no coordinates (Enbridge Mainline, Trans Mountain, Trans-Northern, Line 9, Southern Lights, Montreal, Westspur, Brunswick); listed, not placed, not geocoded by us. <b>One source fix, logged in <code>meta.coordinate_fixes</code>:</b> Suffield&rsquo;s two key points carry positive longitudes (+110.481, +110.797); sign flipped. <b>Not used:</b> <code>apportionment.csv</code> (nominations, not flow) and the archived Trans Mountain file (overlaps the current one). <b>Methane floor.</b> Incidents with <code>Release Type</code> = Gas and <code>Substance</code> in {Natural Gas &ndash; Sweet, Natural Gas &ndash; Sour, Fuel Gas} (615 rows, 384 with a numeric volume = 70,472,150 m&sup3;; propane, NGL and mixed HVP are excluded as not methane). CO&#8322;e = volume &times; methane share &times; 0.68 kg/m&sup3; &times; 28. <b>Assumptions, none from the CER:</b> methane share 80 / 90 / 97% (low / central / high; the dictionary gives no composition); 0.68 kg/m&sup3; is methane near 15 &deg;C and 1 atm; GWP 28 is the IPCC AR5 100-year value. The CER dictionary defines the field only as &ldquo;the approximate volume released in cubic meters&rdquo;, with no standard-conditions statement, so the volume basis is unknown and the range does not cover it. Result for all years: 1.21 Mt CO&#8322;e (1.07&ndash;1.30); the largest incident (INC2013-146, 16.5 million m&sup3;) is 23% of it. 231 gas incidents with no volume are not counted. Not computed against the ECCC inventory. <b>Route lines:</b> the CER&rsquo;s interactive map draws pipelines from a WMS on a third-party host with no stated licence; it is not an open dataset, so it is not used. Projection and outlines are reused from the facility map above.</p>
       <p><b>Fuel supply and trade (Canada-wide).</b> <a href="Python/fuel_trade_etl.py" target="_blank" rel="noopener">Python/fuel_trade_etl.py</a> &rarr; <code>districtenergy_json/fuel_trade.json</code> (also holds provinces; the page uses the Canada row only). StatCan full-table CSVs: 25-10-0029 (TJ, annual; gas, light and heavy fuel oil), 25-10-0021 (MWh, annual; electricity: generation, US imports and exports), 25-10-0081 (m&sup3;, monthly; propane = field + refinery production, imports, exports, summed to calendar years with all 12 months present for every flow). Conversions: TJ/1000, MWh &times; 3.6 GJ/MWh, propane m&sup3; &times; 25.60 GJ/m&sup3; (assumed HOT2000-internal factor). <b>Left in Canada</b> = made + imported &minus; exported, derived, and it absorbs stock changes, losses and fuel used in production. <b>Why no provinces:</b> in 25-10-0029 net inter-regional transfers sum to zero across provinces every year checked, and a province served through a neighbour (Nova Scotia gas via New Brunswick, 25 PJ in 2025) has blank imports and a matching transfer instead; the table appears to record trade where fuel crosses the border (an inference: its notes define transfers but not imports). Checks in <code>meta.checks</code>: electricity exports in 0029 match 0021 except 21 of 194 cell-years, 18 before 2018, the recent ones rounding on near-zero values; the page uses 0021 for electricity.</p>
       <p><b>Pipe cost card.</b> Hand-transcribed from two PDFs, no pipeline or JSON. Mississauga: FVB Energy, 2023-03-22, Tables 17 and 19 (2022$, Class D &minus;25%/+50%); the $/tm column was verified by dividing each phase total by its trench length. Port Alberni: Farallon Consultants, 2012-07-16, Appendix 3 (2012$); the extracted table was jumbled, so the layout was checked by arithmetic (880&times;300 + 2,120&times;250 = $794,000; $794,000 + $1,443,000 + $1,285,000 = $3,522,000). $481/m is derived (piping and mechanical &divide; 3,000 m). Both are modelled; neither is inflation-adjusted or compared on one axis. Not found: Mississauga Appendix C (not in the published PDF) and Courtenay, BC 2013 (link returns 404 on 2026-11-27).</p>
+      <p><b>Funding programs table (section 05).</b> Hand-compiled, no pipeline or JSON; source file <code>docs/DISTRICT_ENERGY_FUNDING.md</code>, checked 2026-12-15. <i>Read on the program page:</i> GMF Community Energy Systems and capital-project pages; SREPs page (not accepting applications; ends 2037-03-31; Budget 2026 proposes $2.4B over ten years); LCEF page (page date 2024-10-18); CRA CT ITC pages (30% to 2033-12-31, 15% in 2034; the CRA qualifying-property list does not name heat distribution); CIB clean-energy and investment-process pages; BC CCF page (updated 2026-05-13); Québec ÉcoPerformance heat-recovery page (updated 2026-08-06; 75%, $150,000 and $40M caps). <i>Not read:</i> the CT ITC statute (s.127.45 of the Income Tax Act sat behind a bot check, which we did not bypass), so the &ldquo;distribution of heat energy&rdquo; wording is from a search summary. Dates marked as reported (LCEF 2022-03-25 and 2024-02-08, ERA 2023-06-15 and 2024-03-28, SREPs utility stream 2024-10-10, Québec 2027-03-31, ICIP) come from search results. Québec&rsquo;s 2027-03-31 conflicts with the program page, which shows no deadline. Source of the &ldquo;none found&rdquo; provincial rows: web searches only. No amounts are summed.</p>
       <p><b>Pipeline:</b> <a href="Python/district_energy_etl.py" target="_blank" rel="noopener">Python/district_energy_etl.py</a> · <b>Docs:</b> <a href="docs/DISTRICT_ENERGY.md" target="_blank" rel="noopener">docs/DISTRICT_ENERGY.md</a> · <b>QA counts and the file-vs-report delta:</b> <code>districtenergy_json/meta.json</code>.</p>
     </div>
   </div>
@@ -1164,6 +1249,70 @@ function drawVintage(){
     `n = ${V.n} of ${D.agg.n_operating}; <b>${V.n_unknown} systems have no commissioning year</b>. `+
     `Oldest on record: <b>${V.oldest}</b> — London, Ontario, heating neighbouring government, university and hospital buildings. `+
     `The two humps are real history: the 1970s oil crisis, then the post-2000 revival on technology improvement and government support.`;
+}
+
+/* ── added 2026-12-16: timeline by year, customers, delivered, fuel, network ── */
+function drawYear(){
+  const p=pal(); const B=D.agg.built_by_year; const CUT=1990;
+  const pre=B.rows.filter(r=>r.year<CUT).reduce((s,r)=>s+r.systems,0);
+  const rows=[{l:'<'+CUT,v:pre,c:p.secondary,t:`<b>Before ${CUT}</b><br>${pre} systems commissioned`}];
+  for(let y=CUT;y<=2023;y++){
+    const r=B.rows.find(x=>x.year===y); const v=r?r.systems:0;
+    rows.push({l:(y%5===0||y===CUT)?String(y):'',v,c:p.primary,t:`<b>${y}</b><br>${v} systems commissioned`});
+  }
+  vBars('year-chart',rows,{left:32,bottom:30,maxBarW:14});
+  const top=B.rows.filter(r=>r.year>=CUT).sort((a,b)=>b.systems-a.systems)[0];
+  const y70=(B.rows.find(r=>r.year===1970)||{}).systems||0;
+  document.getElementById('year-note').innerHTML=
+    `n = ${B.n} of ${D.agg.n_operating}; <b>${B.n_unknown} systems have no commissioning year</b>. `+
+    `Busiest year since ${CUT}: <b>${top.year}</b> (${top.systems}). The first bar lumps everything built before ${CUT}. `+
+    `<b>⚠ ${y70} systems are dated exactly 1970</b>, including Toronto and Ottawa campuses — likely a rounded or placeholder value, so treat pre-1990 years as approximate. `+
+    `Operating systems only — systems that closed are not in this count, so older years look thinner than they were.`;
+}
+function drawCustomers(){
+  const p=pal(); const C=D.agg.customers;
+  const rows=C.rows.map(r=>({l:r.user.replace(/_/g,' '),v:r.systems,c:p.primary,
+    t:`<b>${r.user.replace(/_/g,' ')}</b><br>${r.systems} of ${C.n} systems serve this type`}));
+  hBars('cust-chart',rows,{labelW:110,rightW:34,barH:14});
+  document.getElementById('cust-note').innerHTML=
+    `n = ${C.n} of ${D.agg.n_operating} operating systems record any customer type; <b>${D.agg.n_operating-C.n} record none</b>. `+
+    `A system is counted once for every type it serves, so bars add up to more than ${C.n}. This counts systems, not energy: it says who is connected, not who uses the most.`;
+}
+function drawDelivered(){
+  const p=pal(); const P=D.agg.production;
+  const names={hs:'Heat (steam)',hw:'Heat (hot water)',cw:'Cooling'};
+  const cols={hs:p.neg,hw:p.amber,cw:p.blue};
+  const rows=['hs','hw','cw'].map(c=>({l:names[c],v:P[c].total_mwh/1000,c:cols[c],vl:fmt(Math.round(P[c].total_mwh/1000))+' GWh',
+    t:`<b>${names[c]}</b><br>${fmt(Math.round(P[c].total_mwh/1000))} GWh/yr as reported<br>from ${P[c].n} systems`}));
+  hBars('deliv-chart',rows,{labelW:100,rightW:70,barH:22});
+  document.getElementById('deliv-note').innerHTML=
+    `Sum of what systems reported, <b>n = ${P.hs.n} steam, ${P.hw.n} hot water, ${P.cw.n} cooling</b> of ${D.agg.n_operating}. `+
+    `Respondent-confidential values were withheld from the public file, so this is a floor, not Canada's total — see the file-vs-report comparison. Years differ by system (see data vintage).`;
+}
+function drawFuelQty(){
+  const p=pal(); const Q=D.agg.fuel_quantity;
+  const cc={fossil:p.neg,renewable:p.pos,recovered:p.blue,purchased:p.purple};
+  const rows=Q.rows.map(r=>({l:r.label,v:r.total_gj/1000,c:cc[r.cls]||p.primary,vl:fmt(Math.round(r.total_gj/1000)),
+    t:`<b>${r.label}</b><br>${fmt(Math.round(r.total_gj/1000))} TJ reported<br>from ${r.n} system${r.n===1?'':'s'}`}));
+  hBars('fq-chart',rows,{labelW:150,rightW:44,barH:13});
+  legend('fq-legend',[{c:p.neg,l:'Fossil'},{c:p.pos,l:'Renewable'},{c:p.blue,l:'Recovered'},{c:p.purple,l:'Purchased'}]);
+  const tot=Q.rows.reduce((s,r)=>s+r.total_gj,0), ng=Q.rows.find(r=>r.code==='ng');
+  document.getElementById('fq-note').innerHTML=
+    `Only <b>${Q.n_systems} of ${D.agg.n_operating}</b> systems report any quantity. Among them natural gas is `+
+    `<b>${ng?Math.round(ng.total_gj/tot*100):'–'}%</b> of the energy recorded. Units are terajoules (TJ) of fuel input as reported — not heat delivered. `+
+    `Sources reported by one system (n=1) are one operator's number, not a national picture.`;
+}
+function drawNetwork(){
+  const N=D.agg.network;
+  const cell=(o,key)=>o.n?`${fmt1(o[key])} <span style="opacity:.6">(n=${o.n})</span>`:'–';
+  document.getElementById('net-tbl').innerHTML=
+    '<thead><tr><th>Service</th><th>Pipe, total km</th><th>Pipe, median km</th><th>Buildings, total</th><th>Buildings, median</th><th>Floor area, total million m²</th></tr></thead><tbody>'+
+    N.map(r=>`<tr><td>${r.label}</td><td>${cell(r.pipe_km,'total')}</td><td>${cell(r.pipe_km,'median')}</td>`+
+      `<td>${cell(r.buildings,'total')}</td><td>${cell(r.buildings,'median')}</td>`+
+      `<td>${r.floor_m2.n?`${(r.floor_m2.total/1e6).toFixed(1)} <span style="opacity:.6">(n=${r.floor_m2.n})</span>`:'–'}</td></tr>`).join('')+'</tbody>';
+  document.getElementById('net-note').innerHTML=
+    `Each cell sums only the systems that report it (n shown). Medians are far below totals: a few very large campuses dominate, while the typical network is small — about 1 km of hot-water pipe serving around 10 buildings. `+
+    `Different cells cover different systems, so don't divide one column by another.`;
 }
 function drawEra(){
   const p=pal(); const svg=document.getElementById('era-chart'); clear(svg);
@@ -1809,6 +1958,11 @@ function renderAll(){
   drawProvince();
   drawVintage();
   drawEra();
+  drawYear();
+  drawCustomers();
+  drawDelivered();
+  drawFuelQty();
+  drawNetwork();
   drawDelta();
   drawDensity();
   drawDataVintage();
