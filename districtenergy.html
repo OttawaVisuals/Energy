@@ -423,7 +423,7 @@ details.data-details[open] summary::before{content:'▾ '}
   <div class="chart-grid">
     <div class="card">
       <div class="card-title">Systems commissioned, by year</div>
-      <svg id="year-chart" viewBox="0 0 460 300" role="img" aria-label="Operating district energy systems by year commissioned, 1990 onward"></svg>
+      <svg id="year-chart" viewBox="0 0 460 300" role="img" aria-label="Operating district energy systems by year commissioned, 1990 to 2022"></svg>
       <p class="note" id="year-note"></p>
     </div>
     <div class="card">
@@ -455,9 +455,31 @@ details.data-details[open] summary::before{content:'▾ '}
     <p class="note" id="net-note"></p>
   </div>
 
+  <h3 class="subhead subhead-lg">How newer systems differ from older ones</h3>
+  <p class="sub-note">Every system grouped by the era it was commissioned. A snapshot of today's records, not a history: it shows what each generation of system looks like now.</p>
+
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-title-row"><span class="card-title">Customers served</span><div class="chart-legend-inline" id="ecust-legend"></div></div>
+      <svg id="ecust-chart" viewBox="0 0 460 300" role="img" aria-label="Share of systems serving each customer type, by build era"></svg>
+      <p class="note" id="ecust-note"></p>
+    </div>
+    <div class="card">
+      <div class="card-title-row"><span class="card-title">Energy sources used</span><div class="chart-legend-inline" id="efuel-legend"></div></div>
+      <svg id="efuel-chart" viewBox="0 0 460 300" role="img" aria-label="Share of systems using each energy source, by build era"></svg>
+      <p class="note" id="efuel-note"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title-row"><span class="card-title">Services offered</span><div class="chart-legend-inline" id="esvc-legend"></div></div>
+    <svg id="esvc-chart" viewBox="0 0 900 260" role="img" aria-label="Share of systems offering each service, by build era"></svg>
+    <p class="note" id="esvc-note"></p>
+  </div>
+
   <div class="card" data-mode="advanced" style="display:none">
     <div class="card-title">Fields behind these five charts</div>
-    <p class="note">Commissioning year <code>year_commission</code> (operating systems only; pre-1990 grouped). Customers: the eleven <code>user_*</code> flags, a system counts once per type it serves, so bars sum to more than the system count. Delivered energy: <code>de_hs_production</code>, <code>de_hw_production</code>, <code>de_cw_production</code> (MWh), summed only where reported. Fuel: <code>*_quantity</code> fields, reported in GJ and shown here as TJ (÷1,000) with no further conversion — quantities are fuel inputs, not delivered heat, and the file does not say whether they are higher or lower heating value. Network: <code>de_*_length</code> (ft→km ×0.0003048), <code>de_*_bldg</code>, <code>de_*_floor</code> (ft²→m² ×0.09290304); medians are of systems reporting a value above zero. Each total is a sum over reporters only and understates the national figure — see the file-vs-report table. The workbook has no end-use split (space heat vs. hot water vs. process): "service" is the finest split available. Computed in <code>Python/district_energy_etl.py</code> → <code>aggregates.json</code> (<code>built_by_year</code>, <code>customers</code>, <code>production</code>, <code>fuel_quantity</code>, <code>network</code>).</p>
+    <p class="note">Commissioning year <code>year_commission</code> (operating systems only; pre-1990 grouped). Customers: the eleven <code>user_*</code> flags, a system counts once per type it serves, so bars sum to more than the system count. Delivered energy: <code>de_hs_production</code>, <code>de_hw_production</code>, <code>de_cw_production</code> (MWh), summed only where reported. Fuel: <code>*_quantity</code> fields, reported in GJ and shown here as TJ (÷1,000) with no further conversion — quantities are fuel inputs, not delivered heat, and the file does not say whether they are higher or lower heating value. Network: <code>de_*_length</code> (ft→km ×0.0003048), <code>de_*_bldg</code>, <code>de_*_floor</code> (ft²→m² ×0.09290304); medians are of systems reporting a value above zero. Each total is a sum over reporters only and understates the national figure — see the file-vs-report table. The workbook has no end-use split (space heat vs. hot water vs. process): "service" is the finest split available. Era charts: operating systems with <code>year_commission</code>, bucketed Before 1970 / 1970-89 / 1990s / 2000s / 2010-22; each line is the count with the attribute divided by the systems that report that field type at all (<code>user_*</code>, any <code>*_used</code>, any <code>de_*</code> service flag) — not by all systems in the era. Eras with fewer than 5 reporting systems are not drawn. Computed in <code>Python/district_energy_etl.py</code> → <code>aggregates.json</code> (<code>by_era</code>, <code>built_by_year</code>, <code>customers</code>, <code>production</code>, <code>fuel_quantity</code>, <code>network</code>).</p>
   </div>
 
   <div class="card" data-mode="advanced" style="display:none">
@@ -1256,7 +1278,7 @@ function drawYear(){
   const p=pal(); const B=D.agg.built_by_year; const CUT=1990;
   const pre=B.rows.filter(r=>r.year<CUT).reduce((s,r)=>s+r.systems,0);
   const rows=[{l:'<'+CUT,v:pre,c:p.secondary,t:`<b>Before ${CUT}</b><br>${pre} systems commissioned`}];
-  for(let y=CUT;y<=2023;y++){
+  for(let y=CUT;y<=2022;y++){
     const r=B.rows.find(x=>x.year===y); const v=r?r.systems:0;
     rows.push({l:(y%5===0||y===CUT)?String(y):'',v,c:p.primary,t:`<b>${y}</b><br>${v} systems commissioned`});
   }
@@ -1265,7 +1287,7 @@ function drawYear(){
   const y70=(B.rows.find(r=>r.year===1970)||{}).systems||0;
   document.getElementById('year-note').innerHTML=
     `n = ${B.n} of ${D.agg.n_operating}; <b>${B.n_unknown} systems have no commissioning year</b>. `+
-    `Busiest year since ${CUT}: <b>${top.year}</b> (${top.systems}). The first bar lumps everything built before ${CUT}. `+
+    `<b>The inventory has nothing after 2022</b> — CEEDC's file was last updated 2024-01-24 and the newest record is dated 2022, so a drop at the right edge is a data cutoff, not a slowdown (see “What's being built now” for later projects). Busiest year since ${CUT}: <b>${top.year}</b> (${top.systems}). The first bar lumps everything built before ${CUT}. `+
     `<b>⚠ ${y70} systems are dated exactly 1970</b>, including Toronto and Ottawa campuses — likely a rounded or placeholder value, so treat pre-1990 years as approximate. `+
     `Operating systems only — systems that closed are not in this count, so older years look thinner than they were.`;
 }
@@ -1313,6 +1335,58 @@ function drawNetwork(){
   document.getElementById('net-note').innerHTML=
     `Each cell sums only the systems that report it (n shown). Medians are far below totals: a few very large campuses dominate, while the typical network is small — about 1 km of hot-water pipe serving around 10 buildings. `+
     `Different cells cover different systems, so don't divide one column by another.`;
+}
+
+/* ── added 2026-12-16: how systems differ by build era ── */
+function eraLines(svgId,series,eras,opts={}){
+  const svg=document.getElementById(svgId); if(!svg) return;
+  clear(svg); const p=pal(); const {w,h}=vb(svg);
+  const L=36,R=18,T=12,B=44, iw=w-L-R, ih=h-T-B;
+  const max=Math.max(10,Math.ceil(Math.max(...series.flatMap(s=>s.pts.map(q=>q?q.pct:0)))/10)*10);
+  for(let i=0;i<=4;i++){
+    const v=max*i/4, y=T+ih-(v/max)*ih;
+    svg.appendChild(el('line',{x1:L,x2:w-R,y1:y,y2:y,stroke:p.grid,'stroke-width':1}));
+    svg.appendChild(el('text',{x:L-6,y:y+3.5,'text-anchor':'end','font-size':10,fill:p.tick},Math.round(v)+'%'));
+  }
+  const X=i=>L+iw*(i+.5)/eras.length;
+  eras.forEach((e,i)=>{
+    svg.appendChild(el('text',{x:X(i),y:h-B+16,'text-anchor':'middle','font-size':10.5,fill:p.muted},e.era+(e.weak?' ⚠':'')));
+    svg.appendChild(el('text',{x:X(i),y:h-B+30,'text-anchor':'middle','font-size':9.5,fill:p.tick},'n='+(e.n[opts.nKey||'systems'])));
+  });
+  series.forEach(s=>{
+    let d='';
+    s.pts.forEach((q,i)=>{ if(!q){return;} const x=X(i), y=T+ih-(q.pct/max)*ih; d+=(d&&s.pts[i-1]?'L':'M')+x+' '+y+' '; });
+    svg.appendChild(el('path',{d,fill:'none',stroke:s.c,'stroke-width':2,'stroke-linejoin':'round'}));
+    s.pts.forEach((q,i)=>{ if(!q) return;
+      const x=X(i), y=T+ih-(q.pct/max)*ih, weak=eras[i].weak;
+      const c=el('circle',{cx:x,cy:y,r:4.5,fill:weak?p.card:s.c,stroke:s.c,'stroke-width':2});
+      hoverable(c,`<b>${s.l}</b> · ${eras[i].era}<br>${Math.round(q.pct)}% (${q.k} of ${q.n} reporting systems)`+(weak?'<br>⚠ mostly systems dated exactly 1970':''));
+      svg.appendChild(c); });
+  });
+}
+function eraSeries(rows,defs,fn){
+  return defs.map(d=>({l:d.l,c:d.c,pts:rows.map(r=>{const [k,n]=fn(r,d.k); return n>=5?{pct:k/n*100,k,n}:null;})}));
+}
+function drawEraCompare(){
+  const p=pal(); const E=D.agg.by_era;
+  const eras=E.map(r=>({era:r.era,n:r,weak:r.year_1970>=r.systems/2}));
+  const w70=E.find(r=>r.year_1970>=r.systems/2);
+  const cu=[{k:'education',l:'Education',c:p.primary},{k:'community',l:'Community',c:p.pos},{k:'multi_residential',l:'Multi-residential',c:p.amber},
+            {k:'commercial',l:'Commercial',c:p.purple},{k:'military',l:'Military',c:p.neg},{k:'institution',l:'Institution',c:p.blue}];
+  eraLines('ecust-chart',eraSeries(E,cu,(r,k)=>[r.users[k]||0,r.n_users]),eras,{nKey:'n_users'});
+  legend('ecust-legend',cu.map(d=>({c:d.c,l:d.l})));
+  const fu=[{k:'ng',l:'Natural gas',c:p.neg},{k:'biom',l:'Biomass',c:p.pos},{k:'geo',l:'Geoexchange',c:p.amber},{k:'hr',l:'Heat recovery',c:p.blue}];
+  eraLines('efuel-chart',eraSeries(E,fu,(r,k)=>[r.fuels[k]||0,r.n_fuel]),eras,{nKey:'n_fuel'});
+  legend('efuel-legend',fu.map(d=>({c:d.c,l:d.l})));
+  const sv=[{k:'cw',l:'Cooling',c:p.blue},{k:'hs',l:'Steam heat',c:p.neg},{k:'hw',l:'Hot-water heat',c:p.amber},{k:'chp',l:'Cogeneration (of all systems)',c:p.purple}];
+  const ser=eraSeries(E,sv,(r,k)=>k==='chp'?[r.chp,r.systems]:[r.services[k]||0,r.n_services]);
+  eraLines('esvc-chart',ser,eras,{nKey:'n_services'});
+  legend('esvc-legend',sv.map(d=>({c:d.c,l:d.l})));
+  const warn=w70?`<b>⚠ ${w70.year_1970} of the ${w70.systems} systems in ${w70.era} are dated exactly 1970</b>, a likely placeholder, so that era (hollow points) is unreliable. `:'';
+  const base=`Shares are of the systems that report that kind of field, with n under each era; eras with fewer than 5 reporters are left blank. `;
+  document.getElementById('ecust-note').innerHTML=base+warn+`Newer systems serve more community, commercial and multi-residential buildings; military and institutional customers dominate the oldest. Customer types are as recorded now, not at commissioning.`;
+  document.getElementById('efuel-note').innerHTML=`Natural gas is still the most common source in every era, but biomass and geoexchange climb sharply in 2010-22. A system counts under every source it uses. Sources are as reported today: an old system that later added biomass appears as old.`;
+  document.getElementById('esvc-note').innerHTML=`Cooling is <b>not</b> becoming more common: between about 27% and 50% of systems offer it in every era, with no upward trend. Closed systems are not in the file, so older eras show survivors only. 2010-22 spans 13 years, the other eras 10 or fewer, and the data stops at 2022.`;
 }
 function drawEra(){
   const p=pal(); const svg=document.getElementById('era-chart'); clear(svg);
@@ -1963,6 +2037,7 @@ function renderAll(){
   drawDelivered();
   drawFuelQty();
   drawNetwork();
+  drawEraCompare();
   drawDelta();
   drawDensity();
   drawDataVintage();
