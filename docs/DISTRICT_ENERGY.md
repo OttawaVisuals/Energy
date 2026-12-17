@@ -488,3 +488,15 @@ build year, with closed systems absent. 15 of 19 systems in 1970-89 are dated
 exactly 1970 (suspected placeholder), so that era is drawn hollow. The year
 chart is capped at 2022: CEEDC's newest record is 2022 and the file was last
 updated 2024-01-24.
+
+## Planning and tools card (added 2026-12-17)
+
+Section Policy, "Planning and tools: what the sector is asking for". Sources
+read in full (text extracted locally with pypdf): BDA/Dunsky white paper (printed
+pp. 23-24, 32, 34), FCM GMF guidebook (section 2.1, PDF p. 10), Boltzmann study
+tour report (PDF p. 4), Two Pathways executive summary (p. 7), IEA DHC
+"Thermal Networks" (p. 64), BDA TENs Support Toolkit page (2026-04-14), Quest
+Accelerator page and Hamilton workshop notice. Not read: the toolkit documents,
+the full Two Pathways report, Quest's 2018 US guide. The white paper's "coming
+soon" toolkit has since been released. Direct quote limited to one short
+sentence; everything else paraphrased with page reference.
