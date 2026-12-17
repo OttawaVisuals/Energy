@@ -500,3 +500,16 @@ Accelerator page and Hamilton workshop notice. Not read: the toolkit documents,
 the full Two Pathways report, Quest's 2018 US guide. The white paper's "coming
 soon" toolkit has since been released. Direct quote limited to one short
 sentence; everything else paraphrased with page reference.
+
+## Whole-system cost section (added 2026-12-17)
+
+Section 01 ("What does the pipe cost?" is followed by "What does a whole system cost?", id `system-cost`). Hand-transcribed static HTML: three cards (capital split, yearly split, customer price vs the alternative) plus an Advanced card with every line item. No pipeline, no JSON.
+
+- **Sources, all modelled feasibility studies:** FVB Energy, Mississauga 2023-03-22 (Tables C, 21-24); Farallon, Port Alberni 2012-07-16 (Appendices 1 and 3); Stantec, Whitehorse 2010-03-08 (section 6); Compass/FVB, Squamish 2010-06-15 (Tables 6, 15, 19, 20). Text extracted locally with pypdf. Whitehorse was read from a copy the user downloaded because the site returned 403; not bypassed.
+- **Shares are our arithmetic** on published line items (Port Alberni capital 31% plant, 22% pipes and digging, 13% connections, 34% soft costs; Mississauga 30% heating plants, 38% cooling plants, 17% connections, 15% pipes). Mississauga's fuel share (82%) also holds water, chemicals and sewer; it does not split fuel out.
+- **Derived figure:** Port Alberni's gas-boiler all-in cost of about $29 per GJ is $23.34 divided by 0.8, from the study's "20% below current cost" rule. Heat revenue / Phase I demand (43,910 GJ) reproduces $23.34.
+- **Comparators differ:** Port Alberni and Whitehorse compare to gas/oil boilers; Mississauga compares to a **low-carbon standalone** (heat pumps, electric boilers), not gas; Squamish uses an electric-heat proxy ($90-100/MWh) with no breakdown.
+- **Finding:** no study shows district energy cheaper than a boiler without an assumption or subsidy doing the work. Port Alberni's discount is built in; Squamish needs grants or municipal financing; Mississauga's NPV turns negative at $0.16/kWh electricity; Whitehorse prices in a 10% premium and fails at +2 points interest.
+- **Not found:** costs from built Canadian systems; Courtenay 2013 (404; news report quotes $140/MWh, unverified); Alberta district energy and cogeneration paper and the NRCan York University project (not read).
+- **Not inflation-adjusted.** Dollars are 2010, 2012 and 2022 as published.
+- **Refresh:** none (static). Revisit if a built-system cost or a tariff becomes available.
