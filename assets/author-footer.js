@@ -33,6 +33,8 @@
     line.appendChild(document.createTextNode(TEXT + ' · '));
     line.appendChild(link('All tools', 'index.html'));
     line.appendChild(document.createTextNode(' · '));
+    line.appendChild(link('All sources', 'sources.html'));
+    line.appendChild(document.createTextNode(' · '));
     line.appendChild(link('Get in touch', 'index.html#contact'));
     footer.appendChild(line);
   }
