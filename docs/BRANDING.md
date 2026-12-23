@@ -8,12 +8,14 @@ Updated 2026-10-30. Published and verified live 2026-10-30.
 Release: `gh-pages` commit `0b29bfd`; all 58 published files matched the release
 on 2026-10-30. Existing data trees and Geothermal's embedded data were preserved.
 
-The ten tools use the approved illustrations in `assets/icons/`. Each has a
+Ten tools, Cold Call and the Quiz use the illustrations in `assets/icons/`.
+Construction Length, Cost of Peak and New Heat Pumps have no illustration of
+their own: their share card shows the tab icon enlarged. Every tool has a
 separate, simplified native SVG tab icon and 32px PNG fallback under
 `assets/favicons/`; these use the same navy, teal and amber palette on white
 to preserve contrast in light and dark browser chrome.
 
-Twelve 1200×630 social cards (ten tools, landing page, Project Atlas) use the
+Seventeen 1200×630 social cards (fifteen tools, landing page, Project Atlas) use the
 approved full artwork, brief editorial descriptions and source names.
 Charts, heat waves and geological layers in artwork are conceptual, not data.
 The landing page and Atlas use a collage of the ten approved illustrations.
@@ -25,10 +27,11 @@ paths. Run from the repository root:
 
 ```text
 python Python/build_brand_assets.py path/to/preview-sheet.jpg
+python Python/build_brand_assets.py --only quiz,coldcall path/to/preview-sheet.jpg
 ```
 
 The script writes versioned `assets/og/*-v2.png` files and updates Open Graph,
-Twitter and favicon references in the twelve HTML pages. The older
+Twitter and favicon references in the HTML pages. The older
 `Python/build_og_images.py` still builds legacy cards, which are retained for
 other existing references. No AC page or its assets were changed.
 

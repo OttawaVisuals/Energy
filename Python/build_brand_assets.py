@@ -3,11 +3,13 @@
 Inputs: assets/icons/*.png and the editorial specs below. Outputs: native SVG
 and 32px PNG favicons, versioned social cards, and page metadata. No network or
 data processing. Run with Python/Pillow and Node/Sharp; existing AC assets stay unchanged.
+Rebuild a few pages only with: build_brand_assets.py --only quiz,coldcall
 """
 from pathlib import Path
 import re
 import sys
 import subprocess
+import tempfile
 import os
 import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw
@@ -29,6 +31,16 @@ SPECS = [
  ('heatpump','heat-pump','Heat Pump Explorer','Simulate home heating hour by hour: energy, emissions, cost and backup heat.','Weather · equipment · grid data','heatpump.html'),
 ]
 
+# Pages without their own tile art (art=None) use their tab symbol, enlarged.
+SPECS += [
+ ('buildtime',None,'Construction Length','See how long homes take to build in Canada, and when each trade works.','CMHC · City open data','buildtime.html'),
+ ('costofpeak',None,'Cost of Peak','What a new kilowatt of winter peak costs in Ontario: plants, wires and land.','IESO · NREL · FortisBC','costofpeak.html'),
+ ('newheatpumps',None,'New Heat Pumps',"What is on Canada's rebate-eligible heat pump list, and how it performs.",'NRCan · ENERGY STAR · Statistics Canada','newheatpumps.html'),
+ ('coldcall','cold-call','The Cold Call','An HVAC escape room: find out why the heat pump stopped on a cold night.','NRCan EnerGuide · NRCan CEUD','coldcall.html'),
+ ('quiz','quiz','Energy Quiz',"Test what you know about Canada's energy in ten questions.",'NRCan CEUD · CMHC','quiz.html'),
+]
+COLLAGE = [s for s in SPECS if s[1]][:10]
+
 # Deliberately simplified native symbols, rather than shrinking wide tile art.
 SYMBOLS = {
  'retrofits':'<path d="M5 15 16 5 27 15v12H5Z"/><path d="M11 11 16 7 23 14v10H9v-9" stroke="#009D9D" stroke-width="3"/><path d="M16 14c-4 3 4 5 0 9" stroke="#E8A124"/>',
@@ -41,6 +53,11 @@ SYMBOLS = {
  'districtenergy':'<path d="M4 5h9v13H4Zm15 4h9v13h-9Z"/><path d="M8 18v6h15v-2" stroke="#E8A124" stroke-width="3"/><path d="M5 18v10h21v-6" stroke="#009D9D" stroke-width="3"/>',
  'geothermal':'<path d="M5 11 13 4l8 7M7 10v7h12v-7"/><path d="M3 19h26m-26 5h26" stroke="#009D9D"/><path d="M11 17v9a3 3 0 0 0 6 0v-9" stroke="#E8A124" stroke-width="3"/>',
  'heatpump':'<rect x="4" y="8" width="24" height="18" rx="3"/><circle cx="14" cy="17" r="6" stroke="#009D9D"/><path d="m14 12 2 5-5 3m3-3 4 4" stroke="#009D9D"/><path d="M24 10V4m-3 3h6" stroke="#E8A124"/>',
+ 'buildtime':'<path d="M4 15 14 6l10 9M7 13v14h9"/><circle cx="22" cy="21" r="7" stroke="#009D9D"/><path d="M22 17v4l3 2" stroke="#E8A124"/>',
+ 'costofpeak':'<path d="M4 4v24h24"/><path d="M7 24c5 0 6-15 10-15s5 11 10 11" stroke="#009D9D" stroke-width="3"/><circle cx="17" cy="9" r="3" fill="#E8A124" stroke="none"/>',
+ 'newheatpumps':'<rect x="3" y="6" width="20" height="16" rx="3"/><circle cx="11" cy="14" r="5" stroke="#009D9D"/><path d="M11 9v10m-5-5h10" stroke="#009D9D"/><circle cx="23" cy="22" r="7" fill="#E8A124" stroke="none"/><path d="m20 22 2 2 4-4"/>',
+ 'coldcall':'<path d="M16 4v24M6 10l20 12M26 10 6 22" stroke="#009D9D"/><path d="m13 6 3 3 3-3m-6 20 3-3 3 3"/><circle cx="16" cy="16" r="3" fill="#E8A124" stroke="none"/>',
+ 'quiz':'<path d="M5 5h22v17H15l-6 6v-6H5Z"/><path d="M12 11a4 4 0 1 1 5 4c-1 0-1 1-1 2" stroke="#009D9D"/><circle cx="16" cy="19.500" r="1.300" fill="#E8A124" stroke="none"/>',
  'index':'<path d="M4 15 16 5l12 10M7 13v14h18V13"/><path d="m18 12-7 9h6l-2 6 8-10h-6Z" fill="#E8A124" stroke="none"/>',
  'project-atlas':'<rect x="4" y="4" width="9" height="9" rx="2" fill="#009D9D"/><rect x="19" y="4" width="9" height="9" rx="2"/><rect x="4" y="19" width="9" height="9" rx="2"/><rect x="19" y="19" width="9" height="9" rx="2" fill="#E8A124"/>',
 }
@@ -55,6 +72,13 @@ def icon(slug):
     subprocess.run([os.environ.get('NODE_EXE','node'), '-e',
         "require('sharp')(process.argv[1]).resize(32,32).png().toFile(process.argv[2]).catch(e=>{console.error(e);process.exit(1)})",
         str(out/f'{slug}.svg'), str(out/f'{slug}.png')],check=True)
+
+def symbol_art(slug):
+    svg=ROOT/'assets'/'favicons'/f'{slug}.svg'; tmp=Path(tempfile.gettempdir())/f'brand-{slug}.png'
+    subprocess.run([os.environ.get('NODE_EXE','node'),'-e',
+        "require('sharp')(process.argv[1],{density:900}).resize(300,300).png().toFile(process.argv[2]).catch(e=>{console.error(e);process.exit(1)})",
+        str(svg),str(tmp)],check=True)
+    return tmp
 
 def fitted_art(path, size):
     art = Image.open(path).convert('RGBA')
@@ -79,11 +103,12 @@ def card(slug, art_name, title, pitch, source):
         d.text((60,y),line,font=pf,fill='#4F6174');y+=41
     assert y < 503, (slug,'text overlaps footer')
     d.rounded_rectangle((680,126,1140,490),radius=24,fill='white')
-    if art_name:
-        art=fitted_art(ROOT/'assets'/'icons'/f'{art_name}.png',(420,310))
+    if art_name or slug not in ('index','project-atlas'):
+        src=ROOT/'assets'/'icons'/f'{art_name}.png' if art_name else symbol_art(slug)
+        art=fitted_art(src,(420,310))
         im.paste(art,(910-art.width//2,308-art.height//2),art)
     else:
-        for i,spec in enumerate(SPECS):
+        for i,spec in enumerate(COLLAGE):
             art=fitted_art(ROOT/'assets'/'icons'/f'{spec[1]}.png',(190,55))
             cx=800+(i%2)*220;cy=166+(i//2)*69
             im.paste(art,(cx-art.width//2,cy-art.height//2),art)
@@ -99,29 +124,43 @@ def metadata(page, slug, title):
     prefix='../../' if page.startswith('Geothermal/') else ''
     tags=f'<link rel="icon" type="image/svg+xml" href="{prefix}assets/favicons/{slug}.svg">\n<link rel="icon" type="image/png" sizes="32x32" href="{prefix}assets/favicons/{slug}.png">'
     text=re.sub(r'<link\b[^>]*\brel=["\']icon["\'][^>]*>\s*','',text)
-    text=text.replace('</head>',tags+'\n</head>',1)
+    end='</head>' if '</head>' in text else '<style>'  # coldcall.html has no head tags
+    text=text.replace(end,tags+'\n'+end,1)
     url=f'https://ottawavisuals.github.io/Energy/assets/og/{slug}-v2.png'
     if slug == 'geothermal' and 'property="og:description"' not in text:
         text=text.replace('</head>','<meta property="og:description" content="Screen ground-source heat potential, drilling conditions and grid capacity in Ottawa.">\n</head>',1)
     if 'property="og:image"' in text:
         text=re.sub(r'(<meta (?:property="og:image"|name="twitter:image") content=")[^"]+',lambda m:m[1]+url,text)
     else:
-        tags=f'<meta property="og:title" content="{title}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="https://ottawavisuals.github.io/Energy/Geothermal/output/">\n<meta property="og:image" content="{url}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="{title} social preview card">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="{url}">'
-        text=text.replace('</head>',tags+'\n</head>',1)
+        public='Geothermal/output/' if slug=='geothermal' else page.removesuffix('.html')
+        desc=re.search(r'<meta name="description" content="([^"]*)"',text)
+        want=[('property="og:title"',title),('property="og:description"',desc[1] if desc else ''),('property="og:type"','website'),
+              ('property="og:url"',f'https://ottawavisuals.github.io/Energy/{public}'),('property="og:image"',url),
+              ('property="og:image:width"','1200'),('property="og:image:height"','630'),
+              ('property="og:image:alt"',f'{title} social preview card'),('name="twitter:card"','summary_large_image'),('name="twitter:image"',url)]
+        tags='\n'.join(f'<meta {k} content="{v}">' for k,v in want if v and f'<meta {k}' not in text)
+        text=text.replace(end,tags+'\n'+end,1)
     path.write_bytes(text.replace('\r\n','\n').replace('\n',nl).encode('utf-8'))
 
 def main():
+    args=sys.argv[1:]; only=None
+    if '--only' in args:
+        i=args.index('--only'); only=set(args[i+1].split(',')); del args[i:i+2]
+        unknown=only-{x[0] for x in SPECS}-{'index','project-atlas'}
+        if unknown: sys.exit(f'Unknown page: {unknown}')
     cards=[]
     for slug,art,title,pitch,source,page in SPECS:
+        if only and slug not in only: continue
         icon(slug);cards.append(card(slug,art,title,pitch,source));metadata(page,slug,title)
     for slug,title,pitch,page in [
         ('index','Canadian energy data','Explore home energy, construction and the systems that power Canada.','index.html'),
         ('project-atlas','Project Atlas','Explore the tools, sources and methods behind the Energy suite.','project-atlas.html')]:
+        if only and slug not in only: continue
         icon(slug);cards.append(card(slug,None,title,pitch,'Ottawa Visuals · Energy suite'));metadata(page,slug,title)
-    preview=Image.new('RGB',(1200,840),'white')
+    preview=Image.new('RGB',(1200,210*-(-len(cards)//3)),'white')
     for i,im in enumerate(cards):
         preview.paste(im.resize((400,210)),((i%3)*400,(i//3)*210))
-    target=Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'assets'/'og'/'contact-sheet.jpg'
+    target=Path(args[0]) if args else ROOT/'assets'/'og'/'contact-sheet.jpg'
     target.parent.mkdir(parents=True,exist_ok=True);preview.save(target)
     print(f'Built {len(cards)} cards and favicon pairs. Preview: {target}')
 

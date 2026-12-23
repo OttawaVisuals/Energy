@@ -75,7 +75,7 @@ main{max-width:1180px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
 .chart-tip .tip-dot{width:7px;height:7px;border-radius:2px;flex:none;display:inline-block}
 .hover-line{stroke:var(--muted);stroke-width:1;stroke-dasharray:3,3;pointer-events:none;opacity:.55}
 .axis-line{stroke:var(--border);stroke-width:1}
-.axis-text{font-family:'Inter',sans-serif;font-size:10px;fill:var(--muted)}
+.axis-text{font-family:'Inter',sans-serif;font-size:11px;fill:var(--muted)}
 .section-loading{padding:1.5rem 1rem;text-align:center;color:var(--muted);font-size:13px}
 
 /* ── Average vs marginal explainer ── */
@@ -469,7 +469,8 @@ function readPalette(){
   // still shift sensibly in dark/cb mode rather than clashing with it.
   FUEL_COLORS.GAS=PAL.neg; FUEL_COLORS.COAL=mix(PAL.neg,'#000000',.28);
   FUEL_COLORS.NUCLEAR=PAL.primary; FUEL_COLORS.HYDRO=PAL.blue;
-  FUEL_COLORS.WIND=mix(PAL.blue,PAL.card,.35); FUEL_COLORS.SOLAR=PAL.secondary;
+  // Wind is green so it never reads as nuclear or hydro (both blue).
+  FUEL_COLORS.WIND={dark:'#7FD6AC',cb:'#009E73'}[document.documentElement.dataset.theme]||'#1B9E8A'; FUEL_COLORS.SOLAR=PAL.secondary;
   FUEL_COLORS.BIOFUEL=mix('#6B4C2A',PAL.card,.05);
   FUEL_COLORS['DUAL FUEL']=PAL.purple; FUEL_COLORS['ENERGY STORAGE']=PAL.muted;
   FUEL_COLORS.OTHER=PAL.light;
@@ -681,10 +682,12 @@ function dayBandChart(mountId,days,cfg){
     svgEl('text',{x:M.l-6,y:Y(t)+3,'text-anchor':'end',class:'axis-text'},svg).textContent=t;
   });
   // month-boundary ticks
-  let lastMonth=null;
+  let lastMonth=null,lastX=-99;
   days.forEach((d,i)=>{
     const m=d.date.slice(0,7);
+    if(m!==lastMonth&&X(i)-lastX<30)lastMonth=m; // no room: skip this label
     if(m!==lastMonth){
+      lastX=X(i);
       svgEl('text',{x:X(i),y:H-6,'text-anchor':'middle',class:'axis-text'},svg)
         .textContent=new Date(d.date+'T00:00:00').toLocaleDateString('en-CA',{month:'short'});
       lastMonth=m;
@@ -719,13 +722,14 @@ function dayBandChart(mountId,days,cfg){
 //    the same function as hourStackedShare/hourLineChart above: those are
 //    hardcoded to a fixed 1..24 hour axis, these take an arbitrary row
 //    count and a "month" string per row. ──────────────────────────────
-function monthTickStep(n){ return Math.max(1,Math.ceil(n/9)); }
+// At most 9 labels, fewer on a narrow screen: each needs about 46 px.
+function monthTickStep(n,span){ return Math.max(1,Math.ceil(n/Math.max(2,Math.min(9,Math.floor(span/46))))); }
 function monthLabel(m,withYear){
   const d=new Date(m+'-01T00:00:00');
   return d.toLocaleDateString('en-CA',withYear?{month:'short',year:'2-digit'}:{month:'short'});
 }
 function drawMonthTicks(svg,rows,X,H,M){
-  const step=monthTickStep(rows.length);
+  const step=monthTickStep(rows.length,X(rows.length-1)-X(0));
   let lastYear=null;
   rows.forEach((row,i)=>{
     if(i%step!==0)return;
