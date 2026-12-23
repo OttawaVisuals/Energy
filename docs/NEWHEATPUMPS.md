@@ -24,7 +24,7 @@ Raw files and both outputs are gitignored (`/HeatPump/data/**`, `/newheatpumps_j
   `docs/HEATPUMP.md`). Simon's decision 2026-11-10: use freely, cite the source.
   The page shows no reuse terms, only an accuracy disclaimer.
 - **Ratings:** ENERGY STAR Certified Air-Source Heat Pumps, open government data.
-  The dataset page shows no licence; ENERGY STAR terms not yet read. Cite the source.
+  U.S. public domain under the [EPA data licence](https://edg.epa.gov/EPA_Data_License.html), checked 2026-12-23. Cite the source.
 - **AHRI Directory: not used.** Its terms bar using public-site data in software or
   databases (bulk data is a paid licence) and it now serves its API behind a
   Cloudflare bot check (403). No AHRI data was scraped for this page. Existing
@@ -84,7 +84,6 @@ excludes archived products.
 ## Open items
 
 - Refresh both raw files and rerun `build_nhpr_eligible.py` when the NRCan list changes.
-- Read ENERGY STAR data terms before publishing.
 - Landing-page tile and art; OG image; `project-atlas.html` section (not done).
 - Possible next views: filter by capacity band, ducted vs ductless, brand family
   grouping (needs a manufacturer map).

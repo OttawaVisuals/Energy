@@ -41,7 +41,7 @@ STAMP="$(date +%Y-%m-%d)"
 PATHS=(
   .nojekyll
   coldcall.html
-  index.html buildtime.html costofpeak.html ceud.html construction.html districtenergy.html grid.html heatpump.html quiz.html
+  index.html buildtime.html costofpeak.html sources.html ceud.html construction.html districtenergy.html grid.html heatpump.html quiz.html
   newheatpumps.html newhomes.html permits.html project-atlas.html retrofit-insights.html retrofits.html
   assets
   functions

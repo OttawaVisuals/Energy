@@ -10,7 +10,7 @@
 |---|---|---|---|
 | Ontario Water Well Information System (WWIS) | Ontario Ministry of Natural Resources | [Download](https://www.ontario.ca/data/well-records) | CSV / GDB |
 | NRCan Geothermal Maps of Canada | Natural Resources Canada | [Download](https://ostrnrcan-dostrncan.canada.ca/entities/publication/d608e62b-d0a1-46db-aa04-e863f018a256) | Raster / PDF |
-| GSC Bedrock Geology (Ottawa area) | Geological Survey of Canada | [Download](https://geoscan.nrcan.gc.ca) | Shapefile |
+| GSC Bedrock Geology (Ottawa area) | Geological Survey of Canada | [Download](https://ostrnrcan-dostrncan.canada.ca/) | Shapefile |
 | OEB Centralized Capacity Information Map (CCIM) | Ontario Energy Board | [View / Export](https://www.oeb.ca/ontarios-energy-sector/centralized-capacity-information-map) | GeoJSON / API |
 | IESO Ontario System Map | Independent Electricity System Operator | [View](https://www.ieso.ca/power-data/supply-overview/ontario-system-maps) | Interactive |
 
