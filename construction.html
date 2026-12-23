@@ -78,9 +78,6 @@ main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
 .chart-legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);white-space:nowrap}
 .chart-legend-dot{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block}
 .note{font-size:12px;color:var(--light);margin-top:10px;line-height:1.5}
-.not-used-list{list-style:none;display:flex;flex-direction:column;gap:.7rem}
-.not-used-list li{font-size:13px;color:var(--muted);line-height:1.55;padding-left:1rem;border-left:2px solid var(--border)}
-.not-used-list strong{color:var(--text);font-weight:500}
 
 /* ── Stats ── */
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:1rem}
@@ -328,8 +325,7 @@ footer a:hover{color:var(--amber2)}
       <div class="chart-legend-inline" id="ctime-legend" style="margin-bottom:.4rem"></div>
       <div class="cw cw-xl" id="ctime-chart"></div>
       <p class="note" id="ctime-note"></p>
-      <p class="note">In plain terms: across Canada's big metro areas, a single-detached house took about 5 months from foundation to finish in 1990 and about 9 months in 2025; an apartment building went from about 11 months to about 23. The "all homes" line rose faster still (about 8 → 19 months), partly because more of what gets built now is apartments. Points based on fewer than 20 finished homes are left out, so small places and rare types show gaps rather than noise. Source: CMHC Starts and Completions Survey, read from CMHC's Housing Market Information Portal. Not available from Statistics Canada.</p>
-      <p class="note" data-mode="advanced"><strong>Method.</strong> CMHC's monthly "Average Length of Construction (in months)" (HMIP tables 1.2.7 by dwelling type, 1.2.8 by intended market; "For: Census Metropolitan Areas", <code>MetType=Cmas</code>), 1990-01 onward. CMHC publishes no formal definition; we read it as the mean months from <em>start</em> (footings poured for the whole structure) to <em>completion</em> (all work done, or all but 10%) over units completed in the month. <strong>12-mo avg</strong> = Σ(months<sub>t</sub> × completions<sub>t</sub>) ÷ Σ completions<sub>t</sub> over the trailing 12 months, weighted by CMHC completions pulled at the same coverage, so a busy month counts more than a quiet one. Each point needs ≥ 20 completions (that month, or in the 12-month window), and a 12-month point needs ≥ 6 months with data; below that it's dropped. <strong>Gaps:</strong> CMHC shows 0.0 months where no time was recorded: all of 1992–1993 everywhere, plus scattered CMA months (8,660 cells in total). A zero-month build is impossible, so these are treated as missing. CMHC's own province, Canada and "All" figures still average those zeros in, which pulls them down in the affected months (230 months across 49 series sit below every one of their categories). We show CMHC's figures as published. <strong>Coverage:</strong> province and Canada values average their CMAs only, not rural areas or towns. PEI has no CMA, so it has no data. HMIP's "Ottawa" is the Ontario part of Ottawa-Gatineau; Gatineau is the Quebec part. CMHC has collected completions only in CMAs since 2023-01-01. No reliability codes are published for this table. Pipeline: <code>Python/construction_time_etl.py</code> → <code>construction_json/ctime/</code>; catalogue and caveats in <code>docs/HMIP_CATALOGUE.md</code> and <code>docs/CONSTRUCTION.md</code>.</p>
+      <p class="note">Across Canada's big metro areas, a single-detached house took about 5 months to build in 1990 and about 9 in 2025; an apartment building went from about 11 months to about 23. Points with fewer than 20 finished homes are left out. Method, trade permits and inspections: <a href="buildtime.html">Construction Length</a>. Source: CMHC Starts and Completions Survey.</p>
       <div id="ctime-table"></div>
 
       <!-- City permit records beside CMHC (construction_json/city_build.json).
@@ -369,8 +365,8 @@ footer a:hover{color:var(--amber2)}
         <div class="cw cw-xl" id="ctime-size-chart"></div>
         <p class="note" id="ctime-size-note"></p>
 
-        <p class="note">In plain terms: the city line uses the city’s own building permits for new homes, from the day the permit was issued to the day the city closed it (or, in Edmonton, granted occupancy). That is a different clock from CMHC’s, which runs from the foundation to the finished home. Permits are often issued a little before work starts and closed after people move in, so the city number usually runs longer. Read the two lines for whether they <em>move together</em>, not for an exact match. Each point is the homes finished that year. Years with fewer than 20 permits are left out. A size chart rising alongside build time doesn’t show that size is the cause: the mix of builders, labour and inspections changes too.</p>
-        <p class="note" data-mode="advanced"><strong>Method.</strong> New residential construction permits only (new building, ≥ 1 dwelling unit created), mapped onto CMHC’s four dwelling types from each city’s own type field. Duplexes, multiplexes and stacked townhouses count as apartments, as CMHC classes them, and so do the homes in mixed-use buildings. Secondary and backyard suites are left out and counted. Months = (end date − issue date) ÷ 30.4375 days, grouped by <strong>completion year</strong> to match CMHC. <strong>Median</strong> and <strong>Average</strong> are both weighted by dwelling units, like CMHC’s average: a 200-unit building counts 200 times. CMHC’s line is its monthly figure for the whole CMA, averaged over the calendar year and weighted by completions. Only permits whose status confirms completion are used. Calgary, Halifax and Toronto also stamp an end date on cancelled, expired, withdrawn or dormant permits, and those are excluded and counted. <strong>First year shown</strong> = first full year of the city’s issue records + the 95th-percentile build time (rounded up to whole years). Before that, only fast builds could have finished inside the records, so earlier years would read too short. Edmonton starts at 2022, when it began recording occupancy dates. <strong>Clean-up years</strong> are hidden: years in which more than a third of the permits closed had been issued over 5 years earlier. Toronto has been closing old files in bulk since 2024 (53% of its 2025 single-detached closures were 5+ years old). The table keeps their counts. <strong>All dwelling types</strong> is shown only when every type holding 10% or more of that year’s homes has enough permits of its own. <strong>Size:</strong> CMHC publishes no floor area. House size is the median floor area per single-detached home from the permit (Calgary <code>totalsqft</code>, Edmonton <code>floor_area</code>, Mississauga <code>APPL_AREA</code> m², Toronto <code>RESIDENTIAL</code> m²). Toronto’s field is read as gross floor area from its magnitudes, not from a published definition. Values outside 400–15,000 sq ft are excluded. Halifax records only the building footprint and Winnipeg no area at all. Apartment building size is the median homes per apartment permit with 5 or more homes. The floor keeps Toronto’s one-unit stacked-townhouse permits out. Every gate count is in <code>city_build.json</code>. Pipeline: <code>Python/city_build_time_etl.py</code>; full write-up in <code>docs/CONSTRUCTION.md</code>.</p>
+        <p class="note">The city line runs from the day a permit is issued to the day the city closes it (Edmonton: occupancy). CMHC’s runs from foundation to finished home, so the two differ: check whether they <em>move together</em>. Years with fewer than 20 permits are left out. Larger homes and longer builds rising together does not show that size is the cause.</p>
+        <p class="note" data-mode="advanced"><strong>House size</strong> is the median floor area per single-detached home from the permit (Calgary <code>totalsqft</code>, Edmonton <code>floor_area</code>, Mississauga <code>APPL_AREA</code> m², Toronto <code>RESIDENTIAL</code> m², read as gross floor area from its magnitudes, not a published definition). Values outside 400–15,000 sq ft are excluded. Halifax records only the footprint and Winnipeg no area. <strong>Apartment building size</strong> is the median homes per permit with 5 or more homes. CMHC publishes no floor area. How build times are measured: <a href="buildtime.html">Construction Length</a>. Pipeline: <code>Python/city_build_time_etl.py</code>; full method in <code>docs/CONSTRUCTION.md</code>.</p>
       </div>
     </div>
 
@@ -487,7 +483,7 @@ footer a:hover{color:var(--amber2)}
       </div>
       <div class="card" id="permits-xref">
         <div class="card-title">The full permit record</div>
-        <p style="font-size:13px;color:var(--muted)">These cards are the summary: nine cities, all floored at 2017 so they line up with each other and with the metro figures above. <strong>The <a href="permits.html">Permits Explorer</a></strong> carries the record itself — each city back to its own first month (Montreal to 1990, Calgary to 1999), a density map of where the building actually happens, the firms that file the most permits, and how long approval and construction take. It needs no geography selection: all nine cities are on it at once.</p>
+        <p style="font-size:13px;color:var(--muted)">Nine cities, all from 2017 so they line up. The <strong><a href="permits.html">Permits Explorer</a></strong> has each city's full record, a map, the busiest firms, and how long approval and construction take.</p>
         <p class="note" id="permits-xref-note"></p>
       </div>
       <div id="muni-cities"></div>
@@ -598,25 +594,6 @@ footer a:hover{color:var(--amber2)}
       </div>
     </div>
 
-    <!-- 14 ▸ What else is out there -->
-    <div id="not-used-section">
-      <div class="section-head">
-        <h2>Sources not used, that we could add</h2>
-        <p class="sec-sub">This page already draws on ~15 StatCan tables, nine municipal permit APIs and three hand-curated program sources. Here's what we looked at and left out, and why.</p>
-      </div>
-      <div class="card">
-        <ul class="not-used-list">
-          <li><strong>CMHC Rental Market Survey</strong> — vacancy and rent detail beyond the one CMA vacancy column already pulled from 34-10-0127; could deepen the "did it sell" / rental side of the pipeline.</li>
-          <li><strong>StatCan Capital and Repair Expenditures Survey</strong> — private/public and residential/non-residential capital-spending <em>intentions</em>, a forward-looking complement to the backward-looking permits/starts data already on the page. Not yet evaluated for table structure or geography.</li>
-          <li><strong>Provincial building-code adoption tracking</strong> (which province has adopted which NBC tier, and when) — would let "How green is what we build" connect EnerGuide outcomes to actual code-in-force dates. No known machine-readable source; would likely need hand-transcription like the CHBA/Greener Homes figures.</li>
-          <li><strong>CMHC Housing Market Insight / Assessment reports</strong> — qualitative regional commentary, the same "cite-only" pattern already used for CHBA's Housing Market Index. No bulk API; would need per-report transcription.</li>
-          <li><strong>Provincial new-home warranty programs</strong> (Tarion/ON, RESCON, HCRA, GBC-BC, ANBQ-QC) — could add defect/claim rates by building type. Licensing and redistribution rights unchecked; would need clearing before any commitment, per our data-honesty rules.</li>
-          <li><strong>StatCan Labour Force Survey, construction detail</strong> — deeper skilled-trades wage/vacancy cuts than 14-10-0442 already provides. Likely redundant with what's shipped unless trades-level granularity is specifically wanted.</li>
-          <li><strong>Additional municipal permit desks</strong> (e.g. Quebec City, Surrey, Hamilton) — same integration pattern as the nine cities already on <a href="permits.html">Permits Explorer</a>. Each is its own bespoke ETL effort; scoped to that page, not this one.</li>
-        </ul>
-        <p class="note">Of these, a building-code adoption tracker and the CMHC Rental Market Survey (deeper than the one vacancy column already pulled) are the most directly useful extensions of sections already on this page — everything else is either redundant with what's shipped or blocked on licensing/access.</p>
-      </div>
-    </div>
 
   </div>
 </main>

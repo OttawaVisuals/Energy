@@ -1154,7 +1154,7 @@ main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
           <tbody id="hdt-tbody"><tr><td class="hdt-loading" colspan="22">Run a scenario above, then open this table.</td></tr></tbody>
         </table>
       </div>
-      <div class="caveats">GHG and cost are per-hour splits of the same figures totalled in the KPIs and charts above — they will sum to the annual totals (to rounding). A given hour is either a heating hour or a cooling hour, never both (see the balance-point gap in the methodology) — <b>Status</b> reads HP heat / HP + Backup heat / Backup heat / Cooling / No load. The <b>Heat pump</b> columns are the selected unit in whichever mode that hour calls for: its heating COP/capacity/energy on a heating hour, its own cooling-curve COP/capacity/energy on a cooling hour (blank if it has none on file) — never both, so one column group covers it. <b>Standard AC</b> is a separate, always-alternative option for the same cooling hour (not sequential like heat pump + backup), shown alongside the heat pump's cooling numbers so you can compare them directly. Columns for the regime that doesn't apply that hour (Baseline/Backup on a cooling hour, Standard AC on a heating hour) are dimmed rather than removed, so the table stays one width. The heat pump's heating-mode COP and capacity are shown even on hours it doesn't run (e.g. locked out by cold) so you can see why; its cooling-mode COP/capacity and Standard AC's are only computed on hours that actually need cooling, so they read "–"/0 the rest of the year.</div>
+      <div class="caveats">Each row is one hour; the rows add up to the annual totals above, to rounding. <b>Heat pump</b> columns show heating values on a heating hour and cooling values on a cooling hour. <b>Standard AC</b> is the alternative for the same cooling hour, not an addition. Columns that do not apply to an hour are dimmed. Heating COP and capacity are shown even when it is too cold for the heat pump to run, so you can see why.</div>
     </div>
   </details>
 </section>
@@ -1164,10 +1164,24 @@ main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
     <h2 class="out-section-title">Assumptions &amp; methodology</h2>
     <p class="out-section-intro">Every number above is a modelled estimate — here's exactly how it's built, and what to distrust.</p>
   </div>
-  <details id="method-details">
-    <summary>Show assumptions — how this is calculated, and what to distrust</summary>
+  <details id="method-plain">
+    <summary>How it works, in plain words</summary>
     <div class="method-body">
-      <p>This tool runs an hour-by-hour simulation (8,760 hours, one typical year) in your browser — no server, no dependencies. It is a <b>screening tool</b>: useful for direction and rough magnitude, not a substitute for a heat-loss assessment or a contractor's quote. Full derivations and validation tables are in <code>HeatPump/METHODOLOGY.md</code> in the repository.</p>
+      <p>This is a <b>screening tool</b>. It shows direction and rough size, not a quote or a heat-loss assessment.</p>
+      <ol>
+        <li><b>Weather.</b> We use hourly temperatures for a typical year in your city.</li>
+        <li><b>Heat needed.</b> The colder it is outside, the more heat the home needs. You set how much it needs on the coldest design day; the starting value is typical of audited homes in that city.</li>
+        <li><b>Heat pump.</b> You pick one of 9 real models. Its output and efficiency at each temperature come from the manufacturer's data sheet. When it is too cold for it, the backup takes over.</li>
+        <li><b>Emissions.</b> We add emissions from electricity, fuel, leaked refrigerant and, if switched on, gas production.</li>
+        <li><b>Cost.</b> Energy use is multiplied by current home energy rates in your province. Equipment and installation are not included.</li>
+      </ol>
+      <p class="caveats"><b>What we assumed:</b> one grid per province, one typical home shape, no thermostat setbacks. <b>What would change the answer most:</b> your home's real heat loss, your energy rates, and which grid measure you choose. Trust the difference between the two systems more than either total.</p>
+    </div>
+  </details>
+  <details id="method-details">
+    <summary>Technical methodology — formulas, sources and limits</summary>
+    <div class="method-body">
+      <p>The page simulates one year hour by hour (8,760 hours) in your browser. Full derivations and validation tables: <a href="https://github.com/OttawaVisuals/Energy/blob/main/HeatPump/METHODOLOGY.md" target="_blank" rel="noopener">HeatPump/METHODOLOGY.md</a>.</p>
 
       <div class="card" style="margin:1.2rem 0">
         <div class="card-title" style="font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:.4rem">Pipeline overview</div>
@@ -1415,7 +1429,7 @@ main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
           <details class="method-sub">
             <summary>Spec-sheet table — calculated vs. AHRI-certified vs. NEEP, heating &amp; cooling (−30°C to 55°C)</summary>
             <div class="method-sub-body">
-              <p>One row per whole-degree C the unit publishes a heating or cooling point at (heating runs roughly −30 to 20°C, cooling roughly −15 to 55°C — most units overlap in between, where both halves of the row are populated). <b>Calc.</b> is the digitized curve above. For heating, <b>AHRI</b> is the certificate's two anchors (COP + capacity at max compressor speed, 5°F; rated capacity, 47°F) and <b>NEEP</b> republishes the same certificate's Min/Rated/Max Heating table at more temperatures. For cooling, <b>AHRI</b> is the certificate's single published anchor (rated capacity + EER2 converted to COP, 95°F/35°C — AHRI does not publish a cooling capacity-maintenance curve the way it does for heating) and <b>NEEP</b> republishes the same certificate's Min/Rated/Max Cooling table at 95°F and 82°F. Blank cells mean no source publishes a value there — including every cooling column for a unit with no digitized cooling curve on file.</p>
+              <p>One row per °C where the unit publishes a heating or cooling point. <b>Calc.</b> is the curve above. <b>AHRI</b> is the certificate: for heating, COP and capacity at 5°F and rated capacity at 47°F; for cooling, one point at 95°F (EER2 converted to COP). <b>NEEP</b> lists the same certificate at more temperatures. Blank means no source publishes a value there.</p>
               <label class="tv-ctl" style="display:block;margin:.3rem 0 .6rem">Unit: <select id="tv-unit-sel"></select></label>
               <div class="tv-tblwrap">
                 <table id="tv-spec-tbl">
@@ -1435,7 +1449,7 @@ main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
 
       <h5>Energy purchased</h5>
       <p>Electricity purchased = heat delivered ÷ COP (heat pump) or ÷ 1.0 (electric baseboard). Below the tier's lockout temperature (dual-fuel backup) or the heat pump's own minimum operating temperature (electric backup), backup fuel or electricity covers the load instead. No assumptions beyond the equipment curves and heat load (Step 2) feed into this step.</p>
-      <p>Dual-fuel backup's own efficiency is a fixed, not user-adjustable, AFUE per fuel — unlike the baseline system's efficiency above, which is a deliberately simplified assumption rather than a spec'd furnace:</p>
+      <p>Backup efficiency is fixed per fuel and cannot be adjusted:</p>
       <table class="ht-table">
         <tr><th>Backup fuel</th><th class="ht-num">AFUE</th></tr>
         <tr><td>Gas furnace</td><td class="ht-num">95%</td></tr>
@@ -1476,7 +1490,7 @@ main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
         <tr><td>Oil</td><td>255.4 g CO₂e/kWh</td></tr>
         <tr><td>Propane</td><td>213.6 g CO₂e/kWh</td></tr>
       </table>
-      <p>CO₂ + CH₄ + N₂O, residential rows. Each is <b>derived in code</b> from a volumetric factor and an energy content rather than typed in as a finished number, so the two can never disagree: gas <code>(1921 + 0.072) g/m³ ÷ 10.3611 kWh/m³</code>, oil <code>(2753 + 0.026 + 0.006) g/L ÷ 10.7778 kWh/L</code>, propane <code>(1515 + 0.027 + 0.108) g/L ÷ 7.0917 kWh/L</code>. The same energy contents convert litres to kWh in the cost card, and m³ to leaked-methane mass in the upstream term. <i>Source: <a href="https://www.canada.ca/en/environment-climate-change/services/climate-change/greenhouse-gas-emissions/inventory.html" target="_blank" rel="noopener">ECCC National Inventory Report</a>; conversions shared with <code>Python/ghg_factors.py</code>, the retrofit pipeline's factor module.</i></p>
+      <p>CO₂ + CH₄ + N₂O, residential rows, calculated from a volumetric factor and an energy content: gas <code>(1921 + 0.072) g/m³ ÷ 10.3611 kWh/m³</code>, oil <code>(2753 + 0.026 + 0.006) g/L ÷ 10.7778 kWh/L</code>, propane <code>(1515 + 0.027 + 0.108) g/L ÷ 7.0917 kWh/L</code>. <i>Source: <a href="https://www.canada.ca/en/environment-climate-change/services/climate-change/greenhouse-gas-emissions/inventory.html" target="_blank" rel="noopener">ECCC National Inventory Report</a>; conversions shared with <code>Python/ghg_factors.py</code>, the retrofit pipeline's factor module.</i></p>
 
       <h5 id="m-refrig">Refrigerants</h5>
       <p>Annual in-service leak (adjustable, default 2%/yr) + amortized end-of-life loss (15% of charge over a 15-year life), each weighted by global-warming potential and factory charge mass — both specific to the selected refrigerant.</p>
@@ -1492,7 +1506,7 @@ main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
       <div class="caveats">Refrigerant charge sample sizes (n=6, n=4) are a spot-check, not a systematic market survey. R-32 and R-290 charge figures are not verified against any manufacturer data.</div>
 
       <h5 id="m-lifecycle">Upstream emissions</h5>
-      <p><b>Every combustion and grid figure above — the fuel table, the grid-intensity surface, ECCC's own annual averages — counts only combustion/generation-stage emissions.</b> None of them include what it took to get the fuel out of the ground and to the burner or the power plant: extraction, processing, flaring/venting, and pipeline/transport leakage. This is standard practice for national GHG inventories (ECCC's National Inventory Report, and the IPCC methodology it follows, report combustion separately from the fugitive-emissions category), but it means a bare combustion factor understates a fossil fuel's real climate impact unless upstream emissions are added on top — which is what the toggle below does for gas.</p>
+      <p><b>The combustion and grid figures above count only burning fuel and generating power.</b> They leave out extraction, processing, flaring and pipeline leaks, as national inventories do. A combustion factor alone therefore understates a fossil fuel's climate impact. The switch below adds upstream emissions for gas.</p>
       <p>One Yes/No switch applies a fixed value for the upstream methane-equivalent adder before combustion (line loss, the other term on this switch, is documented under Grid emissions above). <b>No</b> zeroes it.</p>
       <ul>
         <li><b>Upstream methane:</b> 2.14% of gas throughput, weighted at the 20-year methane GWP (85), calibrated so <code>leak% × GWP</code> reproduces a +65% carbon-intensity increase over combustion-only for a single home's gas-to-heat-pump project. <i>Source: <a href="https://taf.ca/" target="_blank" rel="noopener">The Atmospheric Fund</a>'s Fugitive Methane guideline (May 2022), "no pipeline infrastructure change" scenario.</i> TAF attributes that +65% to fugitive methane leakage (+10 points) and non-methane extraction process emissions like flaring and venting (+55 points), which this engine represents as one bundled term rather than two.</li>
@@ -1501,7 +1515,7 @@ main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
       <details class="method-sub" id="methane-map-details">
         <summary id="m-methane-map">Where upstream methane comes from — the map</summary>
         <div class="method-sub-body">
-          <p>The "Upstream losses" toggle above adds a methane-equivalent leak rate onto gas heating's emissions. That rate isn't abstract — it comes from real fugitive emissions across the oil and gas sector. This map shows where, using the most recent inventory of its kind. <button type="button" class="info-btn" aria-label="What is this map showing?" data-info="Gridded fugitive methane emissions from oil, gas and coal fuel exploitation across Canada (NASA's Global Fuel Exploitation Inventory, 2016) -- wells, pipelines, compressor stations, storage, processing and refineries all bundled together, not a pipeline-only layer, and not a live or recent measurement.">?</button></p>
+          <p>This map shows where fugitive methane comes from in Canada's oil, gas and coal sector, from a 2016 inventory. <button type="button" class="info-btn" aria-label="What is this map showing?" data-info="Gridded fugitive methane emissions from oil, gas and coal fuel exploitation across Canada (NASA's Global Fuel Exploitation Inventory, 2016) -- wells, pipelines, compressor stations, storage, processing and refineries all bundled together, not a pipeline-only layer, and not a live or recent measurement.">?</button></p>
           <div class="card">
             <div class="card-title-row"><span class="card-title">Fugitive methane emissions, 2016</span><span class="card-sub" id="methane-map-count"></span></div>
             <div class="methane-map-controls">
@@ -1520,14 +1534,13 @@ main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
             </div>
             <div class="methane-legend" id="methane-map-legend"></div>
           </div>
-          <p>A Canada map of fugitive oil/gas/coal methane, giving the upstream-methane term above a geographic reference.</p>
           <ul>
             <li><i>Source: NASA GES DISC's Global Fuel Exploitation Inventory (GFEI) CH₄, v1, 2016</i> (Scarpelli et al. 2020, <a href="https://doi.org/10.5194/essd-12-563-2020" target="_blank" rel="noopener">essd-12-563-2020</a>; DOI <a href="https://doi.org/10.5067/Q28GFYJYFZ7H" target="_blank" rel="noopener">10.5067/Q28GFYJYFZ7H</a>).</li>
             <li>A global 0.1°×0.1° grid of fugitive methane emissions (fuel exploitation, not combustion), spatially allocated to mines, wells, pipelines, compressor stations, storage, processing plants and refineries — all summed into one number per fuel type. The map does not isolate pipeline losses specifically. Native resolution is ~110m N–S per cell, cropped to a Canada land-boundary polygon (the source grid extends into the US along the border, dropped here).</li>
-            <li>2016 is the newest vintage available at this scope — there's no newer equivalent, which is why the rest of this tool doesn't rely on it for a live number. Treat the map as illustrative of where fugitive methane clusters, not a current-day number for any one facility.</li>
-            <li>Colour scale is log-scaled per selected layer (all-sources / gas / oil / coal); emission density is heavily right-skewed. Drawn with an Albers equal-area conic projection (the standard for Canadian thematic maps) rather than a flat rectangle — chosen because it's <i>equal-area</i>: a patch that looks twice as big on screen really is twice the land area, which matters when colour encodes emissions per km².</li>
+            <li>The map shows 2016 data and is illustrative only. No calculation on this page uses it.</li>
+            <li>Colours use a log scale for each layer. The map uses an Albers equal-area projection, so equal areas on screen are equal areas on the ground.</li>
           </ul>
-          <div class="caveats">A share of nonzero grid cells share an identical value with neighbouring cells — GFEI spreads a region's reported total across cells it can't independently resolve, using one shared modelled rate (78% of nonzero <i>gas</i> cells in Canada, vs. ~1% of oil cells). Those cells are flagged as "background" (flat colour) and can be hidden, separate from "resolved" cells with an independently estimated value. That "region" is a Canadian province: checked by intersecting each shared value's cells against province boundaries (the same <code>geo_json/*.json</code> polygons used elsewhere on this site) — the top repeated gas values are ≥99% contained within a single province (e.g. 10,584/10,620 cells at one shared value fall in NT, 4,499/4,501 at another in SK). The province-shaped edges visible on the map are therefore GFEI's own per-province background allocation, not a projection artifact; hiding background removes them. This bundles all oil/gas/coal fugitive sources together — it is <b>not</b> a pipeline-only layer.</div>
+          <div class="caveats">Many cells share one value, because the inventory spreads a province's total over places it cannot resolve (78% of nonzero <i>gas</i> cells, about 1% of oil cells). We call these "background"; you can hide them. They cause the province-shaped edges on the map. All fugitive sources are combined, so this is <b>not</b> a pipeline-only map.</div>
         </div>
       </details>
 
@@ -1541,7 +1554,7 @@ main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
         <tr><td>Baseboard → heat pump, ON/AB</td><td>−50 to −58%</td><td>Efficiency Canada: 49–77%</td></tr>
       </table>
       <p><i>Sources: <a href="https://natural-resources.canada.ca/maps-tools-publications/publications/cold-climate-air-source-heat-pumps-assessing-cost-effectiveness-energy-savings-greenhouse-gas-emissions-reductions-canadian-homes" target="_blank" rel="noopener">NRCan/CanmetENERGY cold-climate heat-pump report</a> (2022), Canadian Climate Institute's <a href="https://climateinstitute.ca/reports/heat-pumps-canada/" target="_blank" rel="noopener"><i>Heat Pumps Pay Off</i></a> (2023), Efficiency Canada's <a href="https://www.efficiencycanada.org/heat-pump-report/" target="_blank" rel="noopener"><i>Heat Pump Myth Buster</i></a> (2023).</i> Full tables in <code>HeatPump/METHODOLOGY.md</code>.</p>
-      <div class="caveats">This tool defaults to the <b>hourly average</b> basis, which is the like-for-like comparison with the published studies above — they use the grid average too. Switching to Marginal in Advanced answers a different question (what the <i>next</i> kWh of heating load draws), and in Ontario and Alberta it roughly quintuples the "after" number, so the two bases are not interchangeable. <i>Corrected 2026-08-19: this passage and the table above previously described marginal as the default, which the page has never done.</i> The grid is calibrated to 2025 (Ontario's intensity has risen since the studies above were published), and homes use the ERS population median (larger than the single reference house those studies model).</div>
+      <div class="caveats">The default is the <b>hourly average</b> grid basis, which the published studies also use. <b>Marginal</b> (Advanced) answers a different question: what the <i>next</i> kWh of heating draws. In Ontario and Alberta the two give very different results, so do not mix them. The grid is calibrated to 2025, and homes use the median audited home, which is larger than the reference house in those studies.</div>
 
       <h4>Step 7 — Cost</h4>
       <ul>
@@ -1579,24 +1592,24 @@ main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
       </details>
 
       <h4 id="m-cooling">Cooling — "potential AC" scenario</h4>
-      <p>The Heating/Cooling toggle on each of Steps 2–7 switches that step between the heating dispatch (this home's current system vs. the selected heat pump) and this cooling comparison — a standard central air conditioner vs. that same heat pump run in cooling mode instead. All six toggles are linked, so flipping one flips them all. It's a genuinely different comparison, not a before/after: there's no "current AC" baseline, no backup system, and the two options are alternatives, not additive. It does not feed back into any heating number, and the Final numbers section always shows both regardless of which is toggled.</p>
-      <p>No real cooling data is looked up for this scenario — there is no specific house selected here, just a design heat load. Instead, two correlations found across 209,272 real ERS-audited homes (pooled across the 14 tracked cities) turn the design heat load you've already set into a plausible cooling profile, the same way the heating side already turns your inputs into a load curve, with no extra sizing control needed:</p>
+      <p>The Heating/Cooling switch on Steps 2–7 compares a standard central air conditioner with the same heat pump in cooling mode. They are alternatives, not a before and after: there is no current AC and no backup. Nothing here changes the heating numbers.</p>
+      <p>Cooling is estimated from the design heat load you set, using two relationships found in 209,272 audited homes across the 14 cities:</p>
       <ul>
-        <li><b>Peak cooling from peak heating:</b> <code>cool_peak_kW = 0.2789 × heat_peak_kW + 1.3254</code> (r = 0.683, R² = 0.467). Physically real, not coincidence — both peaks are driven by the same building envelope (UA, floor area).</li>
-        <li><b>Annual cooling energy from peak cooling:</b> <code>annual_cool_kWh = 838.3 × cool_peak_kW</code> (a through-origin ratio, r = 0.778). Annual heating and cooling energy do <i>not</i> correlate well with each other (r ≈ 0.2–0.25) — annual energy is dominated by climate-hours and occupant behaviour, which heating and cooling don't share, but peak <i>load</i> in both is dominated by the shared envelope, which is why this second relationship works so much better than heating-energy-to-cooling-energy would.</li>
+        <li><b>Peak cooling from peak heating:</b> <code>cool_peak_kW = 0.2789 × heat_peak_kW + 1.3254</code> (r = 0.683, R² = 0.467). Both peaks depend on the same building envelope.</li>
+        <li><b>Annual cooling energy from peak cooling:</b> <code>annual_cool_kWh = 838.3 × cool_peak_kW</code> (a through-origin ratio, r = 0.778). We do not use annual heating energy, because it correlates poorly with cooling energy (r ≈ 0.2–0.25).</li>
       </ul>
       <p>The cooling balance point (the outdoor temperature above which the home needs cooling) is then solved the same way the heating balance point is: cooling-degree-hours are integrated against this city's own weather year until they match the estimated annual energy, anchored on the fixed 25 °C HOT2000 indoor cooling setpoint (<code>ThermostatCooling</code> — a program constant, confirmed zero-variance across 620,107 real audit records, not an assumption standing in for a missing field).</p>
-      <div class="caveats">These are always the <b>estimated</b> fields — two correlations removed from measurement (a correlation-estimated peak, run through a ratio-estimated energy, run through a balance-point solve). They are not shown with the confidence of a real per-house measurement, and are not intended to be: their entire purpose is giving a home with <i>no</i> installed AC — the population a "what would adding AC cost" question is actually about — a plausible cooling profile at all.</div>
+      <div class="caveats">These cooling figures are <b>estimates</b> built on two correlations, not measurements. They give a home with no air conditioning a plausible cooling profile.</div>
 
       <h5>The standard AC and the heat pump's own cooling curve</h5>
-      <p>The "standard AC" baseline is one representative unit — a <b>Goodman GLXS4B, 3-ton (36,000 Btu/h), up to 15.2 SEER2</b> — extracted the same way the heat pump curves are: capacity and power draw read directly off the manufacturer's own Performance Data table (75–115 °F outdoor, fixed 80 °F/67 °F indoor condition), not a digitized chart and not an assumed SEER. One size covers 92–99.5% of homes by peak cooling load across the 14 tracked cities (worst case Vancouver, small sample), so a single baseline is a reasonable stand-in for "a typical central AC," not a claim that every home needs exactly this unit. Outside its published 23.9–46.1 °C range the curve is held flat, not linearly extrapolated — a deliberately conservative, bounded choice given how little margin sits between that range and a typical solved balance point (17–21 °C).</p>
-      <p>Where the selected heat pump's own spec sheet publishes a temperature-indexed cooling table (all 9 of the 9 tier×size cells on this page, since the 2026-09-05 reversion to direct spec-sheet interpolation — see <code>HeatPump/METHODOLOGY.md</code> "Cooling curves reverted to spec-sheet interpolation"), that real curve is used for the "cooling mode" comparison instead of a second generic assumption. Both curves are normalized the same way as heating's, but on <b>95 °F</b> (the cooling AHRI/SEER anchor) rather than heating's 47 °F — the two <code>cap_frac</code> scales are not interchangeable.</p>
+      <p>The "standard AC" is one unit, a <b>Goodman GLXS4B, 3-ton (36,000 Btu/h), up to 15.2 SEER2</b>. Its capacity and power come from the manufacturer's Performance Data table (75–115 °F outdoor, 80 °F/67 °F indoor). This size covers 92–99.5% of homes by peak cooling load in the 14 cities. Outside its published 23.9–46.1 °C range the curve is held flat.</p>
+      <p>The heat pump's cooling curve comes from its own spec sheet for all 9 units, interpolated between published points. Both cooling curves are normalized on <b>95 °F</b>; heating curves use 47 °F, so the two <code>cap_frac</code> scales are not interchangeable.</p>
 
-      <div class="caveats"><b>SEER/SEER2 badges do not predict this comparison's outcome.</b> Several of the 9 units carry a <i>higher</i> published SEER/SEER2 than the Goodman baseline, yet still use <i>more</i> electricity once their real curves are integrated against a full year of real weather — and once undersized units are flagged for running past their own rated capacity (Step 3), it's the well-matched, high-SEER2 <code>&lt;18k</code>-band units that come out ahead, not badge rank. The reconciliation: SEER is a standardized average across a published outdoor-temperature distribution that barely samples above 35 °C (the hottest standard AHRI bin, 38.9 °C, is weighted at only 0.4% of assumed cooling hours) — a unit can post a strong badge from shoulder-season performance while degrading faster than a competitor above that range, which is exactly where a real climate's cooling load is concentrated (load grows with outdoor temperature, so the biggest hours are near the design condition, not the mild ones SEER weights most). Use the kWh/GHG/cost numbers this scenario computes, not the equipment's badge, to judge which unit actually costs less to run here.</div>
+      <div class="caveats"><b>A higher SEER2 rating does not always mean less electricity here.</b> Several of the 9 units are rated above the Goodman unit but use more electricity over a full year of real weather. SEER barely counts hours above 35 °C, when cooling needs are highest. Compare the kWh, emissions and cost shown here, not the rating.</div>
 
       <h5>Refrigerant leakage on the standard AC</h5>
-      <p>The standard AC's own refrigerant leak is included in its GHG total, using the same annual formula as the heat pump's (in-service leak rate + amortized end-of-life share, weighted by GWP — see "Refrigerants" above): <b>R-32</b>, read straight off the Goodman unit's own spec sheet, at the same charge-mass regression (<code>chargeKg</code>) used for every other unit on this page, and the same leak-rate/GWP-horizon controls you've set for the heat pump. It's a genuinely separate physical charge from the heat pump's, so it's additive, not a double-count.</p>
-      <p>The selected heat pump's own cooling-curve numbers <b>exclude</b> refrigerant, deliberately: it's the same physical charge already leaking, annually, whether the unit is heating, cooling, or idle — so its leak is counted once, in the heating numbers, and left out of the cooling-mode total to avoid counting it twice. This only matters for the emissions comparison; it doesn't touch either unit's electricity, kWh, or cost.</p>
+      <p>The standard AC's refrigerant leak (<b>R-32</b>, from its spec sheet) is included in its emissions, with the same formula and settings as the heat pump's.</p>
+      <p>The heat pump's refrigerant leak is counted once, in the heating numbers, and left out of its cooling total.</p>
 
       <h4>What this does not do</h4>
       <ul>
@@ -1605,7 +1618,6 @@ main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
         <li>No ground-source option in this version.</li>
         <li>One provincial grid applied to each city's own weather.</li>
       </ul>
-      <p>Every number here is a modelled estimate with a margin of error, not a guarantee.</p>
 
       <h4>Sources</h4>
       <ul>
