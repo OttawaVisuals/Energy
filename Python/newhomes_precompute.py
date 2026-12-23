@@ -88,6 +88,31 @@ def null_ers_placeholders(df):
     return df
 
 
+# Ontario files on this ENERGY STAR path at 338 m2 repeat one reference house,
+# with the same wall, roof and foundation insulation. They still count as homes,
+# but their size, energy and insulation values do not describe the house that
+# was built. Other files on the path have their own floor areas and are kept.
+# Mirrors TEMPLATE_* in newhomes.html, which checks the province instead of the
+# exact area because its floor areas are rounded to whole numbers.
+TEMPLATE_PATH = 'ESTARcchtPres'
+TEMPLATE_AREA = 338
+TEMPLATE_NULL_COLS = ['FloorArea', 'EUI', 'GHG', 'RoofInsulation', 'WallInsulation',
+                      'FoundationInsulation', 'FloorInsulation']
+
+
+def blank_template_values(df):
+    """(df with those columns blanked on template files, number of such files)."""
+    if 'CompliancePath' not in df.columns or 'FloorArea' not in df.columns:
+        return df, 0
+    tmpl = ((df['CompliancePath'] == TEMPLATE_PATH).fillna(False).astype(bool)
+            & ((num(df['FloorArea']) - TEMPLATE_AREA).abs() < 0.05))
+    if tmpl.any():
+        cols = [c for c in TEMPLATE_NULL_COLS if c in df.columns]
+        df = df.copy()
+        df[cols] = df[cols].mask(tmpl)
+    return df, int(tmpl.sum())
+
+
 def num(s):
     return pd.to_numeric(s, errors='coerce')
 
@@ -131,6 +156,7 @@ def compute_slice(df):
     out = {'row_count': n}
     if n == 0:
         return out
+    df, out['template_count'] = blank_template_values(df)
 
     ers  = num(df.get('ERSRating'))
     area = num(df.get('FloorArea'))
@@ -299,8 +325,8 @@ def compute_slice(df):
         out['air_gap_bins'] = {}
     out['air_stats'] = air_stats
 
-    # ---- Top 20 lowest-EUI homes (most efficient, real as-built houses) ----
-    # Powers the "most efficient new homes" table at the bottom of
+    # ---- Top 20 lowest-EUI homes ----
+    # Powers the "lowest energy use per square metre" table at the bottom of
     # newhomes.html, including its per-home expandable detail (insulation,
     # airtightness, NBC tier, heating equipment, emissions). FSA mode
     # computes the equivalent client-side from its own raw rows (see

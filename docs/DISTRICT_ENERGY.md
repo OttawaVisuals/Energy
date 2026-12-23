@@ -449,7 +449,7 @@ cannot support.
 - **The inventory predates the NCR DES conversion.** Confederation Heights
   appears in the data as a 175 °C hot-water system; it is now part of the
   converted low-temperature NCR DES. That is a nice illustration of staleness,
-  currently made in prose in section 08 — it could be drawn as a before/after on
+  currently made in prose in section 02 — it could be drawn as a before/after on
   the generation chart.
 - **Cross-link to the Heat Pump Explorer.** 67% of surveyed operators named heat
   pumps as their leading decarbonization option, and this suite has a whole tool

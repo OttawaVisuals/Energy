@@ -402,6 +402,7 @@ footer a:hover{color:var(--amber2)}
   <div class="filter-count-bar">
     <span class="filter-count"><strong id="result-count">—</strong> new homes in this view</span>
     <span class="filter-count" id="small-n-warn" style="display:none;color:var(--amber)"> · Small sample — read medians and percentages as rough indications only</span>
+    <span class="filter-count" id="template-note" style="display:none"> · <span id="template-count"></span> are template files, left out of size, energy and insulation figures <button class="info-btn" data-info="These Ontario ENERGY STAR files (2005 to 2015) all repeat the same 338 m² house with the same insulation, so they describe a reference house, not the home that was built. This is our reading; NRCan has not confirmed it.">?</button></span>
     <span class="filter-count" id="pc-hint" style="display:none;color:var(--red)" role="status"></span>
   </div>
 </div>
@@ -452,7 +453,7 @@ footer a:hover{color:var(--amber2)}
   <div class="card">
     <div class="card-title-row"><div class="card-title">NBC 9.36 energy-performance tier, by year built</div><div class="chart-legend-inline" id="tier-legend"></div></div>
     <div class="cw cw-lg"><canvas id="tier-chart"></canvas></div>
-    <p class="note">Each bar is one year of newly built homes, split by the energy tier they achieved. Tiers were only recorded on evaluations from 2024 on, so earlier years are sparse. Higher tiers (darker green) use progressively less energy than base code.</p>
+    <p class="note">Each bar is one year of newly built homes, split by the energy tier they achieved. Tiers were only recorded on evaluations from 2024 on, so earlier years are sparse. Higher tiers use progressively less energy than base code.</p>
   </div>
 
   <div class="card">
@@ -572,8 +573,8 @@ footer a:hover{color:var(--amber2)}
   </div>
 
   <div class="section-head">
-    <h2>The most efficient new homes</h2>
-    <p class="sec-sub">The 20 lowest-EUI as-built homes in this view — real houses, not a hypothetical best case.</p>
+    <h2>Lowest energy use per square metre</h2>
+    <p class="sec-sub">The 20 homes in this view with the lowest modelled energy use for their size.</p>
   </div>
   <div class="card">
     <div class="card-title">Top 20 by energy use intensity (kWh/m²/yr)</div>
@@ -581,7 +582,7 @@ footer a:hover{color:var(--amber2)}
       <thead><tr><th>#</th><th>EUI</th><th>Area</th><th>House type</th><th>Year built</th><th>Floor area</th><th>Heating fuel</th><th>Heat pump</th></tr></thead>
       <tbody id="top-eui-body"></tbody>
     </table></div>
-    <p class="note">Ranked by measured EUI, lowest first, within the current filters — click a row for insulation, airtightness, tier and heating-equipment detail. A handful of very small or unusual homes can post extreme low values, so read this list alongside the median above, not as a substitute for it.</p>
+    <p class="note">Ranked by modelled energy use per m² (EUI), lowest first. Click a row for details. Very large homes dominate the list: hot water and appliances use about the same energy in any home, so they weigh less per m² in a big one. Floor areas are as filed; we have not checked them.</p>
   </div>
 
 </main>
@@ -591,7 +592,8 @@ footer a:hover{color:var(--amber2)}
     <summary>How this works, in plain language</summary>
     <div class="method-body">
       <p>This tool uses Natural Resources Canada's open <strong>EnerGuide</strong> home-energy-evaluation data, filtered to new-construction homes rather than the renovations shown on the <a href="retrofits.html">Retrofit Explorer</a>. Each row is one real, finished house that was tested after it was built. Where the same house also has a design-stage evaluation on file, that's shown alongside so you can see whether the house performed as designed.</p>
-      <p>The energy figures are <strong>modelled estimates</strong> from the evaluation software, not a utility bill — actual use varies with weather and how a house is lived in. Some charts (EnerGuide rating, building-code performance tier) only exist for homes evaluated in the last few years, because those measures are newer; older charts (airtightness, heating fuel, floor area) go back to 2004. There's no cost data in the source, so no dollar figures are shown anywhere on this page. New construction is a much smaller program than retrofits — about 223,000 homes here versus 500,000+ retrofits — and participation is voluntary and uneven across provinces, with Alberta, B.C. and Ontario making up most of it. Small postal areas can look noisy for that reason; read them as an indication, not a precise measurement.</p>
+      <p>The energy figures are <strong>modelled estimates</strong> from the evaluation software, not a utility bill — actual use varies with weather and how a house is lived in. Some charts (EnerGuide rating, building-code performance tier) only exist for homes evaluated in the last few years, because those measures are newer; older charts (airtightness, heating fuel, floor area) go back to 2004. There's no cost data in the source, so no dollar figures are shown anywhere on this page. New construction is a much smaller program than retrofits — about 223,000 homes here versus 1.54 million retrofits — and participation is voluntary and uneven across provinces, with Alberta, B.C. and Ontario making up most of it. Small postal areas can look noisy for that reason; read them as an indication, not a precise measurement.</p>
+      <p>About 1 in 5 files (45,894, all in Ontario, 2005 to 2015) look like copies of one reference house rather than the home that was built. They count as homes, but we leave them out of the size, energy and insulation figures.</p>
     </div>
   </details>
 </section>
@@ -608,9 +610,11 @@ footer a:hover{color:var(--amber2)}
       <p>Three figures are carried on both audits, so the plan model and the finished house can be compared directly: the EnerGuide rating, the NBC energy-performance tier (<code>ENERGYPERFORMANCETIER</code>, recorded on P and N files alike) and airtightness (<code>AIR50P</code>). The tier comparison is a true before/after — both numbers are the software's own verdict on each model. The airtightness comparison is not symmetric: the as-built value is a real blower-door measurement, while most plan files carry a <strong>round assumed value</strong> (3.6, 4.5 and 2.5 ACH₅₀ between them cover most of the dataset) rather than a per-house design target. Treat it as assumption versus measurement.</p>
       <h4>The numbers</h4>
       <p>Energy figures are <strong>modelled</strong> estimates from the audit software (HOT2000), not metered utility bills. The EnerGuide rating and NBC tier were only introduced in recent software versions, so those charts start in 2019 (rating) and 2024 (tiers); airtightness, fuel and floor area go back to 2004. Province-wide charts are pre-computed in Python; the postal-area view bins the raw records in your browser using the same bucket widths, so the two agree. Geography is postal-area (FSA) only — the public dataset carries just the first three characters of each postal code. The source contains no cost data, so no dollar figures are shown.</p>
+      <h4>ENERGY STAR template files</h4>
+      <p>45,894 Ontario files have <code>ESTAR = ESTARcchtPres</code> and a floor area of 338 m². Nearly all share the same wall, roof and foundation insulation. We read this as a prescriptive path that files one reference house; NRCan has not confirmed it. The other 2,550 files on this path have their own floor areas, so they are kept. They stay in the counts, fuel, heat-pump and airtightness figures. Their floor area, EUI and insulation are left out, which also removes them from the design-gap chart. Effect: Ontario's median floor area is 236 m², not 338 m².</p>
       <h4>NBC tier coverage varies by province</h4>
       <p>Tier coverage is effectively zero in Ontario and Québec — ON has 0 tiered evaluations out of 70,568, QC 1 out of 2,577, versus 25% in Alberta and 22% in B.C. Both provinces regulate new-construction energy performance under their own codes rather than the NBC tier ladder, so <code>ENERGYPERFORMANCETIER</code> arrives blank there. This is a source gap, not a pipeline fault. Below a minimum count of tiered evaluations, the tier charts are suppressed and replaced with an explanation rather than showing a misleading one- or two-bar distribution.</p>
-      <p class="caveats">New construction is a smaller programme than retrofits (~223,000 as-built homes vs 500,000+ retrofits), and participation is voluntary and uneven across provinces — Alberta, BC and Ontario dominate. Small postal areas can be noisy; read them as indications, not precise measurements.</p>
+      <p class="caveats">New construction is a smaller programme than retrofits (~223,000 as-built homes vs 1.54 million retrofits), and participation is voluntary and uneven across provinces — Alberta, BC and Ontario dominate. Small postal areas can be noisy; read them as indications, not precise measurements.</p>
       <p>Full pipeline, field list and change log: <a href="https://github.com/OttawaVisuals/Energy/blob/main/docs/NEWHOMES.md" target="_blank" rel="noopener">NEWHOMES.md ↗</a>.</p>
     </div>
   </details>
@@ -810,10 +814,24 @@ function fetchFsaIndex(prov){
   if(FSA_INDEX_CACHE.has(prov))return Promise.resolve(FSA_INDEX_CACHE.get(prov));
   return fetchJSON(`${FSA_JSON_BASE}${prov}/_index.json`).then(i=>{FSA_INDEX_CACHE.set(prov,i);return i;});
 }
+// Files on this ENERGY STAR path at 338 m² repeat one reference house, so their
+// size, energy and insulation values are blanked. They still count as homes.
+// Mirrors TEMPLATE_* in newhomes_precompute.py.
+const TEMPLATE_PATH='ESTARcchtPres',TEMPLATE_AREA=338;
+const TEMPLATE_NULL_COLS=['FloorArea','EUI','GHG','RoofInsulation','WallInsulation','FoundationInsulation','FloorInsulation'];
+function blankTemplateValues(prov,rows){
+  rows.forEach(r=>{r._template=prov==='ON'&&r.CompliancePath===TEMPLATE_PATH&&r.FloorArea===TEMPLATE_AREA;
+    if(r._template)TEMPLATE_NULL_COLS.forEach(k=>{r[k]=null;});});
+  return rows;
+}
+function showTemplateNote(n){
+  $('template-note').style.display=n?'':'none';
+  $('template-count').textContent=(n||0).toLocaleString();
+}
 function fetchFsaRows(prov,fsa){
   const key=`${prov}|${fsa}`;
   if(FSA_CACHE.has(key))return Promise.resolve(FSA_CACHE.get(key));
-  return fetchJSON(`${FSA_JSON_BASE}${prov}/${fsa}.json`).then(p=>{const rows=reconstructRows(p);FSA_CACHE.set(key,rows);return rows;});
+  return fetchJSON(`${FSA_JSON_BASE}${prov}/${fsa}.json`).then(p=>{const rows=blankTemplateValues(prov,reconstructRows(p));FSA_CACHE.set(key,rows);return rows;});
 }
 // "Existing home" comparison, sourced from retrofits.html's own
 // province_json (Pre_-retrofit medians = the existing housing stock as
@@ -944,6 +962,7 @@ function resetFilters(){
 // ── Client-side slice compute (mirrors newhomes_precompute.py compute_slice) ──
 function computeSlice(rows){
   const n=rows.length;const out={row_count:n};if(!n)return out;
+  out.template_count=rows.filter(r=>r._template).length;
   const col=k=>rows.map(r=>num(r[k]));
   const ers=col('ERSRating'),area=col('FloorArea'),ghg=col('GHG'),ach=col('AirLeakage'),
         eui=col('EUI'),tier=col('Tier'),impr=col('Improvement'),
@@ -1043,6 +1062,7 @@ function legendInline(id,items){$(id).innerHTML=items.map(i=>`<span class="chart
 let _lastSlice=null,_lastMeta=null;
 function renderDashboard(slice,meta){
   _lastSlice=slice;_lastMeta=meta;   // kept so a theme change can redraw without re-fetching
+  showTemplateNote(slice.template_count);
   renderStats(slice);
   renderTierSection(slice);
   renderTier(slice);

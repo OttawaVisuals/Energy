@@ -451,8 +451,8 @@ energy contents are shared with the retrofit pipeline.
 
 | Basis | What it answers |
 |---|---|
-| **Marginal** (default, ON/AB) | What does *new* load emit — the generator the grid ramps to meet it |
-| **Hourly average** (ON/AB) | The whole generation mix that hour, temperature × hour × season |
+| **Marginal** (ON/AB) | What does *new* load emit — the generator the grid ramps to meet it |
+| **Hourly average** (default, ON/AB) | The whole generation mix that hour, temperature × hour × season |
 | **ECCC yearly** (all provinces) | The province's flat published inventory average |
 
 Quebec is served on the **ECCC yearly basis only**. Its thermal generation is

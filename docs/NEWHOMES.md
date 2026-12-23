@@ -41,6 +41,16 @@ retrofit `province_json/` + `fsa_json/`.
 
 ## Notes
 
+- **ENERGY STAR template files (Ontario).** 45,894 Ontario evaluations carry the
+  upgrade package `ESTARcchtPres` and a floor area of exactly 338 m². We read
+  them as one reference house filed for many real homes; **NRCan has not
+  confirmed this.** `blank_template_values()` (Python) and
+  `blankTemplateValues()` (page) blank their floor area, energy use per m²,
+  GHG and insulation values, so those medians and charts leave them out. They
+  still count in the number of homes and in every other chart. The other 2,550
+  files on the same path have real, varied floor areas and are kept as they are.
+  In `newhomes_insights.py`, a postal area with fewer than 30 other homes shows
+  no energy use per m².
 - Tier / ACH / ERS-rating availability varies by audit year — the page states
   year coverage per metric.
 - **NBC 9.36 tier coverage varies enormously by province, and is effectively

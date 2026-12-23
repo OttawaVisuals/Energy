@@ -17,8 +17,8 @@ tool, the public front door.
 
 | Tool | What it is | Live page |
 |---|---|---|
-| 🏠 **Retrofit Explorer** | 1.45M real Canadian home-energy retrofits (NRCan EnerGuide audits, 2004–2026) — savings, measures, per-FSA drill-down | [/retrofits](https://ottawavisuals.github.io/Energy/retrofits) |
-| 📈 **Retrofit Insights** | National big-picture view of the same 1.45M retrofits — leaderboards, choropleth, what makes a retrofit work, climate/equity linkage, missed-opportunity ranking, program-era timeline | [/retrofit-insights](https://ottawavisuals.github.io/Energy/retrofit-insights) |
+| 🏠 **Retrofit Explorer** | 1.54M real Canadian home-energy retrofits (NRCan EnerGuide audits, 2004–2026) — savings, measures, per-FSA drill-down | [/retrofits](https://ottawavisuals.github.io/Energy/retrofits) |
+| 📈 **Retrofit Insights** | National big-picture view of the same 1.54M retrofits — leaderboards, choropleth, what makes a retrofit work, climate/equity linkage, missed-opportunity ranking, program-era timeline | [/retrofit-insights](https://ottawavisuals.github.io/Energy/retrofit-insights) |
 | 🏡 **New Homes Explorer** | How efficient new construction actually is — as-designed vs as-built EnerGuide evaluations | [/newhomes](https://ottawavisuals.github.io/Energy/newhomes) |
 | 🔥 **Heat Pump Explorer** | Hourly simulation of switching to a cold-climate heat pump in 14 cities: energy, GHG, costs, backup needs | [/heatpump](https://ottawavisuals.github.io/Energy/heatpump) |
 | 🌍 **Ottawa Geothermal Map** | Ground-source heat pump screening for Ottawa: conductivity from 55k water wells, drilling difficulty, grid capacity | [/Geothermal/output/](https://ottawavisuals.github.io/Energy/Geothermal/output/) |
@@ -26,7 +26,7 @@ tool, the public front door.
 | 🏗️ **Construction Tracker** | Permits, housing starts and construction investment — national / provincial / metro | [/construction](https://ottawavisuals.github.io/Energy/construction) |
 | 🧱 **Permits Explorer** | Nine municipal permit desks at permit level — full history, density maps of where building happens, who files the permits, approval and build times | [/permits](https://ottawavisuals.github.io/Energy/permits) |
 | ⚡ **Grid Dashboard** | Ontario/Alberta generation mix & emissions intensity, plus the average-vs-marginal emissions explainer | [/grid](https://ottawavisuals.github.io/Energy/grid) |
-| 🏙️ **District Energy Explorer** | What district energy is, the IEA 1G→4G generation ladder, and all 254 Canadian systems in CEEDC's national inventory — mapped and filterable | [/districtenergy](https://ottawavisuals.github.io/Energy/districtenergy) |
+| 🏙️ **District Energy Explorer** | What district energy is, the IEA 1G→4G generation ladder, and all 254 Canadian systems in CEEDC's national inventory (238 operating, 13 planned, 3 decommissioned) — mapped and filterable | [/districtenergy](https://ottawavisuals.github.io/Energy/districtenergy) |
 | 🗺️ **Project Atlas** | Internal status & assumptions page for the suite | [/project-atlas](https://ottawavisuals.github.io/Energy/project-atlas) |
 
 **Coming:** the Ottawa Case Study (heat demand → electrification → grid) —

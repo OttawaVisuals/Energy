@@ -189,15 +189,18 @@ NAME_THRESHOLD = 20     # permits, same as municipal_permits_etl.py
 # transport
 # =============================================================================
 
-def rget(url, params=None, timeout=300, tries=5):
-    """`get` with backoff. The Esri endpoints (Halifax, Mississauga) return
+def rget(url, params=None, timeout=300, tries=5, post_json=None):
+    """`get` with backoff (POST instead, when post_json is given). The Esri endpoints (Halifax, Mississauga) return
     intermittent 502/504s under the sustained paging these full-history pulls
     do -- observed live on Halifax at offset 6,000 -- and a whole city run is
     expensive to lose to one transient gateway error. Retries the transport,
     never a 4xx (that is a query bug, not a blip)."""
     for attempt in range(tries):
         try:
-            r = requests.get(url, params=params, headers=HEADERS, timeout=timeout)
+            if post_json is not None:
+                r = requests.post(url, json=post_json, headers=HEADERS, timeout=timeout)
+            else:
+                r = requests.get(url, params=params, headers=HEADERS, timeout=timeout)
             # A 4xx is a bug in the query, not a blip. Retrying it four times
             # just delays the real error by half a minute and hides the
             # server's explanation, so it is raised immediately WITH the
@@ -774,7 +777,8 @@ def detail_winnipeg():
 # =============================================================================
 
 def mtl_sql(sql):
-    return rget(MTL_SQL_API, {"sql": sql}, timeout=600)["result"]["records"]
+    # POST only: the endpoint answers a GET with 409 "Valeur manquante".
+    return rget(MTL_SQL_API, timeout=600, post_json={"sql": sql})["result"]["records"]
 
 
 def detail_montreal():

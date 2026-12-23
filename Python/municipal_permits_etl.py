@@ -1489,7 +1489,10 @@ MTL_WORK_LABELS = {
 
 
 def mtl_sql(sql):
-    return get(MTL_SQL_API, {"sql": sql})["result"]["records"]
+    # The endpoint only accepts POST: a GET answers 409 "Valeur manquante".
+    r = requests.post(MTL_SQL_API, json={"sql": sql}, headers=HEADERS, timeout=180)
+    r.raise_for_status()
+    return r.json()["result"]["records"]
 
 
 def fetch_montreal():

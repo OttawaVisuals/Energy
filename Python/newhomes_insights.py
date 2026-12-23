@@ -30,6 +30,8 @@ FSA_JSON = os.path.join(REPO, 'newhomes_fsa')
 CONSTR_JSON = os.path.join(REPO, 'construction_json')
 
 NO_HP = 'N/A {no Heat Pump}'
+# Reference-house files, not the real home: see newhomes_precompute.py
+TEMPLATE_PATH, TEMPLATE_AREA = 'ESTARcchtPres', 338
 MIN_N = 30                      # FSA floor for the map/leaderboards
 PART_YEARS = (2018, 2025)       # inclusive; CMHC series starts 2018-01
 
@@ -104,6 +106,10 @@ def fsa_rows(prov):
         # a bare adoption figure there looks like an error without this split.
         gs_n = sum(1 for v in hp if str(v).strip() in ('Ground', 'Water'))
         fuel = col('HeatFuel')
+        eui = [e for e, p, a in zip(col('EUI'), col('CompliancePath'), col('FloorArea'))
+               if not (prov == 'ON' and p == TEMPLATE_PATH and a == TEMPLATE_AREA)]
+        # An area that clears MIN_N only because of template files gets no EUI.
+        eui_ok = len(eui) >= MIN_N or len(eui) == len(rows)
         elec_n = sum(1 for v in fuel if v == 'Electricity')
         out.append({
             'fsa': name,
@@ -112,7 +118,7 @@ def fsa_rows(prov):
             'hp': round(100 * hp_n / len(rows), 1),
             'gs': round(100 * gs_n / hp_n, 1) if hp_n else None,
             'elec': round(100 * elec_n / len(rows), 1) if fuel else None,
-            'eui': median(col('EUI')),
+            'eui': median(eui) if eui_ok else None,
             'ach': median(col('AirLeakage')),
             'ers': median(col('ERSRating')),
         })
@@ -156,6 +162,7 @@ def main():
             'completions': comp,
             'part': round(100 * evals_win / comp, 1) if comp else None,
             'paths': a.get('compliance_counts', {}),
+            'template_n': a.get('template_count', 0),
             'tiered': sum(a.get('tier_counts', {}).values()),
         })
         fsas.extend(fsa_rows(prov))

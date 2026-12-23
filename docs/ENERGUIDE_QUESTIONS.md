@@ -246,6 +246,16 @@ Validated against the 50.5% of pairs that do have a reported `ERSGHG`:
   to whatever emission-factor vintage or methodology HOT2000 uses internally —
   which is exactly what this question is asking about.
 
+### 5.5 `ESTARcchtPres` files with a floor area of exactly 338 m²
+45,894 Ontario new-home evaluations share the upgrade package `ESTARcchtPres`
+and the same 338 m² floor area; nearly all are from 2005 to 2014. We read them
+as the ENERGY STAR prescriptive path filing one reference house instead of the
+house that was built, and leave them out of floor area, energy use per m², GHG
+and insulation statistics.
+
+**Question:** is that reading correct? If so, is the real floor area recorded
+anywhere, and do other upgrade packages work the same way?
+
 ---
 
 ## 6. Matched pre/post pairs — is there an intended pairing key?

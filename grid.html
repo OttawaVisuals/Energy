@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Grid Dashboard — what's powering the grid right now</title>
+<title>Grid Dashboard — what's powering the grid</title>
 <meta name="description" content="Live-ish Ontario and Alberta electricity generation mix and emissions intensity, plus the average-vs-marginal question that decides whether a heat pump actually cuts emissions.">
-<meta property="og:title" content="Grid Dashboard — what's powering the grid right now">
+<meta property="og:title" content="Grid Dashboard — what's powering the grid">
 <meta property="og:description" content="Ontario and Alberta generation mix and emissions intensity, updated weekly from IESO/AESO, and why 'marginal' emissions are the number that matters for new electric load.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ottawavisuals.github.io/Energy/grid">
@@ -253,7 +253,7 @@ details.data-details[open] summary::before{content:'▾ '}
   <!-- ── HOEP price (ON only) ── -->
   <div class="section-head" id="hoep-head">
     <h2>What electricity actually traded for</h2>
-    <p class="sec-sub">Hourly Ontario Energy Price, monthly averages — the wholesale market price, not what appears on a household bill (that's dominated by the Global Adjustment, see below).</p>
+    <p class="sec-sub">Hourly Ontario Energy Price, monthly averages — the wholesale market price, not what appears on a household bill (that's dominated by the Global Adjustment, see below). The series ends in April 2025: Ontario <a href="https://www.ieso.ca/Power-Data/Price-Overview/Hourly-Ontario-Energy-Price" target="_blank" rel="noopener">replaced this price</a> with the Ontario Electricity Market Price on 2025-05-01, which is not charted here.</p>
   </div>
   <div class="card" id="hoep-card">
     <div class="card-title-row">
@@ -336,8 +336,8 @@ details.data-details[open] summary::before{content:'▾ '}
       <div class="basis-num" id="basis-num">—<span>g CO₂e/kWh</span></div>
       <div class="basis-copy" id="basis-copy"></div>
     </div>
-    <a class="basis-link" href="heatpump.html">See how this changes the heat-pump verdict — the Heat Pump Explorer's default assumption →</a>
-    <p class="note">"Average" is the whole grid's mix this hour — what an emissions inventory uses. "Marginal" is the fuel that ramps to cover one more kWh of demand right now — what a *new* load like a heat pump or an EV actually causes, because the clean baseload (nuclear, hydro) was already running flat out. The two agree only when the marginal fuel happens to match the average mix, which rarely holds. Full reasoning in <a href="HeatPump/METHODOLOGY.md" target="_blank" rel="noopener">HeatPump/METHODOLOGY.md</a> §Phase 1.</p>
+    <a class="basis-link" href="heatpump.html">See how this changes the heat-pump verdict in the Heat Pump Explorer →</a>
+    <p class="note">"Average" is the whole grid's mix this hour — what an emissions inventory uses. "Marginal" is the fuel that ramps to cover one more kWh of demand — what a *new* load like a heat pump or an EV actually causes, because the clean baseload (nuclear, hydro) was already running flat out. The two agree only when the marginal fuel happens to match the average mix, which rarely holds. Full reasoning in <a href="HeatPump/METHODOLOGY.md" target="_blank" rel="noopener">HeatPump/METHODOLOGY.md</a> §6.2.</p>
   </div>
 
   <!-- ── Typical day by season (Advanced) ── -->
@@ -936,8 +936,8 @@ function renderBasis(){
   document.getElementById('basis-num').innerHTML=`${v.toFixed(0)}<span>g CO₂e/kWh</span>`;
   const ratio=last.avg_ef>0?(last.marginal_ef/last.avg_ef):null;
   const copy=CURRENT_BASIS==='avg'
-    ? `This is <b>${PROV}</b>'s whole generation mix blended together, right now — the number an annual emissions inventory would use. It looks clean because nuclear/hydro/wind are doing most of the work.`
-    : `This is what actually turns on to cover <b>one more kWh</b> of demand right now — in ${PROV}, that's almost always the gas${PROV==='AB'?'/coal':''} fleet, because the clean baseload was already committed. ${ratio&&ratio>1.05?`That's <b>${ratio.toFixed(1)}×</b> dirtier than the average number above.`:''}`;
+    ? `This is <b>${PROV}</b>'s whole generation mix blended together, in the latest hour we have — the number an annual emissions inventory would use. It looks clean because nuclear/hydro/wind are doing most of the work.`
+    : `This is what actually turns on to cover <b>one more kWh</b> of demand in that hour — in ${PROV}, that's almost always the gas${PROV==='AB'?'/coal':''} fleet, because the clean baseload was already committed. ${ratio&&ratio>1.05?`That's <b>${ratio.toFixed(1)}×</b> dirtier than the average number above.`:''}`;
   document.getElementById('basis-copy').innerHTML=copy;
 }
 
@@ -1081,7 +1081,7 @@ function renderQC(){
     `Quebec's grid runs at roughly ${(ctx.avg_ef_g_per_kwh).toFixed(3)} g CO₂e/kWh — essentially zero.`;
   document.getElementById('qc-sub').textContent=
     `>99% hydro and wind generation. Last full year (${ctx.last_full_year}): ${ctx.last_full_year_avg_ef_g_per_kwh.toFixed(3)} g/kWh. `+
-    `For comparison, Ontario's average right now is roughly ${latestHour(DATA.ON)?latestHour(DATA.ON).avg_ef.toFixed(0):'—'} g/kWh — Quebec runs at well under 1% of that.`;
+    `For comparison, Ontario's average in the latest hour we have is roughly ${latestHour(DATA.ON)?latestHour(DATA.ON).avg_ef.toFixed(0):'—'} g/kWh — Quebec runs at well under 1% of that.`;
   document.getElementById('qc-years').innerHTML=Object.entries(ctx.annual_g_per_kwh).map(([y,v])=>
     `<span class="qc-year">${y}: ${v.toFixed(3)} g/kWh</span>`
   ).join('')+(qc.meta.years_missing&&qc.meta.years_missing.length?`<span class="qc-year">${qc.meta.years_missing.join(', ')} missing from source</span>`:'');
