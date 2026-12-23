@@ -2930,7 +2930,7 @@ function renderInsight(){
     var pctPerHH = (perHHLatest-perHHBase)/perHHBase*100;
     var pctHH = (hhLatest-hhBase)/hhBase*100;
     var pctTotal = (recLatest.energy_PJ-recBase.energy_PJ)/recBase.energy_PJ*100;
-    el.innerHTML = rname+' homes used <strong>'+fmtNum(Math.abs(pctPerHH),0)+'% '+(pctPerHH<0?'less':'more')+'</strong> energy per household in '+latest+' than in '+base+
+    el.innerHTML = (rname==='Canada'?'Canadian':rname)+' homes used <strong>'+fmtNum(Math.abs(pctPerHH),0)+'% '+(pctPerHH<0?'less':'more')+'</strong> energy per household in '+latest+' than in '+base+
       ', even though there are <strong>'+fmtNum(Math.abs(pctHH),0)+'% '+(pctHH<0?'fewer':'more')+'</strong> of them. Total residential energy use is '+
       fmtNum(Math.abs(pctTotal),0)+'% '+(pctTotal<0?'lower':'higher')+' than in '+base+'.';
     return;
@@ -3294,9 +3294,10 @@ function renderBreakdown(){
   }
   document.getElementById('donut-panel-1').parentNode.classList.toggle('donut-single', !hasOuter);
 
-  document.getElementById('donut-note').textContent = hasOuter
+  var roundNote = ' NRCan rounds each table separately, so totals can differ by a few PJ between charts.';
+  document.getElementById('donut-note').textContent = (hasOuter
     ? 'Each donut is its own 100% breakdown of the same '+year+' total. '+(crossTabAvailable ? '' : 'This sector\'s source tables do not cross-tabulate the two, so they are not nested shares of each other. ')+'Scrub the slider above to see how each mix shifts year to year.'
-    : 'Breakdown by '+dimTitle(dimKey).toLowerCase()+' for '+year+'. Scrub the slider above to see how the mix shifts year to year.';
+    : 'Breakdown by '+dimTitle(dimKey).toLowerCase()+' for '+year+'. Scrub the slider above to see how the mix shifts year to year.') + roundNote;
 
   renderBreakdownTable(dimKey, dimCats, btCats, innerVals, outerVals, year, hasOuter, d3, crossTabAvailable);
 }

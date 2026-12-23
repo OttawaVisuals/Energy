@@ -1150,8 +1150,8 @@ function renderYearHist(){
       data:{labels,datasets},
       options:{responsive:true,maintainAspectRatio:false,
         plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>`${i.dataset.label}: ${i.raw}%`}}},
-        scales:{x:{ticks:{font:{size:10},color:PAL.tick,maxRotation:45},grid:{display:false}},
-                y:{ticks:{font:{size:10},color:PAL.tick,callback:v=>v+'%'},grid:{color:PAL.track}}}}
+        scales:{x:{ticks:{font:{size:11},color:PAL.tick,maxRotation:45},grid:{display:false}},
+                y:{ticks:{font:{size:11},color:PAL.tick,callback:v=>v+'%'},grid:{color:PAL.track}}}}
     });
   };
 
@@ -1190,8 +1190,8 @@ function renderAreaHist(){
     ]},
     options:{responsive:true,maintainAspectRatio:false,
       plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>`${i[0].label}–${+i[0].label+50} m²`,label:i=>`${i.dataset.label}: ${i.raw.toLocaleString()} homes`}}},
-      scales:{x:{stacked:true,ticks:{font:{size:10},color:PAL.tick,maxRotation:45},grid:{display:false}},
-              y:{stacked:true,ticks:{font:{size:10},color:PAL.tick},grid:{color:PAL.track}}}}
+      scales:{x:{stacked:true,ticks:{font:{size:11},color:PAL.tick,maxRotation:45},grid:{display:false}},
+              y:{stacked:true,ticks:{font:{size:11},color:PAL.tick},grid:{color:PAL.track}}}}
   });
 }
 
@@ -1227,8 +1227,8 @@ function drawAuditYearChart(dSel,dUn,eSel,eUn){
     ]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,
       plugins:{legend:{display:false},tooltip:{filter:i=>i.raw>0,callbacks:{label:i=>`${i.dataset.label}: ${i.raw.toLocaleString()}`}}},
-      scales:{x:{stacked:true,ticks:{font:{size:10},color:PAL.tick,maxRotation:45},grid:{display:false}},
-              y:{stacked:true,ticks:{font:{size:10},color:PAL.tick},grid:{color:PAL.track}}}}
+      scales:{x:{stacked:true,ticks:{font:{size:11},color:PAL.tick,maxRotation:45},grid:{display:false}},
+              y:{stacked:true,ticks:{font:{size:11},color:PAL.tick},grid:{color:PAL.track}}}}
   });
 }
 
@@ -1412,8 +1412,8 @@ function renderTypeDonut(){
       ]},
       options:{responsive:true,maintainAspectRatio:false,
         plugins:{legend:{display:false},tooltip:{callbacks:{label:i=>`${i.dataset.label}: ${i.raw}%`}}},
-        scales:{x:{ticks:{font:{size:10},color:PAL.tick,maxRotation:45},grid:{display:false}},
-                y:{ticks:{font:{size:10},color:PAL.tick,callback:v=>v+'%'},grid:{color:PAL.track}}}}
+        scales:{x:{ticks:{font:{size:11},color:PAL.tick,maxRotation:45},grid:{display:false}},
+                y:{ticks:{font:{size:11},color:PAL.tick,callback:v=>v+'%'},grid:{color:PAL.track}}}}
     });
   }).catch(()=>{
     setChartLegend('type-legend',[]);
@@ -1932,6 +1932,11 @@ function renderHeatLoss(){
   drawComboChart('heatloss-chart','heatloss',preBins,postBins,deltaBins,'kW');
 }
 
+// Label every 10%, or every 20/50/100% when the chart is too narrow for that.
+function savingTickStep(width,n){
+  return [10,20,50].find(st=>width/n*st>=40)||100;
+}
+
 // ── Annual heat loss by envelope component (kWh/yr) ────────────────
 // The aggregate twin of the per-home heat-loss chart in the expanded row
 // detail, and deliberately drawn the same way (one shared track per row,
@@ -1968,21 +1973,24 @@ function drawHeatLossComponents(items,n){
   // so ranking by size beats keeping a fixed component order.
   const rows=[...usable].sort((a,b)=>b.pre-a.pre);
 
-  const W=760,labelW=132,barW=330,rowH=34,barH=15,padR=140;
+  // On a phone each component takes two lines: text first, then a full-width bar.
+  const narrow=panel.clientWidth>0&&panel.clientWidth<560;
+  const W=narrow?panel.clientWidth:760,labelW=narrow?0:132,barW=narrow?W:330,rowH=narrow?56:34,barH=15;
   const svgH=rows.length*rowH+14;
   let svg=`<svg viewBox="0 0 ${W} ${svgH}" style="width:100%;max-width:${W}px;display:block" role="img" aria-label="Mean annual heat loss per home by envelope component, before and after retrofit">`;
   rows.forEach((it,i)=>{
-    const y=i*rowH+8;
+    const y=i*rowH+(narrow?38:8);
     const preW=it.pre>0?Math.max(2,it.pre/max*barW):0;
     const postW=it.post>0?Math.max(2,it.post/max*barW):0;
     const share=preTotal?Math.round(it.pre/preTotal*100):0;
     const cut=it.pre>0?(it.pre-it.post)/it.pre*100:0;
-    svg+=`<text x="${labelW-8}" y="${y+barH/2+4}" text-anchor="end" font-size="12" fill="${PAL.axis}" font-family="Inter,sans-serif">${it.label}</text>`;
+    const nameY=narrow?y-21:y+barH/2+4,valY=narrow?y-6:y+barH/2+4;
+    svg+=`<text x="${narrow?0:labelW-8}" y="${nameY}" text-anchor="${narrow?'start':'end'}" font-size="12" fill="${PAL.axis}" font-family="Inter,sans-serif">${it.label}</text>`;
     svg+=`<rect x="${labelW}" y="${y}" width="${barW}" height="${barH}" fill="${PAL.track}" rx="3"/>`;
     svg+=`<rect x="${labelW}" y="${y}" width="${preW}" height="${barH/2}" fill="${al(PAL.primary,'99')}" rx="2"><title>${it.label} before: ${Math.round(it.pre).toLocaleString()} kWh/yr</title></rect>`;
     svg+=`<rect x="${labelW}" y="${y+barH/2}" width="${postW}" height="${barH/2}" fill="${al(PAL.pos,'99')}" rx="2"><title>${it.label} after: ${Math.round(it.post).toLocaleString()} kWh/yr</title></rect>`;
-    svg+=`<text x="${labelW+barW+10}" y="${y+barH/2+4}" font-size="11" fill="${PAL.axis}" font-family="Inter,sans-serif" font-variant-numeric="tabular-nums">${Math.round(it.pre).toLocaleString()} → <tspan fill="${it.post<it.pre?PAL.pos:PAL.neg}">${Math.round(it.post).toLocaleString()}</tspan></text>`;
-    svg+=`<text x="${W-8}" y="${y+barH/2+4}" text-anchor="end" font-size="11" fill="${PAL.tick}" font-family="Inter,sans-serif" font-variant-numeric="tabular-nums">${share}% of loss · ${cut>0.5?'−'+Math.round(cut)+'%':'—'}</text>`;
+    svg+=`<text x="${narrow?0:labelW+barW+10}" y="${valY}" font-size="11" fill="${PAL.axis}" font-family="Inter,sans-serif" font-variant-numeric="tabular-nums">${Math.round(it.pre).toLocaleString()} → <tspan fill="${it.post<it.pre?PAL.pos:PAL.neg}">${Math.round(it.post).toLocaleString()}</tspan>${narrow?' kWh/yr':''}</text>`;
+    svg+=`<text x="${narrow?W:W-8}" y="${valY}" text-anchor="end" font-size="11" fill="${PAL.tick}" font-family="Inter,sans-serif" font-variant-numeric="tabular-nums">${share}% of loss · ${cut>0.5?'−'+Math.round(cut)+'%':'—'}</text>`;
   });
   svg+=`</svg>`;
 
@@ -2140,7 +2148,7 @@ function renderHPBackupEnergyChart(energyMeans){
       plugins:{legend:{position:'top',labels:{font:{size:11},boxWidth:12}},
         tooltip:{callbacks:{label:i=>`${i.dataset.label}: ${i.raw.toLocaleString()} kWh/yr`}}},
       scales:{x:{ticks:{font:{size:11},color:PAL.tick},grid:{display:false}},
-              y:{ticks:{font:{size:10},color:PAL.tick},grid:{color:PAL.track},title:{display:true,text:'kWh/yr (mean)',font:{size:10},color:PAL.axis}}}}
+              y:{ticks:{font:{size:11},color:PAL.tick},grid:{color:PAL.track},title:{display:true,text:'kWh/yr (mean)',font:{size:11},color:PAL.axis}}}}
   });
 }
 function renderHPBackupFsa(){
@@ -2659,7 +2667,7 @@ function drawComboChart(canvasId,chartKey,preBins,postBins,deltaBins,unit,preLab
       plugins:{legend:{position:'top',labels:{font:{size:12},boxWidth:12,usePointStyle:true,pointStyleWidth:24,
         generateLabels:c=>c.data.datasets.map((ds,i)=>({text:ds.label,datasetIndex:i,hidden:!c.isDatasetVisible(i),pointStyle:legendLineIcon(ds),fillStyle:ds.borderColor,strokeStyle:ds.borderColor,lineWidth:1,fontColor:PAL.axis}))}},
         tooltip:{callbacks:{title:i=>`${i[0].label} ${unit}`,label:i=>`${i.dataset.label}: ${i.raw.toLocaleString()} homes`}}},
-      scales:{x:{title:{display:true,text:unit,font:{size:11},color:PAL.axis},ticks:{font:{size:10},color:PAL.tick,maxTicksLimit:20},grid:{display:false}},
+      scales:{x:{title:{display:true,text:unit,font:{size:11},color:PAL.axis},ticks:{font:{size:11},color:PAL.tick,maxTicksLimit:20},grid:{display:false}},
               y:{title:{display:true,text:'Homes',font:{size:11},color:PAL.axis},ticks:{font:{size:11},color:PAL.tick},grid:{color:PAL.track}}}}
   });
 }
@@ -2772,7 +2780,7 @@ function renderFollowThrough(){
         label:i=>`${i.dataset.label}: ${i.raw}%`,
         afterBody:i=>`${rows[i[0].dataIndex].recommended.toLocaleString()} homes had this recommended`,
       }}},
-      scales:{x:{stacked:true,min:0,max:100,ticks:{font:{size:10},color:PAL.tick,callback:v=>v+'%'},grid:{color:PAL.track}},
+      scales:{x:{stacked:true,min:0,max:100,ticks:{font:{size:11},color:PAL.tick,callback:v=>v+'%'},grid:{color:PAL.track}},
               y:{stacked:true,ticks:{font:{size:11},color:PAL.tick},grid:{display:false}}}}
   });
 }
@@ -2880,8 +2888,8 @@ function renderHist(savings){
           // this callback filters those down to multiples of 10 — two
           // independent samplings that rarely agree, so almost every "×10"
           // label gets dropped and only one or two survive by coincidence.
-          ticks:{font:{size:9},color:PAL.tick,autoSkip:false,maxRotation:0,
-            callback:function(v,i){const l=labels[i];return l%10===0?`${l}%`:''}},
+          ticks:{font:{size:11},color:PAL.tick,autoSkip:false,maxRotation:0,
+            callback:function(v,i){const l=labels[i],step=savingTickStep(this.width,labels.length);return l%step===0?`${l}%`:''}},
           grid:{display:false}},
         y:{title:{display:true,text:'Homes',font:{size:11},color:PAL.axis},ticks:{font:{size:11},color:PAL.tick},grid:{color:PAL.track}}
       }
@@ -3008,8 +3016,8 @@ function renderProvinceYearHist(payload){
     data:{labels,datasets},
     options:{responsive:true,maintainAspectRatio:false,
       plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>`${i[0].label}s`,label:i=>`${i.dataset.label}: ${i.raw.toLocaleString()} homes`}}},
-      scales:{x:{stacked:true,ticks:{font:{size:10},color:PAL.tick,maxRotation:45},grid:{display:false}},
-              y:{stacked:true,ticks:{font:{size:10},color:PAL.tick},grid:{color:PAL.track}}}}
+      scales:{x:{stacked:true,ticks:{font:{size:11},color:PAL.tick,maxRotation:45},grid:{display:false}},
+              y:{stacked:true,ticks:{font:{size:11},color:PAL.tick},grid:{color:PAL.track}}}}
   });
 }
 
@@ -3037,8 +3045,8 @@ function renderProvinceAreaHist(payload){
     data:{labels,datasets},
     options:{responsive:true,maintainAspectRatio:false,
       plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>`${i[0].label}–${+i[0].label+50} m²`,label:i=>`${i.dataset.label}: ${i.raw.toLocaleString()} homes`}}},
-      scales:{x:{stacked:true,ticks:{font:{size:10},color:PAL.tick,maxRotation:45},grid:{display:false}},
-              y:{stacked:true,ticks:{font:{size:10},color:PAL.tick},grid:{color:PAL.track}}}}
+      scales:{x:{stacked:true,ticks:{font:{size:11},color:PAL.tick,maxRotation:45},grid:{display:false}},
+              y:{stacked:true,ticks:{font:{size:11},color:PAL.tick},grid:{color:PAL.track}}}}
   });
 }
 
@@ -3331,8 +3339,8 @@ function renderProvinceHist(slice){
         x:{title:{display:true,text:'Energy saving %',font:{size:11},color:PAL.axis},
           // autoSkip:false — see renderHist() above for why autoSkip+this
           // callback's ×10 filter can't be combined safely.
-          ticks:{font:{size:9},color:PAL.tick,autoSkip:false,maxRotation:0,
-            callback:function(v,i){const l=keys[i];return l%10===0?`${l}%`:''}},
+          ticks:{font:{size:11},color:PAL.tick,autoSkip:false,maxRotation:0,
+            callback:function(v,i){const l=keys[i],step=savingTickStep(this.width,keys.length);return l%step===0?`${l}%`:''}},
           grid:{display:false}},
         y:{title:{display:true,text:'Homes',font:{size:11},color:PAL.axis},ticks:{font:{size:11},color:PAL.tick},grid:{color:PAL.track}}
       }

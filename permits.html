@@ -104,7 +104,7 @@ main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
 .chart-tip .tip-dot{width:7px;height:7px;border-radius:2px;flex:none;display:inline-block}
 .hover-line{stroke:rgba(11,37,69,.35);stroke-width:1;stroke-dasharray:3,3;pointer-events:none}
 .axis-line{stroke:var(--border);stroke-width:1}
-.axis-text{font-family:'Inter',sans-serif;font-size:10px;fill:var(--muted)}
+.axis-text{font-family:'Inter',sans-serif;font-size:11px;fill:var(--muted)}
 
 /* ── Map ── */
 .map-wrap{position:relative;width:100%;height:560px;background:#EDEBE6;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--border)}
@@ -655,6 +655,7 @@ function timeChart(mountId,cfg){
       .textContent=fmtAxis(t,cfg.money);
   });
   var yrSpan=Math.ceil((x1-x0)/12), yrStep=yrSpan>24?5:(yrSpan>12?2:1);
+  while((X(12)-X(0))*yrStep<34) yrStep=yrStep<2?2:yrStep<5?5:yrStep*2; // room for each year label
   for(var y=Math.ceil(x0/12);y*12<=x1;y++){
     if(y%yrStep!==0) continue;
     svgEl('text',{x:X(y*12),y:H-6,'text-anchor':'middle','class':'axis-text'},svg).textContent=y;
@@ -715,6 +716,7 @@ function matrixBars(mountId,mat,opts){
       .textContent=share?t+'%':fmtAxis(t,opts.money);
   });
   var lblStep=ys.length>22?4:(ys.length>12?2:1);
+  while(slot*lblStep<34) lblStep++; // room for each year label
   ys.forEach(function(y,yi){
     var cx=M.l+slot*(yi+.5);
     if(yi%lblStep===0)

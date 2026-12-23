@@ -15,8 +15,6 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Inter:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Inter:wght@400;500&display=swap"></noscript>
 <link rel="stylesheet" href="assets/site-theme.css">
-<link rel="icon" type="image/svg+xml" href="assets/favicons/grid.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/favicons/grid.png">
 <style>
 /* Reset, theme variables, header and hero live in assets/site-theme.css.
    Every colour drawn into a canvas comes from PAL (readPalette), never a hex literal. */
@@ -49,6 +47,7 @@ main{max-width:1280px;margin:0 auto;padding:1rem}
 .program div{font-size:13px;line-height:1.5;color:var(--text)}
 .program b{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500}
 .warn{border-left:3px solid var(--amber);padding-left:12px;color:var(--muted);font-size:13px;margin:.8rem 0 0}
+.tblscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table.simple{border-collapse:collapse;font-size:13px;width:100%}
 table.simple th,table.simple td{border-bottom:1px solid var(--border);padding:7px 8px;text-align:right}
 table.simple th:first-child,table.simple td:first-child{text-align:left}
@@ -70,7 +69,7 @@ table.simple th{font-weight:500;color:var(--muted);font-size:11px;letter-spacing
 <style>
 .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .ctl label{display:flex;flex-direction:column;gap:4px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500}
-.ctl select,.ctl input[type=number]{font:inherit;font-size:14px;letter-spacing:0;text-transform:none;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);padding:6px 8px}
+.ctl select,.ctl input[type=number],.effgrid input[type=number]{font:inherit;font-size:14px;letter-spacing:0;text-transform:none;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);padding:6px 8px}
 .effgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:.8rem}
 .effgrid label{font-size:12px;letter-spacing:0;text-transform:none}
 .sticky{position:sticky;top:0;z-index:5}
@@ -84,6 +83,14 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 <link rel="stylesheet" href="assets/visual-polish.css">
 <script defer src="assets/visual-polish.js"></script>
+<link rel="icon" type="image/svg+xml" href="assets/favicons/costofpeak.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicons/costofpeak.png">
+<meta property="og:image" content="https://ottawavisuals.github.io/Energy/assets/og/costofpeak-v2.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cost of Peak social preview card">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ottawavisuals.github.io/Energy/assets/og/costofpeak-v2.png">
 </head>
 <body data-energy-tool="costofpeak">
 <script>
@@ -187,7 +194,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   </div>
   <div class="card">
     <div class="card-title-row"><div class="card-title">Greenhouse gases over each plant's whole life</div><span class="badge">g CO₂e per kWh</span></div>
-    <table class="simple" id="ghg"><thead><tr><th>Technology</th><th>NREL 2021 median</th><th>IPCC low</th><th>IPCC median</th><th>IPCC high</th></tr></thead><tbody></tbody></table>
+    <div class="tblscroll"><table class="simple" id="ghg"><thead><tr><th>Technology</th><th>NREL 2021 median</th><th>IPCC low</th><th>IPCC median</th><th>IPCC high</th></tr></thead><tbody></tbody></table></div>
     <p class="note">Lifecycle means everything from building the plant and fuel supply (including leaked methane) to running it. These are published literature values for typical plants, <b>not</b> Ontario measurements; Ontario's own grid-average intensity covers operations only. Neither source reports simple-cycle gas separately, and the NREL battery figure is per kWh delivered, without the electricity used to charge it. <span class="pill">modelled / literature</span></p>
   </div>
 
@@ -198,13 +205,13 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   </div>
   <div class="card">
     <div class="card-title-row"><div class="card-title">FortisBC Kelowna Electrification Case Study — project costs</div><span class="badge">CAD millions</span></div>
-    <table class="simple" id="fortis"><thead><tr><th>Case (2040)</th><th>Peak (MW)</th><th>Added vs 472 MW</th><th>Grid upgrades</th><th>Land</th><th>Total</th><th>Per added kW</th></tr></thead><tbody></tbody></table>
+    <div class="tblscroll"><table class="simple" id="fortis"><thead><tr><th>Case (2040)</th><th>Peak (MW)</th><th>Added vs 472 MW</th><th>Grid upgrades</th><th>Land</th><th>Total</th><th>Per added kW</th></tr></thead><tbody></tbody></table></div>
     <p class="note" id="fortis-note"></p>
   </div>
   <div class="two">
     <div class="card">
       <div class="card-title">Other published estimates</div>
-      <table class="simple" id="td-other"><thead><tr><th>Source</th><th>Figure</th></tr></thead><tbody></tbody></table>
+      <div class="tblscroll"><table class="simple" id="td-other"><thead><tr><th>Source</th><th>Figure</th></tr></thead><tbody></tbody></table></div>
       <p class="note">We found no published Ontario figure for wires cost per kW of added peak. The Ontario number below is an annual <i>avoided-cost</i> value, a different quantity, so it is shown but not mixed with capital costs. Distribution costs per kW fall steeply as the project gets larger.</p>
     </div>
     <div class="card">
@@ -240,7 +247,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
     <div class="legend"><span><i style="background:var(--d-primary)"></i>generation</span><span><i style="background:var(--d-purple)"></i>wires &amp; land</span></div>
     <div class="card-title" style="margin-top:1rem">Share of nameplate that counts at winter peak (default: IESO 2026–27 winter effective ÷ installed)</div>
     <div class="effgrid" id="eff"></div>
-    <table class="simple" id="stack-tbl" style="margin-top:1rem"><thead><tr><th>How it is met</th><th>Generation</th><th>Wires &amp; land</th><th>Total per kW</th><th id="th-tot">Total for your peak</th></tr></thead><tbody></tbody></table>
+    <div class="tblscroll"><table class="simple" id="stack-tbl" style="margin-top:1rem"><thead><tr><th>How it is met</th><th>Generation</th><th>Wires &amp; land</th><th>Total per kW</th><th id="th-tot">Total for your peak</th></tr></thead><tbody></tbody></table></div>
     <p class="note" id="stack-note"></p>
     <div class="stats-grid" style="margin-top:1rem" id="kpi5"></div>
   </div>
@@ -264,7 +271,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   </div>
   <div class="card">
     <div class="card-title-row"><div class="card-title">Our rough build-out estimate, reference scenario to 2050</div><span class="badge">ours · modelled</span></div>
-    <table class="simple" id="build"><thead><tr><th>Resource</th><th>New MW by 2050</th><th>Cost per kW (cost year)</th><th>Overnight capital ($ billions)</th></tr></thead><tbody></tbody></table>
+    <div class="tblscroll"><table class="simple" id="build"><thead><tr><th>Resource</th><th>New MW by 2050</th><th>Cost per kW (cost year)</th><th>Overnight capital ($ billions)</th></tr></thead><tbody></tbody></table></div>
     <p class="note" id="build-note"></p>
   </div>
 
