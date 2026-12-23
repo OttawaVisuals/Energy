@@ -38,21 +38,15 @@ STAMP="$(date +%Y-%m-%d)"
 
 # Pages content: every page, the shared assets, and each generated data tree.
 # Keep this list in sync with the generated-data block in .gitignore.
-#
-# tier-scatter.html is TEMPORARY — a generated discussion aid for the heat-pump
-# tier rework (HeatPump/pipeline/build_tier_scatter.py). It is gitignored on
-# main, unlinked from every page, and should be dropped from this list once the
-# tier cells are chosen.
 PATHS=(
   .nojekyll
   coldcall.html
-  index.html costofpeak.html ceud.html construction.html districtenergy.html grid.html heatpump.html quiz.html
-  newhomes.html permits.html project-atlas.html retrofit-insights.html retrofits.html
-  tier-scatter.html
+  index.html buildtime.html costofpeak.html ceud.html construction.html districtenergy.html grid.html heatpump.html quiz.html
+  newheatpumps.html newhomes.html permits.html project-atlas.html retrofit-insights.html retrofits.html
   assets
   functions
   fsa_json newhomes_fsa newhomes_json newheatpumps_json province_json insights_json
-  retrofit_costs_json
+  retrofit_costs_json retrofit_casestudies_json
   ceud_json construction_json quiz_json permits_json grid_json prices_json geo_json census_json
   districtenergy_json coldcall_json costofpeak_json
   lookup FSA_Maps GridCapacity

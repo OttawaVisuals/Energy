@@ -1405,7 +1405,8 @@ function sec04(){
     // saving vs count, with the share of homes that actually went that deep.
     // The bars rise cleanly to the right; the line collapses to almost nothing —
     // the depth that pays best is the depth almost nobody does.
-    const c=s.by_measure_count.filter(x=>x.n_measures<=8);
+    const c=s.by_measure_count.filter(x=>x.n_measures<=8&&x.n>0);
+    const cTop=c[c.length-1];
     const cTot=s.by_measure_count.reduce((a,x)=>a+x.n,0);
     const cShare=c.map(x=>100*x.n/cTot);
     const cc=c.map(x=>x.audit_noise?BORDER:lerpG([245,239,225],[200,136,26],x.median_saving_pct/70));
@@ -1425,7 +1426,7 @@ function sec04(){
             ticks:{color:MUTED,font:{size:10},callback:v=>v+'%'},
             title:{display:true,text:'share of homes',color:MUTED,font:{size:11}}}}}});
     $('count-note').innerHTML=`Zero-measure re-audits (${fmtInt(s.by_measure_count[0].n)} pairs, median ${s.by_measure_count[0].median_saving_pct}%) are audit noise — shown greyed and excluded elsewhere. `+
-      `The two series pull in opposite directions: ${c[8].median_saving_pct}% median saving at eight measures, but only ${fmtInt(c[8].n)} homes (${cShare[8].toFixed(2)}%) did all eight, against ${(cShare[1]+cShare[2]).toFixed(0)}% that did one or two.`;
+      `The two series pull in opposite directions: ${cTop.median_saving_pct}% median saving at ${cTop.n_measures} measures, but only ${fmtInt(cTop.n)} homes (${cShare[c.length-1].toFixed(2)}%) did that many, against ${(cShare[1]+cShare[2]).toFixed(0)}% that did one or two.`;
 
     // 04c decile profile
     const order=['Heat pump','Heating system','Air sealing','Roof','Foundation','Windows','Wall','Floor'];

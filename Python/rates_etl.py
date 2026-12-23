@@ -20,14 +20,16 @@ provinces (ON, QC, AB) — from two sources:
    reporting cities).
 
 Reduction rules (documented in meta.json too):
-- Only the latest effective_date per (utility, tariff name) is kept.
+- Each city uses one exact tariff name, at its latest effective date. Gas and
+  Alberta electricity are held at the 2024 tariffs (see ELEC_SOURCES).
 - component_type == "carbon" rows are EXCLUDED: the federal consumer fuel
   charge was set to zero on 2025-04-01, after the upstream seed data's
   2024-10-01 effective date; QC's cap-and-trade cost is embedded in
   Énergir's commodity price, never a separate line.
 - $/GJ -> $/m³ at 0.03798 GJ/m³ (10.55 kWh/m³ HHV — the same constant
   heatpump.html's engine uses; keep them in lockstep).
-- $/day fixed charges -> monthly at x 365/12.
+- Charges billed by time ($/month, $/day, $/30 days) -> monthly fixed charge,
+  whatever their type; $/day at x 365/12, $/30 days at x 365/12/30.
 - Alberta supplements (both flagged in the output's notes/confidence):
   the upstream exports omit the transmission + local-access volumetric
   charges on AB electricity and the default gas supply (commodity) rate on
@@ -86,23 +88,31 @@ AB_ELEC_TRANSMISSION_EST = 0.017   # $/kWh
 AB_GAS_COMMODITY_EST = 2.25        # $/GJ
 
 # --- which upstream tariffs feed which city ----------------------------------
-# electricity: list of (utility_name, tariff-name substring) to merge; the
-# first entry is the "primary" (its plans/source_url/effective_date win).
+# (utility substring, EXACT tariff name, effective date or None for the latest).
+# Names are matched exactly because upstream lists several residential tariffs
+# per utility (multi-unit rates, low-use rates, other zones).
+# The dated entries hold gas and Alberta electricity at the upstream 2024
+# tariffs. The newer versions list tiered and either/or charges that must not
+# be summed, so moving to them needs its own reduction rules.
+ON_PLAN_NAMES = {
+    "tou": "Residential -- Time-of-Use (TOU)",
+    "ulo": "Residential -- Ultra-Low Overnight (ULO)",
+}
 ELEC_SOURCES = {
-    "ottawa":   [("Hydro Ottawa Ltd.", "Residential")],
-    "toronto":  [("Toronto Hydro-Electric System Ltd.", "Residential")],
-    "montreal": [("Hydro-Québec", "Rate D")],
-    "calgary":  [("ENMAX Energy Corporation", "Regulated Rate"),
-                 ("ENMAX Power", "Residential Distribution")],
-    "edmonton": [("EPCOR Energy Alberta", "Regulated Rate"),
-                 ("EPCOR Distribution", "Residential Distribution")],
+    "ottawa":   [("Hydro Ottawa Ltd.", name, None) for name in ON_PLAN_NAMES.values()],
+    "toronto":  [("Toronto Hydro-Electric System Ltd.", name, None) for name in ON_PLAN_NAMES.values()],
+    "montreal": [("Hydro-Québec", "Rate D — Domestic", None)],
+    "calgary":  [("ENMAX Energy Corporation", "Residential Regulated Rate Option", "2024-10-01"),
+                 ("ENMAX Power", "Residential Distribution (Rate D110)", "2024-04-01")],
+    "edmonton": [("EPCOR Energy Alberta", "Residential Regulated Rate Option", "2024-10-01"),
+                 ("EPCOR Distribution", "Residential Distribution (Rate D100)", "2024-04-01")],
 }
 GAS_SOURCES = {
-    "ottawa":   ("Enbridge Gas", "Rate 1"),
-    "toronto":  ("Enbridge Gas", "Rate 1"),
-    "montreal": ("Energir", "Rate D1"),
-    "calgary":  ("ATCO Gas", "South"),
-    "edmonton": ("ATCO Gas", "North"),
+    "ottawa":   ("Enbridge Gas", "Residential — Rate 1 (Union South)", "2024-10-01"),
+    "toronto":  ("Enbridge Gas", "Residential — Rate 1 (Union South)", "2024-10-01"),
+    "montreal": ("Energir", "Residential — Rate D1", "2024-10-01"),
+    "calgary":  ("ATCO Gas", "Residential Distribution — South", "2024-10-01"),
+    "edmonton": ("ATCO Gas", "Residential Distribution — North", "2024-10-01"),
 }
 CITY_PROVINCE = {"ottawa": "on", "toronto": "on", "montreal": "qc",
                  "calgary": "ab", "edmonton": "ab"}
@@ -204,48 +214,57 @@ def fetch_oil_table(refresh=False):
 # Tariff reduction
 # =============================================================================
 
-def latest_residential(rates, utility_substr, name_substr):
-    """All residential tariffs matching utility+name substrings, deduped to
-    the latest effective_date per tariff name."""
+def pick_tariff(rates, utility_substr, name, effective_date=None):
+    """The one residential tariff with this exact name: the given effective
+    date, or the latest. Raises if it is gone, so a rename upstream stops the
+    refresh instead of silently switching tariff."""
     hits = [t for t in rates
             if t.get("customer_class") == "residential"
             and utility_substr.lower() in (t.get("utility_name") or "").lower()
-            and name_substr.lower() in (t.get("name") or "").lower()]
-    by_name = {}
-    for t in hits:
-        k = t["name"]
-        if k not in by_name or (t.get("effective_date") or "") > (by_name[k].get("effective_date") or ""):
-            by_name[k] = t
-    return list(by_name.values())
+            and t.get("name") == name
+            and effective_date in (None, t.get("effective_date"))]
+    if not hits:
+        raise RuntimeError(f"no tariff: {utility_substr} / {name} / {effective_date or 'latest'}")
+    return max(hits, key=lambda t: t.get("effective_date") or "")
 
 
 def comps(t, *types):
     return [c for c in t["components"] if c["component_type"] in types]
 
 
+ADDER_TYPES = ("distribution", "transmission", "regulatory", "rider", "delivery")
+# Charges billed by time, not by use -> multiplier to an average month.
+FIXED_UNITS = {
+    "$/month": 1.0,
+    "$/day": DAYS_PER_MONTH,
+    "$/30 days": DAYS_PER_MONTH / 30,
+}
+
+
 def monthly_fixed(tariffs):
-    """Sum every fixed charge across the given tariffs, $/day -> monthly."""
+    """Sum every charge billed by time across the given tariffs, as $/month:
+    the service charge plus riders and regulatory lines priced per month."""
     total = 0.0
     for t in tariffs:
-        for c in comps(t, "fixed"):
-            if c["charge_unit"] == "$/month":
-                total += c["charge_value"]
-            elif c["charge_unit"] == "$/day":
-                total += c["charge_value"] * DAYS_PER_MONTH
-            else:
+        for c in comps(t, "fixed", *ADDER_TYPES):
+            if c["charge_unit"] in FIXED_UNITS:
+                total += c["charge_value"] * FIXED_UNITS[c["charge_unit"]]
+            elif c["component_type"] == "fixed":
                 raise RuntimeError(f"unexpected fixed unit {c['charge_unit']} in {t['name']}")
     return round(total, 2)
 
 
 def kwh_adders(tariffs):
     """Non-energy volumetric $/kWh lines (distribution/transmission/regulatory/
-    rider/delivery), summed across tariffs. Carbon excluded by design."""
+    rider/delivery), summed across tariffs. Lines billed by time are counted in
+    monthly_fixed instead. Carbon excluded by design."""
     total = 0.0
     for t in tariffs:
-        for c in comps(t, "distribution", "transmission", "regulatory", "rider", "delivery"):
-            if c["charge_unit"] != "$/kWh":
+        for c in comps(t, *ADDER_TYPES):
+            if c["charge_unit"] == "$/kWh":
+                total += c["charge_value"]
+            elif c["charge_unit"] not in FIXED_UNITS:
                 raise RuntimeError(f"unexpected adder unit {c['charge_unit']} in {t['name']}")
-            total += c["charge_value"]
     return round(total, 6)
 
 
@@ -261,25 +280,9 @@ def tou_prices(tariff, mapping):
 
 
 def build_on_city(rates, city, sources):
-    util, _ = sources[0]
-    tariffs = latest_residential(rates, util, "Residential")
-    by_kind = {}
-    for t in tariffs:
-        n = t["name"].lower()
-        if "time-of-use" in n:
-            by_kind["tou"] = t
-        elif "ultra-low" in n:
-            by_kind["ulo"] = t
-        # "tiered" intentionally not collected -- REMOVED 2026-08-12. Pricing
-        # added heating load correctly within a tiered plan requires assuming
-        # a non-heating household baseline (kWh/month) this tool has no way
-        # to know for a real household. See METHODOLOGY.md "Tiered
-        # electricity pricing -- removed."
-    missing = {"tou", "ulo"} - set(by_kind)
-    if missing:
-        raise RuntimeError(f"{city}: missing ON price plans {missing}")
-
-    tou_t, ulo_t = by_kind["tou"], by_kind["ulo"]
+    # Tiered plans are not used: pricing added heating load within a tier needs
+    # an assumed non-heating household baseline.
+    tou_t, ulo_t = (pick_tariff(rates, *src) for src in sources)
     # adders/fixed are identical across the OEB plans; take them from TOU
     plans = {
         "tou": {
@@ -313,11 +316,7 @@ def build_on_city(rates, city, sources):
 
 
 def build_qc_city(rates, city, sources):
-    util, name = sources[0]
-    tariffs = latest_residential(rates, util, name)
-    if not tariffs:
-        raise RuntimeError(f"{city}: no {util} {name} tariff found")
-    t = tariffs[0]
+    t = pick_tariff(rates, *sources[0])
     tiers = sorted(
         [{"limit_kwh": c["tier_threshold"] if c["tier_number"] == 1 else None,
           "price_cad_per_kwh": c["charge_value"], "tier": c["tier_number"]}
@@ -357,12 +356,7 @@ def build_qc_city(rates, city, sources):
 
 
 def build_ab_city(rates, city, sources):
-    (rro_util, rro_name), (dist_util, dist_name) = sources
-    rro = latest_residential(rates, rro_util, rro_name)
-    dist = latest_residential(rates, dist_util, dist_name)
-    if not rro or not dist:
-        raise RuntimeError(f"{city}: missing AB tariff ({rro_util}: {bool(rro)}, {dist_util}: {bool(dist)})")
-    rro, dist = rro[0], dist[0]
+    rro, dist = (pick_tariff(rates, *src) for src in sources)
     energy = comps(rro, "energy")
     if len(energy) != 1 or energy[0]["charge_unit"] != "$/kWh":
         raise RuntimeError(f"{city}: unexpected RRO energy components {energy}")
@@ -386,11 +380,7 @@ def build_ab_city(rates, city, sources):
 
 
 def build_gas_city(rates, city):
-    util, name = GAS_SOURCES[city]
-    tariffs = latest_residential(rates, util, name)
-    if not tariffs:
-        raise RuntimeError(f"{city}: no gas tariff {util} {name}")
-    t = tariffs[0]
+    t = pick_tariff(rates, *GAS_SOURCES[city])
     marginal_m3 = 0.0
     notes, carbon_dropped = [], 0.0
     for c in t["components"]:
@@ -563,7 +553,8 @@ def main():
                   "natural_gas": "CAD/m³ marginal (all volumetric lines summed); CAD/month fixed",
                   "heating_oil": "CAD/L"},
         "method": {
-            "dedupe": "latest effective_date per (utility, tariff)",
+            "tariff_choice": "exact tariff name; latest effective date, except gas and Alberta "
+                             "electricity, held at the 2024 tariffs",
             "carbon": "carbon components excluded (federal consumer fuel charge zero since 2025-04-01)",
             "gj_to_m3": GJ_PER_M3,
             "fixed_day_to_month": round(DAYS_PER_MONTH, 4),
