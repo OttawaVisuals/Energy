@@ -50,7 +50,7 @@ method you can explain in two sentences on the page itself.
 Offline Python pipeline → compact JSON → one self-contained HTML page.
 **No backend, no build step, no npm, no new CDN or external runtime dependencies.**
 What pages already load from outside: Google Fonts, Google Analytics on most pages, and
-Leaflet and map tiles on the geothermal map.
+background map tiles.
 Don't propose a framework.
 
 Where things go:

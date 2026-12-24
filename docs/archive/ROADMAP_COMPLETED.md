@@ -1580,3 +1580,8 @@ dropped). The original entries, verbatim:
       date.)
 
 ---
+
+## Geothermal map: grid capacity and conductivity panel (2026-12-24)
+
+Suitability scores now count feeder capacity, and the conductivity panel can be edited again. Both inputs had been
+missing when the map was built. Audit findings 44 and 45. The build now stops if either is missing.

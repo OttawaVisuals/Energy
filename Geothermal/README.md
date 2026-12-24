@@ -56,12 +56,8 @@ python Geothermal/scripts/build_heat_demand.py
 - `Data/Raw/`, `Data/processed/` and `output/` are gitignored. The page is published on `gh-pages`.
 - **To change the page**, edit `scripts/map_template.html`, not the output.
 
-⚠️ **Two inputs were missing from the current build:**
-
-- **Feeder capacity is zero in every suitability score.** `build_suitability.py` last ran before `ottawa_capacity.geojson` was in
-  place. The feeder layer itself is correct. Run it again, then rebuild the map.
-- **`Data/conductivity_reference.csv` is not on disk or in git.** The build used its fallback, which has the same defaults but no ranges or sources, so
-  values in the assumptions panel cannot be changed. Recreate the file from the table in 3.7 before the next build.
+**Two safety checks:** `build_map.py` stops if the conductivity table is missing, or if any suitability factor is zero everywhere,
+which means an input was missing.
 
 ## 3. Method
 
@@ -133,7 +129,7 @@ Puts all layers in one file, tagged by `layer`. Shapes are simplified by about 1
 
 ### 3.5 Map (`build_map.py`, `map_template.html`)
 
-One self-contained Leaflet page of about 8 MB. Only the Leaflet library and the background map load from outside. Changing a conductivity value updates the surface, the
+One page of about 8 MB with all its data inside. It uses the site's own copy of Leaflet (`assets/vendor/`). Only the background map loads from outside. Changing a conductivity value updates the surface, the
 legend counts and the large-building score. Well colours do not change, because they show data quality.
 
 ### 3.6 Check against the City (`validate_against_city.py`)
@@ -146,7 +142,7 @@ Compares our wells with the City's open-loop rating (Planning/122).
 
 ### 3.7 Conductivity values and sources
 
-W/m·K. Soils use saturated values, because most wells reach below the water table. Dry soil is far lower: sand drops from 2.4 to about 0.4.
+Kept in `Data/conductivity_reference.csv`, which the scripts and the map's assumptions panel read. W/m·K. Soils use saturated values, because most wells reach below the water table. Dry soil is far lower: sand drops from 2.4 to about 0.4.
 
 | Material | Default | Range | Note |
 |---|---|---|---|
@@ -197,8 +193,8 @@ Three scores from 0 to 100 per square, one for each type of project.
 
 - **Why these weights:** a house needs few boreholes, so drilling matters most. A large borefield's length depends on conductivity. District energy needs
   dense demand and a large heat source. They are our judgement, not fitted to real costs.
-- **Current results** (median, range): homes 76 (34-90), large buildings 52 (19-72), district energy 15 (0-84). The last two are too low
-  where feeders have room, because the feeder factor is zero in this build (section 2).
+- **Current results** (median, range): homes 76 (34-90), large buildings 54 (19-87), district energy 15 (0-90).
+- **Feeders have spare capacity in 2,916 of 13,778 squares.** The rest count as zero: no free capacity, no figure, or outside Hydro Ottawa's mapped area.
 
 ### 3.10 Building stock (`build_building_stock.py`)
 
@@ -275,7 +271,7 @@ Adds up buildings inside the city per 500 m square. 6,722 of 13,778 squares have
 
 ## 4. Results
 
-- **Conductivity:** 12,051 squares medium, 1,138 high (Shield rock in the west), 589 low (clay and silt).
+- **Conductivity:** 12,051 squares medium, 1,138 high (Shield rock in the west), 589 low (clay and silt). The page's own counts differ slightly, because it recomputes each square from rounded shares.
 - **Open-loop screen:** 31,775 wells viable, 3,602 possible, 15,469 unlikely.
 
 ## 5. Limitations

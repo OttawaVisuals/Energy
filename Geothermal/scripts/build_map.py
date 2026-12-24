@@ -113,6 +113,10 @@ def build_suitability(n_grid):
     if len(g) != n_grid:
         raise ValueError(f"suitability grid ({len(g)}) != conductivity grid "
                          f"({n_grid}) -- rerun build_suitability.py so they align")
+    empty = [c for c in SUIT_FACTORS if not (g[c] > 0).any()]
+    if empty:               # an input was missing when the scores were built
+        raise SystemExit(f"suitability factor(s) all zero: {empty} -- "
+                         "check the inputs and rerun build_suitability.py")
     rows = []
     for tup in zip(*[g[c].to_numpy() for c in SUIT_FACTORS]):
         rows.append([int(round(float(v) * 100)) for v in tup])
@@ -224,6 +228,8 @@ def build_cond_ref():
     """Literature-sourced per-bucket conductivity table for the map UI, in
     canonical BUCKET_ORDER (so index == the bucket id used in GRID/WELLS)."""
     defaults, ref = load_reference()
+    if ref is None:         # the fallback has no ranges, so the panel can't be edited
+        raise SystemExit("conductivity_reference.csv is missing -- map not built")
     out = []
     for b in BUCKET_ORDER:
         r = ref[b] if ref and b in ref else {

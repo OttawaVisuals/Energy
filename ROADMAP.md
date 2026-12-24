@@ -33,7 +33,6 @@ Finished build items: [docs/archive/ROADMAP_COMPLETED.md](docs/archive/ROADMAP_C
 
 | Finding | What | Needs |
 |---|---|---|
-| 44, 45 | Geothermal map: feeder capacity missing from the scores, and the conductivity panel cannot be edited | a rebuild |
 | 37, then 17 | Gas and Alberta electricity prices are from 2024; one price table for all pages | rules for the current tariffs |
 | 38 | Ontario new-home emissions look too low | a check of the source field |
 | 41 | Alberta hourly emission factors are up to 30% above the current published series | a refit |
