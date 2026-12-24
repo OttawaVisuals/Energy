@@ -1,6 +1,7 @@
 # District energy funding in Canada
 
-Compiled 2026-12-15, open checks run the same day. Draft for the District Energy project. Not yet cross-linked from `docs/DISTRICT_ENERGY.md`, `ROADMAP.md` or `project-atlas.html`.
+Working file behind the funding table on [districtenergy.html](../districtenergy.html). See also
+[DISTRICT_ENERGY.md](DISTRICT_ENERGY.md). **Checked 2026-12-15; applicants checked 2026-12-17.** Programs change, so open each link before relying on a row.
 
 **Verification column.** *Primary* = read on the program's own page on 2026-12-15. *Search* = seen only in a search summary or news release, not confirmed on the primary page. *Not found* = searched, nothing located. Treat *Search* rows as leads.
 
@@ -37,14 +38,14 @@ Compiled 2026-12-15, open checks run the same day. Draft for the District Energy
 
 ## Dates and ended programs
 
-Added 2026-12-15 from search results (verification: *Search*, not read on the primary page) unless marked *Primary*.
+From search results (*Search*) unless marked *Primary*.
 
 | Program | Studies or capital | Key dates | Status | Verification | Link |
 |---|---|---|---|---|---|
 | GMF Community Energy Systems | Studies and capital | Year-round intake, no deadline. | **Open**, may close when funds are allocated. | Primary | [GMF capital project](https://greenmunicipalfund.ca/funding/capital-project-community-energy-systems) |
 | SREPs, Utility Support Stream (EOI) | Capital (deployment) | Opened 2024-10-10. Closing date not found. | **Closed.** NRCan says all proposals were evaluated and applicants notified. Whole program: no new applications, ends 2037-03-31. | Search (stream) · Primary (program) | [Utility Support Stream](https://natural-resources.canada.ca/climate-change/utility-support-stream) |
 | LCEF Challenge, Champions stream | Capital | EOI 2022-01-27 to 2022-03-25. | **Ended.** | Search | [FAQ](https://www.canada.ca/en/environment-climate-change/services/climate-change/low-carbon-economy-fund/challenge/frequently-asked-questions.html) |
-| LCEF Challenge, 2023-24 intake | Capital | Invitation 2023-11-07, application deadline 2024-02-08. Minimum $1M federal request. | **Ended.** | Search | [2023 guide](https://www.canada.ca/en/environment-climate-change/services/climate-change/low-carbon-economy-fund/challenge/applicant-guide-2023.html) |
+| LCEF Challenge, 2023-24 intake | Capital | Invitation 2023-11-07, application deadline 2024-02-08. Minimum $1M federal request. | **Ended.** | Search | 2023 guide, no longer online |
 | LCEF (all streams) | Capital; readiness stream (detail not read) | Page dated 2024-10-18. | Closed to new applications. Future intakes: lcef-fefec@ec.gc.ca. | Primary | [LCEF](https://www.canada.ca/en/environment-climate-change/services/climate-change/low-carbon-economy-fund.html) |
 | ERA Reshaping Energy Systems | Not confirmed | EOI deadline 2023-06-15. Awards announced 2024-03-28: $33.7M, 13 projects (call said up to $50M). | **Ended.** Listed under Past Opportunities. | Search · Primary (status) | [Call for EOIs](https://www.eralberta.ca/wp-content/uploads/2023/04/ERA-Reshaping-Energy-Systems-Call-for-EOIs.pdf) |
 | BC CleanBC Communities Fund | Capital only | Three intakes, final one closed 2022-05. | **Ended** for new intakes. Still funds approved projects. | Primary | [CCF](https://www2.gov.bc.ca/gov/content/environment/climate-change/clean-buildings/cleanbc-communities-fund) |
@@ -62,13 +63,6 @@ Added 2026-12-15 from search results (verification: *Search*, not read on the pr
 
 ## Open checks
 
-Done 2026-12-15:
-1. CT ITC rate and sunset: confirmed. Heat distribution wording: not confirmed (statute site blocked).
-2. CIB: no published minimum, no application window.
-3. Quebec ÉcoPerformance: terms confirmed, budget not published on the page.
-4. ERA Reshaping Energy Systems: closed.
-
-Still open:
 1. CT ITC: read s.127.45 (or ask NRCan/CRA) to confirm *distribution of heat energy* and the 2026-03-26 amendments. Needs a tax advisor for a specific project.
 2. Quebec: read the ÉcoPerformance normative framework PDF for intake dates and budget.
 3. CIB: confirm whether district-energy deals have a practical minimum (ask investments@cib-bic.ca).
@@ -76,9 +70,9 @@ Still open:
 5. Quebec: confirm the 2027-03-31 extension in the ÉcoPerformance normative framework. SREPs: find the Utility Support Stream closing date. ICIP: find the intake close year.
 6. Award figures marked *Search* (Edmonton, Metro Vancouver, Brock, Richmond, Kamloops): confirm on the news releases.
 
-## Who can apply (added 2026-12-17)
+## Who can apply
 
-Read on each funder's own page 2026-12-17. "Not stated" = the page does not say; "not read" = the page would not load for us. No page names "real estate developer" as a category.
+Read on each funder's own page on 2026-12-17. "Not stated" = the page does not say; "not read" = the page would not load for us. No page names "real estate developer" as a category.
 
 | Program | Eligible applicants as published | Developer / private firm |
 |---|---|---|

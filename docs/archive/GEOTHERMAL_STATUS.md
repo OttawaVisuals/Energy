@@ -1,6 +1,6 @@
 # Ottawa Geothermal — Build Log & Status
 
-Companion to [Geothermal/ottawa-geothermal-guide.md](Geothermal/ottawa-geothermal-guide.md) (the 8-step
+Companion to [Geothermal/ottawa-geothermal-guide.md](OTTAWA_GEOTHERMAL_GUIDE.md) (the 8-step
 pipeline plan). This file records what has actually been built and run.
 
 *Last session: 2026-08-03.*
@@ -105,7 +105,7 @@ missing`) independent of anything done this session. `feeder_demand.geojson`
 and the coincidence/diversity factor the plan calls for (Phase 3 proved the
 undiversified per-building peaks sum to ~98% of Hydro Ottawa's whole-system
 peak, which cannot be literally true) remain unstarted. Full detail:
-[Geothermal/README.md §3.13](Geothermal/README.md).
+[Geothermal/README.md §3.13](../../Geothermal/README.md).
 
 ## 2026-07-24 session — parquet-metadata carry-forward fix (no data change)
 
@@ -134,7 +134,7 @@ change to any committed data.
 
 ## 2026-07-17 session — Heat Demand Phase 3: electrified load per building
 
-[HEATDEMAND_PLAN.md](HEATDEMAND_PLAN.md) Phase 3. **New script**
+[HEATDEMAND_PLAN.md](../../HEATDEMAND_PLAN.md) Phase 3. **New script**
 `Geothermal/scripts/build_electrified_load.py` — converts every fossil-heated
 building to a heat pump hour-by-hour over the Ottawa TMY and adds 12 electricity
 columns + `elec_method`/`elec_confidence` to the parquet (plus a
@@ -224,7 +224,7 @@ summing over `in_ottawa_cd`.
 
 ## 2026-07-17 session — Heat Demand Phase 2.5: stock reconciliation (the defensibility fix)
 
-[HEATDEMAND_PLAN.md](HEATDEMAND_PLAN.md) Phase 2.5 — the blocker that made every
+[HEATDEMAND_PLAN.md](../../HEATDEMAND_PLAN.md) Phase 2.5 — the blocker that made every
 city-wide sum unquotable. Fixed the **stock**, not the intensities. Method +
 rules in `Geothermal/README.md` **§3.10.1**; this entry is the numbers.
 
@@ -302,7 +302,7 @@ Planning session after a step-back review with the user. The project's end
 product is reframed as the **Ottawa Case Study** — a simple six-step argument
 (grid constraints → ground resource → building heat loads → electrified share
 → electrification peak vs grid → candidate areas), documented in
-[HEATDEMAND_PLAN.md](HEATDEMAND_PLAN.md) §0. Decisions: (1) the interactive
+[HEATDEMAND_PLAN.md](../../HEATDEMAND_PLAN.md) §0. Decisions: (1) the interactive
 map stays as the *expert explorer*; a new narrative **case-study page**
 (Phase 6) becomes the front door — sources, process, assumptions, plainly
 explained; (2) a new **Phase 2.5** fixes the building-stock over-count (808k
@@ -316,7 +316,7 @@ HEATDEMAND_PLAN.md §5.
 
 ## 2026-07-16 session — Heat Demand Phase 2: per-building heat load
 
-[HEATDEMAND_PLAN.md](HEATDEMAND_PLAN.md) Phase 2. **New script**
+[HEATDEMAND_PLAN.md](../../HEATDEMAND_PLAN.md) Phase 2. **New script**
 `Geothermal/scripts/build_building_demand.py` augments
 `Data/processed/buildings_ottawa.parquet` in place with `floor_area_m2,
 annual_kwh, design_kw, ua_w_per_k, units_est, heat_fuel, demand_method,
@@ -371,8 +371,8 @@ Phase 2 intensities (which match CEUD per unit).
 
 ## 2026-07-16 session — Heat Demand Phase 1: canonical building stock
 
-[HEATDEMAND_PLAN.md](HEATDEMAND_PLAN.md) Phase 1 (Phase 0 scouting memo:
-[`Geothermal/Data/heatdemand_source_notes.md`](Geothermal/Data/heatdemand_source_notes.md)).
+[HEATDEMAND_PLAN.md](../../HEATDEMAND_PLAN.md) Phase 1 (Phase 0 scouting memo:
+`Geothermal/Data/heatdemand_source_notes.md`).
 New pipeline, kept in `Geothermal/scripts/` because it reuses the geothermal
 grid/feeder/bbox conventions, but feeding the separate heat-demand plan, not
 the suitability map.

@@ -1,7 +1,9 @@
-# New Heat Pumps (`newheatpumps.html`)
+# New Heat Pumps
 
-What is on the federal National Heat Pump Rebate eligible list, and how do those
-products rate? Built and published 2026-11-10 (incremental `gh-pages` update: page + `newheatpumps_json/summary.json`).
+**Page:** [newheatpumps.html](../newheatpumps.html) · **Live:** https://ottawavisuals.github.io/Energy/newheatpumps
+
+What is on the federal National Heat Pump Rebate eligible list, how those products
+rate, and how many owner households could use the rebate.
 
 ## Data flow
 
@@ -11,84 +13,72 @@ HeatPump/data/raw/nrcan/nhpr_eligible_products_2026-11-10.csv     HeatPump/data/
                        \                         /
               HeatPump/pipeline/build_nhpr_eligible.py   (join on AHRI number)
                        |                         \
-   HeatPump/data/interim/nhpr_eligible_joined.csv   newheatpumps_json/summary.json  -> newheatpumps.html
+   HeatPump/data/interim/nhpr_eligible_joined.csv   newheatpumps_json/{summary,scatter}.json  -> newheatpumps.html
+
+StatCan census 98-10-0056 + tenure            HeatPump/pipeline/build_rebate_pool.py
+                                              -> newheatpumps_json/rebate_pool.json
 ```
 
-Raw files and both outputs are gitignored (`/HeatPump/data/**`, `/newheatpumps_json/`);
-`deploy.sh` ships `newheatpumps_json`. The process is what is versioned.
+Raw files and outputs are gitignored. `deploy.sh` publishes `newheatpumps_json/`.
 
 ## Sources and rights
 
-- **Eligible list:** NRCan Searchable Product List. A list of product identifiers, not
-  the engineered heat-pump calculator (whose EULA is restrictive, see
-  `docs/HEATPUMP.md`). Simon's decision 2026-11-10: use freely, cite the source.
-  The page shows no reuse terms, only an accuracy disclaimer.
-- **Ratings:** ENERGY STAR Certified Air-Source Heat Pumps, open government data.
-  U.S. public domain under the [EPA data licence](https://edg.epa.gov/EPA_Data_License.html), checked 2026-12-23. Cite the source.
-- **AHRI Directory: not used.** Its terms bar using public-site data in software or
-  databases (bulk data is a paid licence) and it now serves its API behind a
-  Cloudflare bot check (403). No AHRI data was scraped for this page. Existing
-  `lookup/ahri_numbers.json` is untouched and frozen (see ROADMAP 2026-11-10).
+- **Eligible list:** NRCan Searchable Product List, a list of product identifiers. The page
+  gives no reuse terms, only an accuracy disclaimer. We cite the source. It is not NRCan's
+  heat pump calculator, whose licence is restrictive.
+- **Ratings:** ENERGY STAR Certified Air-Source Heat Pumps. U.S. public domain under the
+  [EPA data licence](https://edg.epa.gov/EPA_Data_License.html), checked 2026-12-23.
+- **AHRI Directory: not used.** Its terms bar using public-site data in software or databases.
+- **Program facts:** ECCC program page dated 2026-11-05: $2,000 flat; up to $10,000 below
+  median income; retroactive from 2026-11-01; portal early 2027; closes March 2034;
+  parameters not final.
 
-## Numbers (2026-11-10)
+## Match results (files of 2026-11-10)
 
 - List: 179,620 rows, 178,954 distinct AHRI numbers; 163,692 ccASHP, 15,262 GSHP;
-  112,413 Active, 66,541 Archived. No brand/group/status conflicts across rows.
-- ENERGY STAR: 284,449 rows, 12 with blank AHRI number (excluded, counted).
-- Match (air-source only): Active 92,815 of 97,151 (95.5%); Archived 12,099 of 66,541
-  (18.2%); all 104,914 of 163,692 (64.1%). GSHP out of scope (air-source dataset).
+  112,413 Active, 66,541 Archived.
+- ENERGY STAR: 284,449 rows; 12 with no AHRI number are excluded and counted.
+- Match, air-source only: Active 92,815 of 97,151 (95.5%); Archived 12,099 of 66,541
+  (18.2%); all 104,914 of 163,692 (64.1%). The ratings file has no ground-source units.
 - Active matched medians: 32,400 BTU/h at 47 °F, COP 1.96 at 5 °F, HSPF2 9.0.
 
-## Charts (revised 2026-11-10)
+## Charts
 
-Histogram buckets: capacity 3,000 BTU/h, COP 0.1, HSPF2 0.5, open-ended at both ends. Scatter:
-COP at 5 °F vs capacity maintenance (`Heating Capacity at 5°F` ÷ `at 47°F`), one dot per
-distinct (capacity at 47 °F, maintenance, COP, compressor type), sized by AHRI-number count;
-screened like `HeatPump/METHODOLOGY.md` (maintenance > 1.30 or COP > 3.0 excluded and
-counted). Data: `newheatpumps_json/summary.json` + `scatter.json`.
+- Histogram buckets: capacity 3,000 BTU/h, COP 0.1, HSPF2 0.5, open at both ends.
+- Scatter: COP at 5 °F against capacity maintenance (`Heating Capacity at 5°F` ÷ `at 47°F`).
+  One dot per distinct (capacity, maintenance, COP, compressor type), sized by number of
+  AHRI numbers. Maintenance above 1.30 or COP above 3.0 is excluded and counted.
+- Counts are per **AHRI number** (a certified outdoor + indoor combination), not units sold.
+  Rebadged brands each carry thousands of numbers, so the brand chart counts **distinct
+  outdoor models**.
+- The comparison line (all ENERGY STAR units sold in Canada) includes models that are not
+  cold-climate.
+- "Include archived" leans toward products ENERGY STAR still certifies.
 
-## Rebate pool by FSA (added 2026-11-10)
+## Rebate pool by postal area
 
-`HeatPump/pipeline/build_rebate_pool.py` -> `newheatpumps_json/rebate_pool.json`.
-Base rebate: all owner households (Census tenure). Higher tier: owners x the FSA's
-share of households under a provincial income cut, an **upper bound** (no owner/renter
-income split in any census table). Thresholds (ECCC page, 2025 dollars) = census 2020
-median after-tax household income x 1.1985 in all 65 province x size cells, so they are
-deflated before use. One cut per province is found where the all-household distribution
-equals the size-weighted share (about 49.7-49.9%). 20 FSAs dropped (suppressed). Raw:
-`HeatPump/data/raw/statcan/98100056_en.zip` (5.6 GB uncompressed), program page saved at
-`HeatPump/data/raw/nrcan/program_page_2026-11-10.html`. Not CRA data: CRA has no tenure.
+- **Base rebate:** all owner households (Census 2021 tenure). CRA data has no tenure.
+- **Higher tier:** owners × the area's share of households under a provincial income cut.
+  This is an **upper bound**: no census table splits income by owner and renter, and owners
+  earn more on average.
+- **Thresholds:** the program's 2025-dollar limits equal census 2020 median after-tax income
+  × 1.1985 in all 65 province × household-size cells, so we deflate them by that factor.
+  One cut per province is set where the all-household distribution equals the size-weighted
+  share (about 49.7-49.9%).
+- 20 postal areas are left out because their census values are suppressed.
 
-## Honesty rails
+## Limitations
 
-- **Lab-rated, not measured:** values are AHRI-certified ratings republished by ENERGY
-  STAR. Earlier check (2026-07-26, `fetch_energystar.py`): 5 °F capacities agree within
-  2% on 3,447 models present in both AHRI and ENERGY STAR.
-- Unmatched list entries stay in counts with no rating; nothing is dropped silently.
-- Counts are per **AHRI number** (a certified outdoor+indoor combination), not units
-  sold. Rebadged brands each carry thousands of numbers (about 5,967 each for Airquest,
-  Arcoaire, Comfortmaker, Day & Night, Heil, Keeprite), so the brand chart uses
-  **distinct outdoor models** instead, and says so.
-- The comparison line (all ENERGY STAR sold in Canada) includes non-cold-climate models.
-- The "Include archived" view leans toward products ENERGY STAR still certifies.
-- Whether archived products stay rebate-eligible is not stated on the program page.
+- **What the data can't tell us:** sales, installed units, real-world efficiency, which
+  products households pick, or whether archived products stay eligible.
+- **What we assumed:** ENERGY STAR's figures equal the AHRI certificate. In a check of 3,447
+  models, 5 °F capacities agreed within 2%. Ratings are lab-rated, not field-measured.
+- **What would change the answer:** a refreshed NRCan list, final program rules, or a rule
+  that excludes archived products.
+- Unmatched list entries stay in the counts with no rating.
 
-## Limits
+## Refresh
 
-*What the data can't tell us:* sales, installed base, real-world efficiency, which
-products households pick. *What we assumed:* ENERGY STAR's figures equal the AHRI
-certificate (sampled, not verified for every row). *What would change the answer:* a
-refreshed NRCan list (it changes as products are added or archived), or a rule that
-excludes archived products.
-
-## Open items
-
-- Refresh both raw files and rerun `build_nhpr_eligible.py` when the NRCan list changes.
-- Landing-page tile and art; OG image; `project-atlas.html` section (not done).
-- Possible next views: filter by capacity band, ducted vs ductless, brand family
-  grouping (needs a manufacturer map).
-- The existing `Python/nhpr_ahri_pilot.py` cannot run (AHRI API closed); delete or keep.
-
-Program facts (ECCC page dated 2026-11-05): $2,000 flat; up to $10,000 below median
-income; retroactive from 2026-11-01; portal early 2027; closes March 2034; parameters
-not final.
+Download both raw files again, update the dated file names, and run
+`build_nhpr_eligible.py`. Run `build_rebate_pool.py` only if the thresholds or census change.
+Raw census file: `HeatPump/data/raw/statcan/98100056_en.zip` (5.6 GB unzipped).

@@ -2,7 +2,7 @@
 
 Written 2026-07-16, reframed 2026-07-16 (second pass) around the **Ottawa Case
 Study** narrative below. Supersedes/expands ROADMAP.md item 7. Companion docs:
-[GEOTHERMAL_STATUS.md](GEOTHERMAL_STATUS.md), [Geothermal/README.md](Geothermal/README.md).
+[build log, archived](docs/archive/GEOTHERMAL_STATUS.md), [Geothermal/README.md](Geothermal/README.md).
 
 ## 0. The Ottawa Case Study — the story every phase serves
 

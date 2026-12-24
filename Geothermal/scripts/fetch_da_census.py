@@ -27,7 +27,7 @@ product family.
 Also requires the DA boundary geometries (2021 Digital Boundary File,
 `lda_000b21a_e.zip`, national, ~198 MB) -- already fetched and clipped to
 Ottawa (DAUID LIKE '3506%') at Geothermal/Data/processed/da_boundaries_ottawa.geojson
-by this same session (see GEOTHERMAL_STATUS.md); this script only handles the
+by hand; this script only handles the
 attribute (census profile) side.
 
 INPUT:

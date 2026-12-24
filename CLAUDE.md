@@ -29,7 +29,11 @@ to `docs/<TOOL>.md`.
 - **Keep the trackers current.** When something ships, changes, or a decision
   gets made: update `ROADMAP.md` (and its `Updated YYYY-MM-DD` line),
   `project-atlas.html`, and the relevant `docs/<TOOL>.md`. Completed items move
-  to `docs/archive/ROADMAP_COMPLETED.md`. Decisions get recorded with their *why*.
+  to `docs/archive/ROADMAP_COMPLETED.md`. Decisions get recorded with their *why*,
+  in the commit message or `docs/archive/`.
+- **`docs/<TOOL>.md` describes the current process only**: sources, method, assumptions,
+  limits, how to refresh. No dated change notes. Past decisions stay in git history and
+  `docs/archive/`.
 - **Absolute dates everywhere.** Never "last week" / "recently" in docs.
 - **Commits**: only when asked — but "commit and push" means *both branches*, and
   I handle the split without asking which is which (see below).
@@ -43,8 +47,10 @@ method you can explain in two sentences on the page itself.
 
 ## Architecture (invariant)
 
-Offline Python pipeline → compact committed JSON → one self-contained HTML page.
-**No backend, no build step, no npm, no CDN or external runtime dependencies.**
+Offline Python pipeline → compact JSON → one self-contained HTML page.
+**No backend, no build step, no npm, no new CDN or external runtime dependencies.**
+What pages already load from outside: Google Fonts, Google Analytics on most pages, and
+Leaflet and map tiles on the geothermal map.
 Don't propose a framework.
 
 Where things go:
@@ -133,7 +139,8 @@ publish to `gh-pages`. Two ways to do the publish half:
 
 ## Repo hygiene
 
-Large JSON trees are committed (`fsa_json`, `newhomes_fsa` — hundreds of MB).
+Large JSON trees (`fsa_json`, `newhomes_fsa` — hundreds of MB) are published on
+`gh-pages`, never committed to `main`.
 Don't regenerate a whole tree casually: check first what a refresh actually
 rewrites, prefer file-incremental refresh, and report the repo-size impact.
 

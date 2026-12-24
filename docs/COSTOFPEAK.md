@@ -1,14 +1,15 @@
 # Cost of Peak
 
-`costofpeak.html` — what one new kilowatt of winter peak costs in Ontario if every
-added kW is met with new generation plus new wires and land, set against the IESO's
-own plan. Built 2026-11-24. Local only until published.
+**Page:** [costofpeak.html](../costofpeak.html) · **Live:** https://ottawavisuals.github.io/Energy/costofpeak
+
+What one new kilowatt of winter peak costs in Ontario if every added kW is met with
+new generation plus new wires and land, compared with the IESO's own plan.
 
 ## Question and rule
 
 If heating electrifies, what does the added peak cost, and what does it cost per kWh
-sold? Rule: **every added kW is met by new capacity** (sensitivity across plant
-types). Not a forecast of anyone's bill.
+sold? Rule: **every added kW is met by new capacity**, shown for several plant types.
+It does not forecast anyone's bill.
 
 ## Pipeline
 
@@ -17,9 +18,9 @@ Python/costofpeak_etl.py   # -> costofpeak_json/costofpeak.json  (gitignored, re
 Python/costofpeak_cache/   # input workbooks (gitignored); URLs in the script docstring
 ```
 
-Inputs: five IESO/NREL workbooks plus `grid_json/grid_on_history.json`. PDF-sourced
-tables (FortisBC, PG&E, Dunsky, GHG) are typed into the script with citations and the
-date read (2026-11-24).
+Inputs: five IESO/NREL workbooks plus `grid_json/grid_on_history.json`. Tables from
+PDFs (FortisBC, PG&E, Dunsky, GHG) are typed into the script with citations. All
+sources were read 2026-11-24.
 
 ## Sources
 
@@ -38,43 +39,37 @@ date read (2026-11-24).
 ## Calculations
 
 - `CRF = r / (1 - (1+r)^-n)`. NREL annual per nameplate kW = `CAPEX x FX x CRF(r, 30) + FOM x FX`.
-  IESO annual = its published levelized cost (embeds its own financing assumptions,
-  and includes transmission to remote wind/hydro zones; its overnight figure does not).
+  IESO annual = its published levelized cost, which includes its own financing
+  assumptions and transmission to remote wind/hydro zones. Its overnight figure does not.
 - Winter-peak cost per kW = `plant cost per nameplate kW / winter share + wires and land per kW`.
-  Winter share default = IESO winter effective 2026-27 / installed 2026, by fuel (editable).
-- Fortis per added kW = `(upgrades + land) / (case peak - 472 MW)`; 472 MW is Kelowna's
-  2040 winter peak with zero electrification. **Our arithmetic**: $5,335-7,138 (25%),
+  Default winter share = IESO winter effective 2026-27 / installed 2026, by fuel (editable).
+- FortisBC cost per added kW = `(upgrades + land) / (case peak - 472 MW)`; 472 MW is Kelowna's
+  2040 winter peak with no electrification. **Our arithmetic**: $5,335-7,138 (25%),
   $4,508-6,090 (50%), $2,685-3,575 (100%) per kW. Costs step at 550 and 950 MW.
 - Peak cost per MWh = `annual $/kW-yr / (8.76 x load factor)`.
 - Build-out estimate (ours) = new MW by 2050 x IESO overnight cost in the chosen year;
   capital only, undiscounted, constant 2025 CAD.
 
 Measured: Ontario load factor (0.66-0.70, 2021-2025). Assumed: winter shares,
-annualizing rate and life, the 35% heating-only load factor (illustrative).
+financing rate and life, and the 35% heating-only load factor (illustrative).
 
-## Limitations (what the data can't tell us / what we assumed / what would change it)
+## Limitations
 
-- **Can't tell us:** hourly load of electrified homes; real cold-climate heat pump
-  performance; any Ontario-specific wires cost per kW (none found).
-- **Assumed:** Kelowna's wires costs transfer (a capacity-short city, agricultural-land
-  limits, prepared by a gas utility); winter shares from the existing fleet; the cost of
-  *having* capacity only (no fuel or O&M).
-- **Would change it:** hourly utility data, lab heat pump curves, an Ontario distribution
-  cost per kW, a different marginal plant.
-- IESO capacity-need seasons are mostly summer until 2042; heating loads the winter.
-- Simple-cycle gas lifecycle GHG is not reported by NREL or IPCC. NREL battery value is per
-  kWh delivered and excludes charging energy. Biomass sources disagree about 4x.
+- **What the data can't tell us:** hourly load of electrified homes; real cold-climate
+  heat pump performance; any Ontario wires cost per kW (none found).
+- **What we assumed:** Kelowna's wires costs transfer (a capacity-short city with
+  farmland limits, studied by a gas utility); winter shares from the existing fleet; the
+  cost of *having* capacity only, with no fuel or variable O&M.
+- **What would change the answer:** hourly utility data, lab heat pump curves, an
+  Ontario distribution cost per kW, or a different marginal plant.
+- IESO capacity needs are mostly in summer until 2042; heating adds to winter.
+- NREL and IPCC do not report lifecycle GHG for simple-cycle gas. The NREL battery value
+  is per kWh delivered and excludes charging energy. Biomass sources differ about 4x.
 - FortisBC figures exclude BC Hydro system upgrades and Indigenous consultation.
 
 ## Licence
 
-IESO content is under the IESO website Terms of Use (limited licence to use and
-reproduce, copyright notice required; the page carries it in its footer and uses no
-IESO marks). No open-data licence was found, so commercial reuse is not assumed.
-NREL ATB is CC BY 4.0. Checked 2026-11-24 from ieso.ca/en/Terms-of-Use; not legal advice.
-
-## Open items
-
-- No page icon/OG card of its own; the index tile and favicon reuse Grid's artwork.
-- Not yet published (deploy.sh lists it). Run the pipeline, then deploy.
-- Add NREL-based sensitivity for more resource classes; add hourly data when partner data exists.
+IESO content is used under the [IESO Terms of Use](https://www.ieso.ca/en/Terms-of-Use): limited
+licence to use and reproduce, copyright notice required (in the page footer), no IESO marks.
+We found no open-data licence, so we do not assume commercial reuse. NREL ATB is
+CC BY 4.0. Checked 2026-11-24; not legal advice.

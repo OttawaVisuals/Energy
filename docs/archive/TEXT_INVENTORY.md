@@ -2,7 +2,7 @@
 
 A single reference of **every piece of text the page displays**, where it appears, and **under which condition** it appears. The goal is to make wording consistent: the same concept should read the same way everywhere.
 
-Source: [`retrofits.html`](retrofits.html). All text below lives in that one file — either as static HTML or as strings inside the `<script>` block. Values pulled from the external JSON files (province/FSA/census/lookup data) are shown as `{placeholders}`.
+Source: [`retrofits.html`](../../retrofits.html). All text below lives in that one file — either as static HTML or as strings inside the `<script>` block. Values pulled from the external JSON files (province/FSA/census/lookup data) are shown as `{placeholders}`.
 
 ---
 

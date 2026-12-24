@@ -1,73 +1,39 @@
 """
 ghg_factors.py
 
-GHG emission-factor constants and lookups shared by Python/compute_ghg_scenarios.py.
-Not a standalone pipeline step — a constants/lookup module imported by that script.
+Emission factors used by Python/compute_ghg_scenarios.py. A module of constants
+and lookups, not a pipeline step on its own.
 
-Backs the 4 GHG scenarios on retrofits.html and retrofit-insights.html (see
-docs/RETROFITS.md "GHG scenarios" and docs/ENERGUIDE_QUESTIONS.md §5.4):
+CURRENT METHOD (docs/RETROFITS.md "GHG method"): one basis for every home. Energy
+use from each audit x ECCC factors for the latest year (2026), whatever year the
+audit took place. compute_ghg_scenarios.py uses only:
 
-  1. current            -- official OBPS factors, flat at the latest published
-                           year (2026), same for every audit regardless of
-                           when it happened.
-  2. current_corrected   -- same, but Alberta and Newfoundland & Labrador use
-                           the ERS-calibrated factor instead of the official
-                           one (see WHY THE AB/NF CORRECTION below).
-  3. as_audited          -- ERS-calibrated factor matched to each home's own
-                           audit year, every province (no official source
-                           covers years before 2023, so this scenario never
-                           uses OBPS electricity at all).
-  4. reported            -- raw ERSGHG, unchanged, wherever it exists (~50.5%
-                           of matched pairs). Handled entirely in the parquet's
-                           existing Pre_GHG/Post_GHG columns; this module does
-                           not touch it.
+  official_combustion_g_per_kwh(province)   natural gas, oil, propane, wood
+  current_electricity_g_per_kwh(...)        electricity, latest year
 
-Combustion (natural gas, oil, propane) is FIXED (official OBPS constants) for
-scenarios 1/2 (current, current_corrected) but YEAR-VARYING ERS-calibrated
-for scenario 3 (as_audited) -- see WHY SCENARIO 3 NEEDS YEAR-VARYING
-COMBUSTION below. Wood is always 0 (biogenic-neutral) in every scenario --
-see ErsCombustionFactors' class docstring.
+Wood counts as 0 (biogenic). The audits' own ERSGHG field is not used.
 
-WHY SCENARIO 3 NEEDS YEAR-VARYING COMBUSTION, NOT THE FIXED OFFICIAL
-CONSTANTS (found 2026-08-02, building this module): the official gas/oil/
-propane factors validate well against ERSGHG in aggregate and for RECENT
-audit years, but Ontario's own `ERSNGASGHG` runs near-zero for 2006-2016
-despite substantial real gas consumption in that era (n=54,967 in 2016
-alone -- a large-sample, real data characteristic, not noise; see
-docs/ENERGUIDE_QUESTIONS.md SS5.4). Applying today's flat official gas factor
-(~185 g/kWh) to that population overstates historical gas GHG badly --
-Ontario's scenario-3 aggregate bias against real ERSGHG went from -0.02%
-(year-varying ERS-calibrated combustion) to +15.2% (flat official
-combustion) once this was substituted in, confirming this is not
-noise. Scenarios 1/2 are unaffected because they deliberately do NOT claim
-historical accuracy -- they price every retrofit at today's rate on purpose,
-to compare retrofits on equal footing regardless of when they happened.
+NOT USED by the current method, kept so older results can be reproduced: the
+Alberta / Newfoundland and Labrador correction (CORRECTED_PROVINCES), the
+year-by-year ERS-calibrated factors (ERS_FACTOR_TABLE, ErsCombustionFactors) and
+the electricity factors for years before the latest one.
 
 SOURCE for OBPS_ELECTRICITY and OFFICIAL_COMBUSTION: ECCC, "Emission factors
-and reference values" (Output-Based Pricing System / federal GHG offset
-system), fetched 2026-08-02:
+and reference values" (federal GHG offset system), fetched 2026-08-02:
 https://www.canada.ca/en/environment-climate-change/services/climate-change/
 pricing-pollution-how-it-will-work/output-based-pricing-system/
 federal-greenhouse-gas-offset-system/emission-factors-reference-values.html
-Electricity: Table 5.1 (2023/2024), 5.2 (2025), 5.3 (2026), "Consumption
-intensity", g CO2e/kWh electricity consumed.
-Natural gas CO2: Table 1.1/1.2/1.3, "Marketable", g CO2/m3 -- province values
-barely move year to year, so one value per province is used for all years.
-Natural gas CH4/N2O: Table 2.x, "Residential, Construction, Commercial/
-Institutional, Agriculture" row, g GHG/m3 (already CO2e-weighted).
-Propane / Light Fuel Oil: Table 3.x / 4.x, "residential" rows, g GHG/L.
+Electricity: Tables 5.1 (2023/2024), 5.2 (2025) and 5.3 (2026), "Consumption
+intensity", g CO2e per kWh consumed.
+Natural gas CO2: Tables 1.1-1.3, "Marketable", g CO2/m3. Values barely change
+between years, so there is one per province.
+Natural gas CH4 and N2O: Table 2.x, residential row, g of each GAS per m3.
+Propane and light fuel oil: Tables 3.x and 4.x, residential rows, g of each GAS
+per L.
 
-WHY THE AB/NF CORRECTION (measured 2026-08-02, see
-docs/ENERGUIDE_QUESTIONS.md §5.4 for the full write-up): applying the
-official OBPS electricity factor to real ERS consumption and comparing the
-result to the real reported ERSGHG, every province agrees within about
-+/-15% except Alberta (official runs 18-29% low, every year 2023-2026, at
-40,000-50,000 homes/year -- not noise) and Newfoundland & Labrador (official
-runs 27-49% low, at 300-6,400 homes/year). We could not find NRCan
-documentation of what HOT2000 uses internally (open question, see
-ENERGUIDE_QUESTIONS.md), so for these two provinces the ERS-calibrated
-factor -- which by construction reproduces what HOT2000 actually computed
-for these same audits -- is substituted for the official one.
+KNOWN LIMIT: CH4 and N2O are added as grams of gas, not weighted for their
+warming effect. Totals are low by about 0.5% for gas, 1.9% for propane and 0.1%
+for oil.
 """
 
 import os

@@ -7,14 +7,9 @@ load, electrified load) onto the canonical 500 m grid
 build_suitability.py's existing "demand" upgrade hook (README S3.9) has real
 per-cell heat demand instead of the City-serviced-area proxy.
 
-Scope note: this is the GRID half of Phase 4 only. The FEEDER half
-(feeder_demand.geojson, stress = added electrified MW / available MVA) is
-blocked -- GridCapacity/ottawa_capacity.geojson and the GridCapacity/Hydro.py
-fetch script that produces it are both absent from this checkout, and Hydro.py
-was never committed to main (the whole GridCapacity/ directory is gitignored,
-unlike every other pipeline script in the repo). build_suitability.py's own
-"feeder" factor is unrunnable here for the same reason. See ROADMAP item 7 /
-GEOTHERMAL_STATUS.md for the follow-up.
+Scope note: totals per 500 m cell only. Totals per feeder (feeder_demand.geojson,
+stress = added electrified MW / available MVA) are not built yet; see ROADMAP.md,
+"Ottawa Case Study".
 
 Aggregation is over in_ottawa_cd == True only (Phase 2.5's convention -- every
 city-wide sum in this pipeline takes that subset). Buildings outside it are
@@ -194,9 +189,7 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     out_gdf.to_file(OUT, driver="GeoJSON")
     print(f"\n  wrote {OUT}  ({len(out_gdf):,} cells, {len(out_gdf.columns)} cols)")
-    print("\n  NOTE: feeder_demand.geojson (feeder half of Phase 4) not built --")
-    print("  GridCapacity/ottawa_capacity.geojson and Hydro.py are both absent")
-    print("  from this checkout. See module docstring / GEOTHERMAL_STATUS.md.")
+    print("\n  NOTE: feeder totals (feeder_demand.geojson) are not built yet.")
 
 
 if __name__ == "__main__":

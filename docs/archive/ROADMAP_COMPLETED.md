@@ -138,7 +138,7 @@ Update Readme.MD's repository-layout section if it references moved paths.
 
 Landed in commit `2837ef9`; live at <https://ottawavisuals.github.io/Energy/heatpump>.
 Everything below (3a, 3b, EF surface, Phase 4, 5, 6, 7) is built, validated and
-documented in [HeatPump/METHODOLOGY.md](HeatPump/METHODOLOGY.md); PLAN.md's
+documented in [HeatPump/METHODOLOGY.md](../../HeatPump/METHODOLOGY.md); PLAN.md's
 status header has the narrative. **Independently re-verified 2026-07-10
 (review session):** `test_hp_curves.py` 7/7 pass; page loads with zero console
 errors and the in-page self-test reproduces all 15 Phase-5 vectors in the
@@ -725,7 +725,7 @@ land, load balancing, yield and grid draw.
 
 Planned 2026-07-17 from user feedback on the shipped tool. Six workstreams
 (A–F below); the paste-able prompts bundle them into 5 sessions. Read
-`PLAN.md` and [HeatPump/METHODOLOGY.md](HeatPump/METHODOLOGY.md)
+`PLAN.md` and [HeatPump/METHODOLOGY.md](../../HeatPump/METHODOLOGY.md)
 before any of them. Current state being extended: 5 cities
 (Ottawa/Toronto/Montreal/Calgary/Edmonton), hourly grid EF for ON/QC/AB
 only (avg + marginal), CWEC2020 TMY + 2019–2026 ECCC hourly history,

@@ -3,12 +3,13 @@
 A collection of interactive, open-data tools about how Canada uses energy:
 home retrofits, new construction, heat pumps, geothermal potential, grid
 emissions, energy prices and construction activity. Every tool follows the same
-pattern: an offline Python pipeline turns public data into compact committed
+pattern: an offline Python pipeline turns public data into compact
 JSON, and a single self-contained HTML page renders it — no backend, hosted on
 GitHub Pages.
 
-> **📋 [Project Tracker & Roadmap → ROADMAP.md](ROADMAP.md)** — what's shipped,
-> what's in flight, what's next. Start here.
+> **📋 [ROADMAP.md](ROADMAP.md)** — what is live, in progress and next.
+>
+> **🔎 [Sources](https://ottawavisuals.github.io/Energy/sources)** — the main data sources, with links and reuse terms.
 
 **🏠 [Landing page →](https://ottawavisuals.github.io/Energy/)** — one card per
 tool, the public front door.
@@ -26,29 +27,41 @@ tool, the public front door.
 | 🏗️ **Construction Tracker** | Permits, housing starts and construction investment — national / provincial / metro | [/construction](https://ottawavisuals.github.io/Energy/construction) |
 | 🧱 **Permits Explorer** | Nine municipal permit desks at permit level — full history, density maps of where building happens, who files the permits, approval and build times | [/permits](https://ottawavisuals.github.io/Energy/permits) |
 | ⚡ **Grid Dashboard** | Ontario/Alberta generation mix & emissions intensity, plus the average-vs-marginal emissions explainer | [/grid](https://ottawavisuals.github.io/Energy/grid) |
-| 🏙️ **District Energy Explorer** | What district energy is, the IEA 1G→4G generation ladder, and all 254 Canadian systems in CEEDC's national inventory (238 operating, 13 planned, 3 decommissioned) — mapped and filterable | [/districtenergy](https://ottawavisuals.github.io/Energy/districtenergy) |
+| 🏙️ **District Energy Explorer** | What district energy is, the 254 Canadian systems in the national inventory, who funds them, and why growth is slow | [/districtenergy](https://ottawavisuals.github.io/Energy/districtenergy) |
+| 🏠 **New Heat Pumps** | Models eligible for the federal National Heat Pump Rebate, by size and cold-weather performance, and homes that could qualify by postal area | [/newheatpumps](https://ottawavisuals.github.io/Energy/newheatpumps) |
+| 📉 **Cost of Peak** | What it costs to serve new peak electricity demand | [/costofpeak](https://ottawavisuals.github.io/Energy/costofpeak) |
+| ⏱️ **Construction Length** | How long homes and larger buildings take to build, from city permits and CMHC | [/buildtime](https://ottawavisuals.github.io/Energy/buildtime) |
+| 🎮 **The Cold Call** | Browser escape room for training: a heat pump service call on a cold night | [/coldcall](https://ottawavisuals.github.io/Energy/coldcall) |
+| 🎯 **Energy Quiz** | Ten questions on how Canada uses energy and builds homes | [/quiz](https://ottawavisuals.github.io/Energy/quiz) |
 | 🗺️ **Project Atlas** | Internal status & assumptions page for the suite | [/project-atlas](https://ottawavisuals.github.io/Energy/project-atlas) |
 
-**Coming:** the Ottawa Case Study (heat demand → electrification → grid) —
-the only thing left on the roadmap. See the [roadmap](ROADMAP.md).
+**In progress:** the Ottawa Case Study (heat demand, electrification and the grid), and fixes from
+the [December 2026 audit](docs/AUDIT_2026-12-22.md). See the [roadmap](ROADMAP.md).
 
 ## 📖 Documentation per project
 
 | Project | Docs |
 |---|---|
-| Retrofit Explorer | [docs/RETROFITS.md](docs/RETROFITS.md) — data pipeline, unit conversions, flag rules, bin-width contract, changelog |
-| Retrofit Insights | [ROADMAP.md](ROADMAP.md) item 13 (archived: [docs/archive/ROADMAP_COMPLETED.md](docs/archive/ROADMAP_COMPLETED.md)) — analysis inventory, honesty rails, `build_insights.py`. *No `docs/RETROFIT_INSIGHTS.md` yet — its methodology lives inline in the page.* |
+| Retrofit Explorer | [docs/RETROFITS.md](docs/RETROFITS.md) — data pipeline, unit conversions, matching rules, emissions, limits |
+| Retrofit Insights | [docs/RETROFIT_INSIGHTS.md](docs/RETROFIT_INSIGHTS.md) |
 | Retrofit Costs (inside Retrofit Explorer) | [docs/RETROFIT_COSTS.md](docs/RETROFIT_COSTS.md) — REMDB pairing, per-measure formulas, utility-rate sourcing, every assumption |
 | New Homes Explorer | [docs/NEWHOMES.md](docs/NEWHOMES.md) |
 | Heat Pump Explorer | [docs/HEATPUMP.md](docs/HEATPUMP.md) (project doc) · [HeatPump/METHODOLOGY.md](HeatPump/METHODOLOGY.md) (methodology) |
-| Ottawa Geothermal Map | [Geothermal/README.md](Geothermal/README.md) (full methodology) · [GEOTHERMAL_STATUS.md](GEOTHERMAL_STATUS.md) (build log) |
-| Ottawa Case Study / heat demand | [HEATDEMAND_PLAN.md](HEATDEMAND_PLAN.md) (active plan) |
+| Ottawa Geothermal Map | [Geothermal/README.md](Geothermal/README.md) (also covers heat demand and electrified load) |
+| Ottawa Case Study | [HEATDEMAND_PLAN.md](HEATDEMAND_PLAN.md) (active plan) |
 | CEUD Explorer | [docs/CEUD.md](docs/CEUD.md) |
-| Construction Tracker | [docs/CONSTRUCTION.md](docs/CONSTRUCTION.md) |
+| Construction Tracker, Construction Length | [docs/CONSTRUCTION.md](docs/CONSTRUCTION.md) |
 | Permits Explorer | [docs/PERMITS.md](docs/PERMITS.md) |
 | *(cross-cutting)* Open questions for NRCan | [docs/ENERGUIDE_QUESTIONS.md](docs/ENERGUIDE_QUESTIONS.md) — consolidated EnerGuide/HOT2000 questions across all ERS-based tools |
+| New Heat Pumps | [docs/NEWHEATPUMPS.md](docs/NEWHEATPUMPS.md) |
+| Cost of Peak | [docs/COSTOFPEAK.md](docs/COSTOFPEAK.md) |
+| The Cold Call | [docs/COLDCALL.md](docs/COLDCALL.md) |
+| Energy Quiz | [docs/QUIZ.md](docs/QUIZ.md) |
+| *(cross-cutting)* Colours, icons, layout | [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md) |
+| *(cross-cutting)* EnerGuide field list | [docs/ERS_DATA_DICTIONARY.md](docs/ERS_DATA_DICTIONARY.md) |
+| *(cross-cutting)* CMHC housing tables | [docs/HMIP_CATALOGUE.md](docs/HMIP_CATALOGUE.md) |
 | Grid Dashboard | [docs/GRID.md](docs/GRID.md) |
-| District Energy Explorer | [docs/DISTRICT_ENERGY.md](docs/DISTRICT_ENERGY.md) — CEEDC sourcing, the file-vs-report gap, IEA generation assignment rules, source quirks |
+| District Energy Explorer | [docs/DISTRICT_ENERGY.md](docs/DISTRICT_ENERGY.md) — sources, rules, limits · [docs/DISTRICT_ENERGY_FUNDING.md](docs/DISTRICT_ENERGY_FUNDING.md) — funding programs |
 | Completed plans (archive) | [docs/archive/](docs/archive/README.md) |
 
 ## 🗂️ Repository layout
@@ -60,7 +73,6 @@ Energy/
 ├─ ROADMAP.md                # ← the project tracker
 ├─ README.md                 # this file
 ├─ HEATDEMAND_PLAN.md        # active plan: Ottawa Case Study
-├─ GEOTHERMAL_STATUS.md      # active build log (geothermal + heat demand)
 ├─ docs/                     # per-project docs + docs/archive/ (completed plans)
 ├─ Python/                   # all ETL/pipeline scripts (each has a docstring)
 ├─ HeatPump/                 # heat pump tool: pipeline, data, methodology
@@ -113,8 +125,7 @@ files and Jekyll drops underscore-prefixed paths.
 | `construction-refresh.yml` | monthly (20th 14:00 UTC) | `construction_json/` |
 | `rates-refresh.yml` | monthly (3rd) | `prices_json/` |
 
-`ahri-refresh.yml` was retired 2026-11-10 (AHRI blocked automated access; see
-[ROADMAP.md](ROADMAP.md)). `lookup/ahri_numbers.json` is now a frozen snapshot.
+`lookup/ahri_numbers.json` is a fixed snapshot from 2026. AHRI does not allow automated access.
 
 Everything else (ERS retrofit/new-homes data, CEUD, census, geothermal) refreshes
 manually — run orders are documented in each project's doc above.
