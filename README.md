@@ -62,6 +62,7 @@ the [December 2026 audit](docs/AUDIT_2026-12-22.md). See the [roadmap](ROADMAP.m
 | *(cross-cutting)* CMHC housing tables | [docs/HMIP_CATALOGUE.md](docs/HMIP_CATALOGUE.md) |
 | Grid Dashboard | [docs/GRID.md](docs/GRID.md) |
 | District Energy Explorer | [docs/DISTRICT_ENERGY.md](docs/DISTRICT_ENERGY.md) — sources, rules, limits · [docs/DISTRICT_ENERGY_FUNDING.md](docs/DISTRICT_ENERGY_FUNDING.md) — funding programs |
+| District Energy deck (draft) | [docs/DISTRICT_ENERGY_DECK.md](docs/DISTRICT_ENERGY_DECK.md) — slide order, border-crossings map sources and limits, open licence question |
 | Completed plans (archive) | [docs/archive/](docs/archive/README.md) |
 
 ## 🗂️ Repository layout
