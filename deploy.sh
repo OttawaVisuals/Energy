@@ -42,13 +42,13 @@ PATHS=(
   .nojekyll
   coldcall.html
   index.html buildtime.html costofpeak.html sources.html ceud.html construction.html districtenergy.html grid.html heatpump.html quiz.html
-  newheatpumps.html newhomes.html permits.html project-atlas.html retrofit-insights.html retrofits.html
+  generation.html newheatpumps.html newhomes.html permits.html project-atlas.html retrofit-insights.html retrofits.html
   assets
   functions
   fsa_json newhomes_fsa newhomes_json newheatpumps_json province_json insights_json
   retrofit_costs_json retrofit_casestudies_json
   ceud_json construction_json quiz_json permits_json grid_json prices_json geo_json census_json
-  districtenergy_json coldcall_json costofpeak_json
+  districtenergy_json coldcall_json costofpeak_json generation_json
   lookup FSA_Maps GridCapacity
   HeatPump/data/processed
   Geothermal/output

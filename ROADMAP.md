@@ -27,6 +27,7 @@ Finished build items: [docs/archive/ROADMAP_COMPLETED.md](docs/archive/ROADMAP_C
 
 ## In progress
 
+- [Homes per Power Plant](docs/GENERATION.md): built 2026-12-25, not yet published. Needs a share image and tab icon.
 ### Site audit
 
 [docs/AUDIT_2026-12-22.md](docs/AUDIT_2026-12-22.md) lists every finding. Still open:

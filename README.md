@@ -30,6 +30,7 @@ tool, the public front door.
 | 🏙️ **District Energy Explorer** | What district energy is, the 254 Canadian systems in the national inventory, who funds them, and why growth is slow | [/districtenergy](https://ottawavisuals.github.io/Energy/districtenergy) |
 | 🏠 **New Heat Pumps** | Models eligible for the federal National Heat Pump Rebate, by size and cold-weather performance, and homes that could qualify by postal area | [/newheatpumps](https://ottawavisuals.github.io/Energy/newheatpumps) |
 | 📉 **Cost of Peak** | What it costs to serve new peak electricity demand | [/costofpeak](https://ottawavisuals.github.io/Energy/costofpeak) |
+| 🔌 **Homes per Power Plant** | How many all-electric homes one unit of wind, solar, hydro or nuclear supplies over a year | [/generation](https://ottawavisuals.github.io/Energy/generation) |
 | ⏱️ **Construction Length** | How long homes and larger buildings take to build, from city permits and CMHC | [/buildtime](https://ottawavisuals.github.io/Energy/buildtime) |
 | 🎮 **The Cold Call** | Browser escape room for training: a heat pump service call on a cold night | [/coldcall](https://ottawavisuals.github.io/Energy/coldcall) |
 | 🎯 **Energy Quiz** | Ten questions on how Canada uses energy and builds homes | [/quiz](https://ottawavisuals.github.io/Energy/quiz) |
@@ -55,6 +56,7 @@ the [December 2026 audit](docs/AUDIT_2026-12-22.md). See the [roadmap](ROADMAP.m
 | *(cross-cutting)* Open questions for NRCan | [docs/ENERGUIDE_QUESTIONS.md](docs/ENERGUIDE_QUESTIONS.md) — consolidated EnerGuide/HOT2000 questions across all ERS-based tools |
 | New Heat Pumps | [docs/NEWHEATPUMPS.md](docs/NEWHEATPUMPS.md) |
 | Cost of Peak | [docs/COSTOFPEAK.md](docs/COSTOFPEAK.md) |
+| Homes per Power Plant | [docs/GENERATION.md](docs/GENERATION.md) |
 | The Cold Call | [docs/COLDCALL.md](docs/COLDCALL.md) |
 | Energy Quiz | [docs/QUIZ.md](docs/QUIZ.md) |
 | *(cross-cutting)* Colours, icons, layout | [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md) |
