@@ -1585,3 +1585,9 @@ dropped). The original entries, verbatim:
 
 Suitability scores now count feeder capacity, and the conductivity panel can be edited again. Both inputs had been
 missing when the map was built. Audit findings 44 and 45. The build now stops if either is missing.
+
+## Current gas and Alberta electricity prices (2026-12-25)
+
+`rates_etl.py` uses the latest tariffs in effect instead of the 2024 ones, and checks Ontario and Quebec gas against
+StatCan 25-10-0086. Why: the 2024 prices put Montreal gas at $0.19/m³ against $0.63 now, which reversed the cost result
+there. Alberta estimates were replaced by published charges. Audit finding 37.

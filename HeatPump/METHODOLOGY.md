@@ -358,8 +358,15 @@ Canada [18-10-0001](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=181000
 - Ontario offers time-of-use (default) and ultra-low overnight. Both cases use the same plan. Weekday prices count 5/7 and
   weekend prices 2/7. Holidays are ignored.
 - The fixed electricity charge is left out because it is the same in both cases. The gas fixed charge counts only when the home burns gas.
-- Before tax, with no carbon charge and no Ontario Electricity Rebate.
-- Alberta includes estimates for transmission and default gas supply. Ontario gas is the Union South zone.
+- Before tax and without the Ontario Electricity Rebate. Quebec gas includes the cap-and-trade cost.
+- Each city uses the latest residential tariff in effect. Ontario gas is Enbridge's former EGD zone.
+- Alberta uses the default supply rates plus delivery charges. City access and franchise fees are not included.
+- Where gas is priced in volume steps, one step is used: the one a gas-heated home reaches in a winter month
+  (assumed 10 m³ a day, 300 m³ a month). In Ontario this leaves out the slightly higher price of the first 170 m³ each month.
+- Optional charges, and those that apply only in some areas, are left out. A new one stops the refresh until someone reviews it.
+- Ontario and Quebec gas prices are checked against the average residential price in Statistics Canada
+  [25-10-0086](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510008601), over 12 months. A gap above 30% stops the
+  refresh. Alberta is not checked: its Statistics Canada average is well below the published tariffs, and the reason is not known.
 - Other Ontario cities use Toronto's prices and Quebec City uses Montreal's.
 - Other provinces show energy and emissions only.
 

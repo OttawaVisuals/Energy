@@ -1,6 +1,6 @@
 # Roadmap
 
-What is live, in progress and next. Updated 2026-12-24.
+What is live, in progress and next. Updated 2026-12-25.
 
 Past decisions and dated notes: [docs/archive/ROADMAP_LOG_2026.md](docs/archive/ROADMAP_LOG_2026.md).
 Finished build items: [docs/archive/ROADMAP_COMPLETED.md](docs/archive/ROADMAP_COMPLETED.md).
@@ -33,7 +33,7 @@ Finished build items: [docs/archive/ROADMAP_COMPLETED.md](docs/archive/ROADMAP_C
 
 | Finding | What | Needs |
 |---|---|---|
-| 37, then 17 | Gas and Alberta electricity prices are from 2024; one price table for all pages | rules for the current tariffs |
+| 17 | One price table for all pages | a decision to start |
 | 38 | Ontario new-home emissions look too low | a check of the source field |
 | 41 | Alberta hourly emission factors are up to 30% above the current published series | a refit |
 | 40, 42, 43 | Heat Pump comparison table, methane and N₂O weights, out-of-date script notes | small fixes |
