@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-23",
+ "generated": "2026-12-25",
  "sources": {
   "tariffs": {
    "name": "MaxPr1me/canada-utility-rates (aggregates official utility/regulator rate pages; per-entry source_url is the originating page)",
@@ -9,23 +9,50 @@
   "heating_oil": {
    "name": "StatCan table 18-10-0001, household heating fuel, ¢/L by city",
    "cadence": "monthly"
+  },
+  "gas_check": {
+   "name": "StatCan table 25-10-0086, residential natural gas sales by province",
+   "cadence": "monthly, about two months behind"
   }
  },
  "units": {
   "electricity": "CAD/kWh volumetric; CAD/month fixed",
-  "natural_gas": "CAD/m³ marginal (all volumetric lines summed); CAD/month fixed",
+  "natural_gas": "CAD/m³ marginal (all volumetric lines summed, one block where prices are in blocks); CAD/month fixed",
   "heating_oil": "CAD/L"
  },
  "method": {
-  "tariff_choice": "exact tariff name; latest effective date, except gas and Alberta electricity, held at the 2024 tariffs",
-  "carbon": "carbon components excluded (federal consumer fuel charge zero since 2025-04-01)",
+  "tariff_choice": "exact tariff name; latest effective date not in the future",
+  "gas_block_use": {
+   "m³/day": 10,
+   "m³/month": 300,
+   "m³/year": 2500
+  },
+  "skipped_charges": [
+   "Gas Supply Transportation Dawn Charge",
+   "Gas from Renewable Sources Supply",
+   "System Expansion Surcharge (Rider I)",
+   "Temporary Connection Surcharge (Rider I)"
+  ],
+  "carbon": "counted when the gas tariff charges it (Quebec cap-and-trade); federal consumer charge zero since 2025-04-01",
   "gj_to_m3": 0.03798,
   "fixed_day_to_month": 30.4167,
   "tou_calendars": "OEB seasonal TOU/ULO calendars hardcoded (upstream hours are free text); holidays follow the weekend rule; consumers ignoring holidays err <1%",
-  "ab_supplements": {
-   "elec_transmission_cad_per_kwh": 0.017,
-   "gas_commodity_cad_per_gj": 2.25,
-   "why": "absent from upstream exports; screening estimates, confidence set to 'low'"
+  "not_included": "taxes, Ontario Electricity Rebate, Alberta municipal access and franchise fees"
+ },
+ "gas_check": {
+  "toronto": {
+   "tariff_average_cad_per_m3": 0.423,
+   "statcan_average_cad_per_m3": 0.442,
+   "gap": -0.042,
+   "months": "2025-11 to 2026-10",
+   "m3_per_customer": 2285
+  },
+  "montreal": {
+   "tariff_average_cad_per_m3": 0.691,
+   "statcan_average_cad_per_m3": 0.581,
+   "gap": 0.189,
+   "months": "2025-11 to 2026-10",
+   "m3_per_customer": 3812
   }
  },
  "files": {
