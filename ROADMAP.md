@@ -14,6 +14,7 @@ Finished build items: [docs/archive/ROADMAP_COMPLETED.md](docs/archive/ROADMAP_C
 | [New Homes Explorer](https://ottawavisuals.github.io/Energy/newhomes) | [NEWHOMES](docs/NEWHOMES.md) | manual |
 | [Heat Pump Explorer](https://ottawavisuals.github.io/Energy/heatpump) | [HEATPUMP](docs/HEATPUMP.md), [METHODOLOGY](HeatPump/METHODOLOGY.md) | prices monthly, the rest manual |
 | [New Heat Pumps](https://ottawavisuals.github.io/Energy/newheatpumps) | [NEWHEATPUMPS](docs/NEWHEATPUMPS.md) | manual |
+| [Homes per Power Plant](https://ottawavisuals.github.io/Energy/generation) | [GENERATION](docs/GENERATION.md) | manual |
 | [Cost of Peak](https://ottawavisuals.github.io/Energy/costofpeak) | [COSTOFPEAK](docs/COSTOFPEAK.md) | manual |
 | [Grid Dashboard](https://ottawavisuals.github.io/Energy/grid) | [GRID](docs/GRID.md) | weekly, Monday |
 | [CEUD Explorer](https://ottawavisuals.github.io/Energy/ceud) | [CEUD](docs/CEUD.md) | manual, yearly |
@@ -27,7 +28,6 @@ Finished build items: [docs/archive/ROADMAP_COMPLETED.md](docs/archive/ROADMAP_C
 
 ## In progress
 
-- [Homes per Power Plant](docs/GENERATION.md): published 2026-12-26. Needs a share image and tab icon.
 ### Site audit
 
 [docs/AUDIT_2026-12-22.md](docs/AUDIT_2026-12-22.md) lists every finding. Still open:

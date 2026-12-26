@@ -34,6 +34,7 @@ SPECS = [
 # Pages without their own tile art (art=None) use their tab symbol, enlarged.
 SPECS += [
  ('buildtime',None,'Construction Length','See how long homes take to build in Canada, and when each trade works.','CMHC · City open data','buildtime.html'),
+ ('generation',None,'Homes per Power Plant','How many all-electric homes one turbine, solar block, dam or reactor can supply in a year.','NRCan · StatCan · EnerGuide','generation.html'),
  ('costofpeak',None,'Cost of Peak','What a new kilowatt of winter peak costs in Ontario: plants, wires and land.','IESO · NREL · FortisBC','costofpeak.html'),
  ('newheatpumps',None,'New Heat Pumps',"What is on Canada's rebate-eligible heat pump list, and how it performs.",'NRCan · ENERGY STAR · Statistics Canada','newheatpumps.html'),
  ('coldcall','cold-call','The Cold Call','An HVAC escape room: find out why the heat pump stopped on a cold night.','NRCan EnerGuide · NRCan CEUD','coldcall.html'),
@@ -55,6 +56,7 @@ SYMBOLS = {
  'heatpump':'<rect x="4" y="8" width="24" height="18" rx="3"/><circle cx="14" cy="17" r="6" stroke="#009D9D"/><path d="m14 12 2 5-5 3m3-3 4 4" stroke="#009D9D"/><path d="M24 10V4m-3 3h6" stroke="#E8A124"/>',
  'buildtime':'<path d="M4 15 14 6l10 9M7 13v14h9"/><circle cx="22" cy="21" r="7" stroke="#009D9D"/><path d="M22 17v4l3 2" stroke="#E8A124"/>',
  'costofpeak':'<path d="M4 4v24h24"/><path d="M7 24c5 0 6-15 10-15s5 11 10 11" stroke="#009D9D" stroke-width="3"/><circle cx="17" cy="9" r="3" fill="#E8A124" stroke="none"/>',
+ 'generation':'<path d="M9 28 11 14"/><path d="M11 12V4m0 8-7 4m7-4 7 4" stroke="#009D9D"/><path d="M17 21 23 16l6 5M19 20v8h8v-8"/><path d="m24 21-2 3h3l-2 3" stroke="#E8A124"/>',
  'newheatpumps':'<rect x="3" y="6" width="20" height="16" rx="3"/><circle cx="11" cy="14" r="5" stroke="#009D9D"/><path d="M11 9v10m-5-5h10" stroke="#009D9D"/><circle cx="23" cy="22" r="7" fill="#E8A124" stroke="none"/><path d="m20 22 2 2 4-4"/>',
  'coldcall':'<path d="M16 4v24M6 10l20 12M26 10 6 22" stroke="#009D9D"/><path d="m13 6 3 3 3-3m-6 20 3-3 3 3"/><circle cx="16" cy="16" r="3" fill="#E8A124" stroke="none"/>',
  'quiz':'<path d="M5 5h22v17H15l-6 6v-6H5Z"/><path d="M12 11a4 4 0 1 1 5 4c-1 0-1 1-1 2" stroke="#009D9D"/><circle cx="16" cy="19.500" r="1.300" fill="#E8A124" stroke="none"/>',

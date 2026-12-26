@@ -5,7 +5,7 @@
 - Palette: navy `#0B2545`, teal `#009D9D`, amber `#E8A124`, on white.
 - Tool artwork is in `assets/icons/`, with small web versions (512×216) in `assets/icons/web/`.
 - Artwork is conceptual. Shapes in it never encode real values.
-- Construction Length, Cost of Peak and New Heat Pumps have no artwork of their own. Their
+- Construction Length, Cost of Peak, New Heat Pumps and Homes per Power Plant have no artwork of their own. Their
   share image shows the tab icon enlarged.
 
 ## Tab icons and share images
