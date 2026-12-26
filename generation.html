@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How many homes can one power plant unit supply?</title>
+<meta name="description" content="Pick a province and see how many all-electric homes a wind turbine, 1 MW of solar, a hydro station or a nuclear reactor produces enough electricity for over a year.">
+<meta property="og:title" content="How many homes can one power plant unit supply?">
+<meta property="og:description" content="Pick a province and see how many all-electric homes a wind turbine, 1 MW of solar, a hydro station or a nuclear reactor produces enough electricity for over a year.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ottawavisuals.github.io/Energy/generation">
+<meta property="og:site_name" content="Ottawa Visuals">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Inter:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/site-theme.css">
+<style>
+/* Reset, theme variables, header and hero live in assets/site-theme.css.
+   Every colour drawn into a canvas comes from PAL (readPalette), never a hex literal. */
+main{max-width:1280px;margin:0 auto;padding:1rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.1rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+.card-title{font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:.85rem}
+.card-title-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:.85rem}
+.card-title-row .card-title{margin-bottom:0}
+.note{font-size:12px;color:var(--light);margin-top:10px;line-height:1.5}
+.section-head{margin:1.6rem 0 .8rem}
+.section-head h2{font-family:'Fraunces',Georgia,serif;font-weight:300;font-size:24px;color:var(--ink);margin:0 0 .25rem}
+.sec-sub{font-size:14px;color:var(--muted);max-width:80ch;margin:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:1rem}
+.chart-box{position:relative;height:340px}
+.chart-box.short{height:230px}
+.chart-box.tall{height:460px}
+.chart-box.scatter{height:560px}
+.chart-block{margin-bottom:1.6rem}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:1rem}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:.8rem 1rem;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.stat-val{font-family:'Fraunces',Georgia,serif;font-size:28px;font-weight:300;color:var(--ink);line-height:1.1}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:4px}
+.stat-sub{font-size:11px;color:var(--light);margin-top:2px}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--border);color:var(--muted);background:var(--surface)}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden}
+.seg button{font:inherit;font-size:12.5px;padding:5px 12px;border:0;background:var(--card);color:var(--text);cursor:pointer}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.program{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.program div{font-size:13px;line-height:1.5;color:var(--text)}
+.program b{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.warn{border-left:3px solid var(--amber);padding-left:12px;color:var(--muted);font-size:13px;margin:.8rem 0 0}
+.tblscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.simple{border-collapse:collapse;font-size:13px;width:100%}
+table.simple th,table.simple td{border-bottom:1px solid var(--border);padding:7px 8px;text-align:right}
+table.simple th:first-child,table.simple td:first-child{text-align:left}
+table.simple th{font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+#err{display:none;margin:1rem 0;padding:.8rem 1rem;border:1px solid var(--neg,#B33A2E);border-radius:var(--r-md);color:var(--text)}
+.sibling-link{font-size:13px}
+.methodology{max-width:1280px;margin:1rem auto 0;padding:0 1rem}
+.methodology details{background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
+.methodology summary{cursor:pointer;list-style:none;padding:.75rem 1rem;font-family:'Fraunces',Georgia,serif;font-size:18px;font-weight:300;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.methodology summary::-webkit-details-marker{display:none}
+.methodology summary::after{content:'+';font-family:'Inter',sans-serif;font-size:22px;color:var(--amber)}
+.methodology details[open] summary::after{content:'–'}
+.methodology .method-body{padding:0 1rem .85rem;font-size:14px;line-height:1.65;color:var(--text)}
+.methodology .method-body h4{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:1.25rem 0 .4rem}
+.methodology .method-body p{margin:0 0 .6rem}
+.methodology .method-body code{background:var(--surface);color:var(--text);padding:1px 5px;border-radius:4px;font-size:12.5px}
+.methodology .method-body .caveats{border-left:3px solid var(--amber);padding-left:12px;color:var(--muted);font-size:13px}
+</style>
+<style>
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
+.ctl label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.ctl select,.units input{font:inherit;font-size:14px;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:var(--r-sm);padding:6px 8px}
+.units{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:1rem;margin-bottom:1rem}
+.units .card{margin:0;display:flex;flex-direction:column;gap:6px}
+.units h3{margin:0;font-size:15px;font-weight:500;color:var(--ink)}
+.units .big{font-family:'Fraunces',Georgia,serif;font-size:38px;font-weight:300;color:var(--ink);line-height:1.05}
+.units .sub{font-size:12.5px;color:var(--muted)}
+.units label{font-size:12.5px;color:var(--muted)}
+.units input{width:5.5em}
+</style>
+<link rel="stylesheet" href="assets/visual-polish.css">
+<script defer src="assets/visual-polish.js"></script>
+</head>
+<body data-energy-tool="generation">
+<script>
+(function(){
+  var t=null;
+  try{t=localStorage.getItem('theme');}catch(e){}
+  if(t!=='light'&&t!=='dark'&&t!=='cb'){
+    t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+  }
+  document.documentElement.dataset.theme=t;
+})();
+</script>
+<header>
+  <div class="header-left">
+    <div class="logo">powerToHomes<span>Canada</span></div>
+    <div class="header-title">Homes per unit of generation</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <a class="sibling-link" href="index.html">⌂ All tools</a>
+    <div class="theme-toggle" role="group" aria-label="Colour theme">
+      <button type="button" class="theme-btn" data-theme="light" aria-pressed="false" title="Light" aria-label="Light theme" onclick="setTheme('light')">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.3M12 19.3v2.3M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.4 12h2.3M19.3 12h2.3M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg>
+      </button>
+      <button type="button" class="theme-btn" data-theme="dark" aria-pressed="false" title="Dark" aria-label="Dark theme" onclick="setTheme('dark')">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.6A8.6 8.6 0 019.4 3.5a8.6 8.6 0 1011.1 11.1z"/></svg>
+      </button>
+      <button type="button" class="theme-btn" data-theme="cb" aria-pressed="false" title="Colour-blind friendly" aria-label="Colour-blind friendly theme" onclick="setTheme('cb')">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1.9 12S5.6 5.3 12 5.3 22.1 12 22.1 12 18.4 18.7 12 18.7 1.9 12 1.9 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="tool-heading"><h1>How many <em>homes</em> can one turbine supply?</h1></div>
+  <p class="hero-sub">Compare wind, solar, hydro and nuclear by the number of <b>all-electric homes</b> whose yearly electricity each one produces. A yearly total is not the same as keeping those homes powered every hour.</p>
+</div>
+
+<main>
+  <div id="err" role="alert"></div>
+  <div class="card">
+    <div class="ctl">
+      <label>Province<select id="prov"></select></label>
+      <label><span>Grid losses: <b id="lossv">5%</b></span><input type="range" id="loss" min="0" max="15" step="0.5" value="5"></label>
+    </div>
+    <p class="note" id="homeline"></p>
+  </div>
+
+  <div class="units" id="units"></div>
+
+  <div class="card">
+    <div class="card-title">Homes per unit, every province (same grid losses)</div>
+    <div class="tblscroll"><table class="simple" id="tbl"></table></div>
+    <p class="note">* Borrowed value: the province has no fleet of that type in the StatCan data, so another area's capacity factor is used. † Small sample of homes.</p>
+  </div>
+</main>
+
+<section class="methodology">
+  <details open>
+    <summary>How we calculate it (simple)</summary>
+    <div class="method-body">
+      <p>Every power source has a maximum output. None runs at that maximum all year: the wind drops, the sun sets, rivers run low and reactors stop for maintenance. We take the maximum, keep only the share that was typically produced, remove what is lost in the power lines, and divide by the yearly electricity use of one home.</p>
+      <p><b>What a "home" is here:</b> a home that runs entirely on electricity, with a heat pump. The figure comes from EnerGuide home energy evaluations and is a computer model of each house, not a meter reading.</p>
+      <p><b>Measured, modelled or assumed:</b> wind, hydro and nuclear output shares are measured (Statistics Canada). Solar output and home use are modelled. Grid losses are a setting you can change.</p>
+      <p class="caveats">These are yearly averages. Solar produces little in winter, when all-electric homes use the most. Wind changes hour to hour. Land area and cost are not covered.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Method, formulas and limits (advanced)</summary>
+    <div class="method-body">
+      <p><code>homes = units × MW × 8,760 × CF × (1 − loss) ÷ MWh_per_home</code></p>
+      <h4>Unit sizes</h4>
+      <p id="m-units"></p>
+      <h4>Capacity factor (CF)</h4>
+      <p>Wind, hydro, nuclear: <code>Σ generation (25-10-0015) ÷ Σ (year-end capacity (25-10-0022) × hours)</code>, all classes of producer, <span id="m-years"></span>. Year-end capacity understates CF where plants were added during a year. Hydro CF reflects how plants were operated and water conditions, not their technical maximum. Refurbishment outages lower nuclear CF, notably in New Brunswick. Provinces without nuclear use Ontario's value; a province without hydro data uses Canada's.</p>
+      <p>Solar: NRCan municipal photovoltaic potential (kWh per kWp DC, south-facing, tilt = latitude, performance ratio 0.75), median of municipalities in the province; <code>CF = kWh/kWp ÷ 8,760</code>. StatCan solar generation is not used: it gave implausibly low values in several provinces.</p>
+      <h4>Home electricity use</h4>
+      <p>Median <code>EGHFCONELEC</code> of post-retrofit (E) records with a heat pump, zero natural gas, oil, propane and wood, and no solar PV. <span id="m-qa"></span> Modelled by HOT2000 under standard operating conditions; mostly houses, and audited homes may not represent all homes. Territories are not covered.</p>
+      <h4>Grid losses</h4>
+      <p>Default 5%, from the World Bank transmission and distribution loss series for Canada (5.1% of output in 2023), read through CEIC. It is national, and the 0–15% slider range is our choice.</p>
+      <h4>Sources</h4>
+      <ul>
+        <li><a href="https://open.canada.ca/data/en/dataset/79fdad93-9025-49ad-ba16-c26d718cc070" target="_blank" rel="noopener">NRCan — Canadian Wind Turbine Database ↗</a></li>
+        <li><a href="https://open.canada.ca/data/en/dataset/490db619-ab58-4a2a-a245-2376ce1840de" target="_blank" rel="noopener">NACEI — Renewable Energy Power Plants, 1 MW or more ↗</a> (August 2017)</li>
+        <li><a href="https://open.canada.ca/data/en/dataset/8b434ac7-aedb-4698-90df-ba77424a551f" target="_blank" rel="noopener">NRCan — Photovoltaic potential of Canada ↗</a></li>
+        <li><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510002201" target="_blank" rel="noopener">StatCan 25-10-0022 ↗</a> and <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510001501" target="_blank" rel="noopener">25-10-0015 ↗</a></li>
+        <li><a href="https://www.opg.com/power-generation/our-power/nuclear/darlington-nuclear/" target="_blank" rel="noopener">OPG — Darlington, 3,512 MW from four units ↗</a></li>
+        <li><a href="https://cnsc-ccsn.gc.ca/eng/resources/status-of-new-nuclear-projects/darlington" target="_blank" rel="noopener">CNSC — Darlington new nuclear project (300 MWe SMR) ↗</a></li>
+        <li><a href="https://www.ceicdata.com/en/canada/environmental-energy-production-and-consumption" target="_blank" rel="noopener">CEIC — Canada, World Bank loss series ↗</a></li>
+      </ul>
+      <p>Full notes: <code>docs/GENERATION.md</code>.</p>
+    </div>
+  </details>
+</section>
+
+<footer>
+  Contains information licensed under the Open Government Licence – Canada and the Statistics Canada Open Licence.
+</footer>
+<script defer src="assets/author-footer.js"></script>
+<script>
+const BASE_URL='./';
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('en-CA');
+const homesFmt=n=>n<100?fmt(n):fmt(Number(n.toPrecision(2)));
+let D=null,UNITS=[];
+const count={};
+
+function setTheme(t){
+  if(!['light','dark','cb'].includes(t))t='light';
+  document.documentElement.dataset.theme=t;
+  try{localStorage.setItem('theme',t);}catch(e){}
+  syncThemeButtons(t);
+}
+function syncThemeButtons(t){
+  document.querySelectorAll('.theme-btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===t)));
+}
+syncThemeButtons(document.documentElement.dataset.theme||'light');
+
+const mwh=(u,p,n)=>n*u.mw*8760*p.factors[u.tech].cf;
+const homes=(u,p,n,loss)=>mwh(u,p,n)*(1-loss)/p.home_mwh;
+
+function render(){
+  const p=D.provinces.find(x=>x.code===$('prov').value), loss=$('loss').value/100;
+  $('lossv').textContent=$('loss').value+'%';
+  $('homeline').textContent=`One all-electric home with a heat pump in ${p.name}: ${p.home_mwh.toFixed(1)} MWh a year (median of ${fmt(p.home_n)} evaluated homes${p.home_n<100?', a very small sample':''}).`;
+  UNITS.forEach(u=>{
+    const f=p.factors[u.tech], n=count[u.id], el=$('u-'+u.id);
+    el.querySelector('.big').textContent=homesFmt(homes(u,p,n,loss));
+    el.querySelector('.calc').textContent=`${fmt(n*u.mw)} MW × 8,760 h × ${(f.cf*100).toFixed(0)}% = ${fmt(mwh(u,p,n))} MWh a year`;
+    el.querySelector('.from').textContent=(u.id==='smr'?'Assumed output share (large reactors), ':u.tech==='solar'?'Modelled output share, ':'Measured output share, ')+f.from+(f.from!==p.name?' (borrowed)':'');
+  });
+  $('tbl').innerHTML='<thead><tr><th>Province</th>'+UNITS.map(u=>`<th>${u.short}</th>`).join('')+'</tr></thead><tbody>'+
+    D.provinces.map(q=>`<tr><td>${q.name}${q.home_n<100?' †':''}</td>`+
+      UNITS.map(u=>`<td class="num">${homesFmt(homes(u,q,1,loss))}${q.factors[u.tech].from!==q.name?' *':''}</td>`).join('')+'</tr>').join('')+'</tbody>';
+}
+
+fetch(BASE_URL+'generation_json/generation.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{
+  D=d;
+  const t=d.turbine,h=d.hydro;
+  UNITS=[
+    {id:'wind',tech:'wind',mw:t.mw,name:'Wind turbine',short:`Wind ${t.mw} MW`},
+    {id:'solar',tech:'solar',mw:1,name:'Solar, 1 MW of panels (DC)',short:'Solar 1 MW'},
+    {id:'hs',tech:'hydro',mw:h.p25,name:'Small hydro station',short:`Hydro ${h.p25} MW`},
+    {id:'hm',tech:'hydro',mw:h.median,name:'Medium hydro station',short:`Hydro ${h.median} MW`},
+    {id:'hl',tech:'hydro',mw:h.p75,name:'Large hydro station',short:`Hydro ${h.p75} MW`},
+    {id:'smr',tech:'nuclear',mw:300,name:'Small modular reactor',short:'SMR 300 MW'},
+    {id:'nuc',tech:'nuclear',mw:878,name:'Large nuclear reactor',short:'Reactor 878 MW'}
+  ];
+  $('units').innerHTML=UNITS.map(u=>{count[u.id]=1;return `<div class="card" id="u-${u.id}"><h3>${u.name} · ${u.mw} MW</h3><div class="big"></div><div class="sub">all-electric homes, yearly total</div><div class="sub calc"></div><div class="sub from"></div><label>How many units <input type="number" min="1" max="1000" value="1" data-id="${u.id}"></label></div>`;}).join('');
+  $('prov').innerHTML=d.provinces.map(p=>`<option value="${p.code}"${p.code==='ON'?' selected':''}>${p.name}</option>`).join('');
+  $('m-units').textContent=`Wind: median rated capacity of the ${fmt(t.n)} turbines commissioned ${t.from}–${t.to} (of ${fmt(t.n_all)} in the database). Hydro: 25th, 50th and 75th percentile of ${fmt(h.n)} Canadian stations of 1 MW or more (whole stations, not single generators; data from August 2017). Solar: a fixed 1 MW DC block. Large reactor: 878 MW net (OPG Darlington, 3,512 MW ÷ 4). SMR: 300 MW, not yet operating in Canada, so it borrows the large-reactor fleet's capacity factor.`;
+  $('m-years').textContent=`${d.cf_years[0]}–${d.cf_years.at(-1)} pooled`;
+  const q=d.home_qa;
+  $('m-qa').textContent=`Kept ${fmt(q.kept)} of ${fmt(q.rows)} paired records; dropped ${fmt(q.no_heat_pump)} with no heat pump, ${fmt(q.uses_another_fuel)} using another fuel and ${fmt(q.has_solar_pv)} with solar PV.`;
+  $('prov').addEventListener('change',render);
+  $('loss').addEventListener('input',render);
+  $('units').addEventListener('input',e=>{const v=Math.min(1000,Math.max(1,Math.round(+e.target.value)||1));count[e.target.dataset.id]=v;render();});
+  render();
+}).catch(e=>{$('err').style.display='block';$('err').textContent='Could not load the data ('+e.message+').';});
+</script>
+</body>
+</html>
