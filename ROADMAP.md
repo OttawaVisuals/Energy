@@ -1,6 +1,6 @@
 # Roadmap
 
-What is live, in progress and next. Updated 2026-12-25.
+What is live, in progress and next. Updated 2026-12-26.
 
 Past decisions and dated notes: [docs/archive/ROADMAP_LOG_2026.md](docs/archive/ROADMAP_LOG_2026.md).
 Finished build items: [docs/archive/ROADMAP_COMPLETED.md](docs/archive/ROADMAP_COMPLETED.md).
@@ -27,7 +27,7 @@ Finished build items: [docs/archive/ROADMAP_COMPLETED.md](docs/archive/ROADMAP_C
 
 ## In progress
 
-- [Homes per Power Plant](docs/GENERATION.md): built 2026-12-25, not yet published. Needs a share image and tab icon.
+- [Homes per Power Plant](docs/GENERATION.md): published 2026-12-26. Needs a share image and tab icon.
 ### Site audit
 
 [docs/AUDIT_2026-12-22.md](docs/AUDIT_2026-12-22.md) lists every finding. Still open:
