@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retrofit Explorer — real Canadian home energy retrofits</title>
+<meta name="description" content="Explore 1.54 million real Canadian home energy retrofits from NRCan EnerGuide audits. Enter your postal code to see what homes like yours did — insulation, heat pumps, fuel switches — and the energy and GHG savings their audits estimate.">
+<meta property="og:title" content="Retrofit Explorer — what did homes like yours do, and did it work?">
+<meta property="og:description" content="1.54 million matched before/after EnerGuide audits across Canada. See real retrofit measures and modelled energy savings for your postal area.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ottawavisuals.github.io/Energy/retrofits">
+<meta property="og:image" content="https://ottawavisuals.github.io/Energy/assets/og/retrofits-v2.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Retrofit Explorer social preview card">
+<meta property="og:site_name" content="Ottawa Visuals">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ottawavisuals.github.io/Energy/assets/og/retrofits-v2.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Inter:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Inter:wght@400;500&display=swap"></noscript>
+<link rel="stylesheet" href="assets/site-theme.css">
+<link rel="stylesheet" href="assets/retrofits.css">
+<link rel="stylesheet" href="assets/feedback.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3QLS1Q554N"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-3QLS1Q554N');
+</script>  
+<link rel="icon" type="image/svg+xml" href="assets/favicons/retrofits.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicons/retrofits.png">
+<link rel="stylesheet" href="assets/visual-polish.css">
+<script defer src="assets/visual-polish.js"></script>
+</head>
+<body data-energy-tool="retrofits">
+<script>
+// Resolved and applied as the very first thing in <body>, before any visible
+// markup is parsed, so there's no flash of the wrong mode. Order per spec:
+// ?view= URL param, then a saved localStorage choice, then default Simple.
+// A URL param is treated as an explicit choice too (persisted to
+// localStorage) so a colleague who bookmarks ?view=advanced keeps seeing it
+// on later visits even once the param is gone.
+(function(){
+  var urlView=new URLSearchParams(location.search).get('view');
+  var mode=(urlView==='advanced'||urlView==='simple')?urlView:(localStorage.getItem('viewMode')||'simple');
+  if(mode!=='advanced')mode='simple';
+  try{localStorage.setItem('viewMode',mode);}catch(e){}
+  document.body.className='mode-'+mode;
+
+  // Theme resolved here for the same reason as the view mode: set on <html>
+  // before any markup paints, so a dark-mode reader never sees a cream flash.
+  // Unset falls through to the OS preference; an explicit choice always wins.
+  var t=null;
+  try{t=localStorage.getItem('theme');}catch(e){}
+  if(t!=='light'&&t!=='dark'&&t!=='cb'){
+    t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+  }
+  document.documentElement.dataset.theme=t;
+})();
+</script>
+
+<header>
+  <div class="header-left">
+    <a class="logo" href="index.html" title="All tools — Ottawa Visuals home">retrofit<span id="logo-province">Canada</span></a>
+    <div class="header-title" id="header-title">Home energy retrofits</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <!-- home-link stays visible on phones (the other sibling links hide
+         at <=600px), so there is always a way back to the hub. -->
+    <a class="sibling-link home-link" href="index.html">⌂ All tools</a>
+    <a class="sibling-link" href="retrofit-insights.html">↳ National insights</a>
+    <div class="header-badge" id="header-badge">EnerGuide data</div>
+    <!-- Theme switch. Labelled by title + aria-label rather than visible text
+         so it stays a compact three-icon pill in the header (same spot as
+         heatpump.html, and one less row in the filter bar on phones);
+         aria-pressed carries the state for screen readers. -->
+    <div class="theme-toggle" role="group" aria-label="Colour theme">
+      <button type="button" class="theme-btn" data-theme="light" aria-pressed="false" title="Light" aria-label="Light theme" onclick="setTheme('light')">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.3M12 19.3v2.3M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.4 12h2.3M19.3 12h2.3M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg>
+      </button>
+      <button type="button" class="theme-btn" data-theme="dark" aria-pressed="false" title="Dark" aria-label="Dark theme" onclick="setTheme('dark')">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.6A8.6 8.6 0 019.4 3.5a8.6 8.6 0 1011.1 11.1z"/></svg>
+      </button>
+      <button type="button" class="theme-btn" data-theme="cb" aria-pressed="false" title="Colour-blind friendly" aria-label="Colour-blind friendly theme" onclick="setTheme('cb')">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1.9 12S5.6 5.3 12 5.3 22.1 12 22.1 12 18.4 18.7 12 18.7 1.9 12 1.9 12z"/><circle cx="12" cy="12" r="2.9"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="hero" id="hero-section">
+  <div class="tool-heading"><img class="tool-heading-art" src="assets/icons/web/retrofit-explorer.webp" alt="" width="512" height="216"><h1>What happened after <em>Canadian home energy retrofits</em>?</h1></div>
+  <p class="hero-sub">Explore matched EnerGuide evaluations to see which upgrades were installed and how modelled energy use, emissions and estimated operating costs changed.</p>
+</div>
+
+<div class="filter-sticky">
+  <!-- Compact state (once scrolled past the hero, all widths): the full
+       filter bar hides behind this one-line summary + an explicit "Edit
+       filters" button — same pattern as heatpump.html's .ctrl-compact-bar.
+       The summary is rebuilt from the selects' own option text, so it can
+       never drift from what the full bar says. -->
+  <div class="filter-compact-bar">
+    <span class="filter-compact-summary" id="filter-compact-summary"></span>
+    <button type="button" class="ctrl-expand-btn" id="filter-expand-btn" aria-expanded="false" aria-controls="filter-bar">
+      <span class="label">Edit filters</span><span class="chev">▾</span>
+    </button>
+  </div>
+  <div class="filter-bar" id="filter-bar">
+    <div class="filter-group" style="flex:0 1 170px"><label for="province-sel">Province</label>
+      <select id="province-sel">
+        <option value="CA" selected>All of Canada</option>
+        <option value="AB">Alberta</option>
+        <option value="BC">British Columbia</option>
+        <option value="MB">Manitoba</option>
+        <option value="NB">New Brunswick</option>
+        <option value="NF">Newfoundland & Labrador</option>
+        <option value="NT">Northwest Territories</option>
+        <option value="NS">Nova Scotia</option>
+        <option value="NU">Nunavut</option>
+        <option value="ON">Ontario</option>
+        <option value="PE">Prince Edward Island</option>
+        <option value="QC">Quebec</option>
+        <option value="SK">Saskatchewan</option>
+      </select>
+    </div>
+    <div class="filter-group" style="flex:0 1 200px"><label for="pc-input">Your postal code</label>
+      <input id="pc-input" type="text" autocomplete="postal-code" maxlength="7" placeholder="e.g. K1A 0B1" aria-describedby="pc-hint">
+    </div>
+    <button type="button" class="filter-explore" id="explore-btn" aria-expanded="false" style="display:none" onclick="toggleExploreMap()"><span class="exp-ic">◈</span><span id="explore-btn-text">Explore the map</span></button>
+    <!-- The area (FSA) is now chosen from the map or the postal box, not a
+         visible dropdown. This hidden <select> stays as the single source of
+         truth for the current area: the map click / postal jump set its value
+         and dispatch 'change', which runs the same selection logic as before. -->
+    <select id="fsa-sel" hidden aria-hidden="true" tabindex="-1"><option value="">All areas (province-wide)</option></select>
+    <div class="filter-group"><label for="type-sel">House type</label>
+      <select id="type-sel"><option value="">All types</option></select>
+    </div>
+    <div class="filter-group"><label for="era-sel">Program era</label>
+      <select id="era-sel">
+        <option value="">All eras</option>
+        <option value="ecoenergy">ecoENERGY (2007&ndash;2012)</option>
+        <option value="none">No program</option>
+        <option value="greener">Greener Homes (2021&ndash;2024)</option>
+      </select>
+    </div>
+    <div class="filter-group" data-mode="advanced" style="display:none"><label for="fuel-sel">Heating fuel</label>
+      <select id="fuel-sel"><option value="">All fuels</option></select>
+    </div>
+    <div class="filter-group" data-mode="advanced" style="display:none"><label for="depth-sel">Retrofit depth</label>
+      <select id="depth-sel">
+        <option value="">Any depth</option>
+        <option value="Deep_Retrofit">Deep — 50% or more saved</option>
+        <option value="Medium_Retrofit">Medium — over 10%, under 50%</option>
+        <option value="Shallow_Retrofit">Shallow — 0 to 10% saved</option>
+      </select>
+    </div>
+    <div class="filter-group" data-mode="advanced" style="display:none"><label id="measures-label" for="measures-btn">Measures done</label>
+      <div class="multi-select" id="measures-dd">
+        <button type="button" class="multi-select-btn" id="measures-btn" aria-haspopup="true" aria-expanded="false"><span id="measures-btn-text">Any measures</span><span class="caret">&#9660;</span></button>
+        <div class="multi-select-panel" id="measures-panel" role="group" aria-labelledby="measures-label"></div>
+      </div>
+    </div>
+    <div class="filter-spacer"></div>
+    <div class="mode-toggle" role="group" aria-label="View mode">
+      <button type="button" class="mode-btn" data-view="simple" onclick="setViewMode('simple')">Simple</button>
+      <button type="button" class="mode-btn" data-view="advanced" onclick="setViewMode('advanced')">Advanced</button>
+    </div>
+    <button class="filter-reset" onclick="resetFilters()">Reset filters</button>
+    <div class="filter-match">
+      <span class="area-chip" id="area-chip" style="display:none"></span>
+      <span class="filter-count"><strong id="result-count">—</strong> retrofits match<span id="match-count-extra"></span><button type="button" class="info-btn" aria-label="What does homes in this view mean?" data-info="Matched before/after homes fitting your filters — and their share of every home here with any EnerGuide audit on file." data-method="m-pairing">?</button></span>
+    </div>
+  </div>
+  <div class="filter-count-bar">
+    <span class="filter-count" id="small-n-warn" style="display:none;color:var(--amber)">Small sample — medians and percentages here are noisy, read them as rough indications only</span>
+    <span class="filter-count" id="pc-hint" style="display:none;color:var(--red)" role="status"></span>
+  </div>
+</div>
+
+<!-- Shared SVG defs for EUI gradient (referenced by id, no random IDs needed) -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <linearGradient id="eui-grad" x1="0" x2="1" y1="0" y2="0">
+      <!-- style= not stop-color=, so the theme vars apply: stop-color is a
+           valid CSS property but a presentation ATTRIBUTE cannot take var(). -->
+      <stop offset="0%" style="stop-color:var(--d-pos)"/>
+      <stop offset="40%" style="stop-color:var(--d-secondary)"/>
+      <stop offset="100%" style="stop-color:var(--d-neg)"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- FSA map: visual companion to the "Your FSA" dropdown above — click a
+     shape to select that FSA the same way picking it from the dropdown
+     would. Hidden for "All of Canada" (no combined map yet) and for any
+     province whose boundary file hasn't been generated. -->
+<div class="map-wrap" id="fsa-map-card" style="display:none">
+  <div class="map-head">
+    <div>
+      <div class="card-title" style="margin-bottom:0">Find your area</div>
+      <p class="note" style="margin:2px 0 0">Each shape is a postal area — the first 3 characters of a postal code. Click one to select it. Colour = <span id="map-color-meaning">audited homes</span>; grey = no audit data.</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="chart-legend-inline" id="map-legend"></div>
+      <button class="filter-reset" id="map-reset-btn" style="display:none" onclick="resetFsaMapZoom()">Reset view</button>
+    </div>
+  </div>
+  <div class="map-svg-wrap">
+    <svg id="fsa-map-svg" viewBox="0 0 600 600" role="img" aria-label="Map of postal-code areas in this province"></svg>
+    <div class="map-zoom-ctrl">
+      <button id="map-zoom-in" type="button" aria-label="Zoom in" onclick="zoomFsaMapBy(0.7)">+</button>
+      <button id="map-zoom-out" type="button" aria-label="Zoom out" onclick="zoomFsaMapBy(1/0.7)">–</button>
+    </div>
+    <div class="map-attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors © <a href="https://www.esri.com/en-us/legal/copyright-trademarks" target="_blank" rel="noopener">Esri</a></div>
+    <div id="map-tip" style="display:none;position:fixed;background:rgba(11,37,69,0.92);color:#fff;font-size:12px;font-family:Inter,sans-serif;padding:7px 11px;border-radius:6px;pointer-events:none;z-index:200;line-height:1.6;white-space:nowrap"></div>
+  </div>
+</div>
+
+<main>
+  <details class="card intro-details" id="interpretation-card">
+    <summary class="card-title">Before you interpret these results</summary>
+    <div class="can-cannot-grid">
+      <div class="can-cannot-col">
+        <div class="can-cannot-head">Disclaimer</div>
+        <ul>
+          <li>Results are based on EnerGuide/HOT2000 modelled energy use, not utility bills.</li>
+          <li>Most matched homes participated in retrofit programs and completed a follow-up evaluation.</li>
+          <li>Results describe energy, emissions and estimated operating costs only. Retrofit cost is a separate, proof-of-concept estimate — see below.</li>
+          <li>Comfort, indoor air quality and homeowner satisfaction are not available in the source data.</li>
+        </ul>
+      </div>
+      <div class="can-cannot-col can-cannot-yes">
+        <div class="can-cannot-head">This tool CAN show</div>
+        <ul>
+          <li>What upgrades were most common</li>
+          <li>How much modelled energy use changed</li>
+          <li>How often heat pumps were installed</li>
+          <li>How modelled emissions changed</li>
+          <li>Estimated operating-cost changes at today's energy rates</li>
+          <li>A proof-of-concept estimated retrofit cost and payback for some measures and homes (not full coverage — see the retrofit cost card)</li>
+        </ul>
+      </div>
+      <div class="can-cannot-col can-cannot-no">
+        <div class="can-cannot-head">This tool CANNOT show</div>
+        <ul>
+          <li>Actual retrofit invoices or contractor quotes</li>
+          <li>Actual utility bills</li>
+          <li>Comfort improvements</li>
+          <li>Occupant satisfaction</li>
+          <li>Indoor air quality changes</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">The homes shown here are not a random sample of Canadian homes. Most have both a pre- and post-retrofit EnerGuide evaluation, which often means they participated in a retrofit incentive program and completed a follow-up assessment.</p>
+  </details>
+
+  <div class="section-head">
+    <h2 data-icon="results">Did the retrofits work?</h2>
+    <p class="sec-sub">The bottom-line outcome across every home in this view.</p>
+  </div>
+
+<!-- Top stats: tiered by importance — outcomes (largest) → retrofit activity. Sample-context
+     ("homes in this view" / match %) now lives in the filter bar's match-count line. -->
+  <div class="kpi-tier kpi-tier-outcomes">
+    <div class="kpi-tier-label">Outcomes</div>
+    <div class="stats-grid stats-grid-outcomes">
+      <div class="stat-card"><div class="stat-label"><span class="cap-simple">Typical energy saving</span><span class="cap-advanced">Median energy saving</span></div><div class="stat-value green" id="s-median">—</div><div class="stat-sub" id="s-median-sub">loading…</div></div>
+      <div class="stat-card" data-mode="advanced"><div class="stat-label"><span class="cap-simple">Energy saved per m²</span><span class="cap-advanced">Median EUI saving</span></div><div class="stat-value green" id="s-eui-saving">—</div><div class="stat-sub">kWh/m² · <span class="cap-simple">typical home</span><span class="cap-advanced">median home</span></div></div>
+      <div class="stat-card" id="s-cost-card" style="display:none"><div class="stat-label"><span class="cap-simple">Estimated typical bill saving</span><span class="cap-advanced">Estimated median bill saving</span><button type="button" class="info-btn" aria-label="How is the bill saving estimated?" data-info="Each home's yearly energy use, before and after, priced at today's provincial rates. Running cost only, at current prices." data-method="m-caveats">?</button></div><div class="stat-value green" id="s-cost-saving">—</div><div class="stat-sub">$/yr · <span class="cap-simple">typical home</span><span class="cap-advanced">median home</span></div></div>
+      <div class="stat-card"><div class="stat-label"><span class="cap-simple">Emissions saved</span><span class="cap-advanced">Median GHG saving</span></div><div class="stat-value green" id="s-ghg-saving">—</div><div class="stat-sub"><span class="cap-simple">tonnes CO₂/yr</span><span class="cap-advanced">tCO2e/yr</span> · <span class="cap-simple">typical home</span><span class="cap-advanced">median home</span></div></div>
+    </div>
+  </div>
+
+  <div class="kpi-tier kpi-tier-activity">
+    <div class="kpi-tier-label">Retrofit activity</div>
+    <div class="stats-grid stats-grid-activity">
+      <div class="stat-card"><div class="stat-label">Heat pumps added<button type="button" class="info-btn" aria-label="What counts as a heat pump added?" data-info="No heat pump at the first audit, one at the follow-up." data-method="m-measures">?</button></div><div class="stat-value accent" id="s-hp">—</div><div class="stat-sub" id="s-hp-sub"></div></div>
+      <div class="stat-card"><div class="stat-label">Fuel switches<button type="button" class="info-btn" aria-label="What counts as a fuel switch?" data-info="Main heating fuel changed between the two audits — e.g. oil or gas to electricity." data-method="m-derived">?</button></div><div class="stat-value" id="s-fs">—</div><div class="stat-sub" id="s-fs-sub">changed heating fuel</div></div>
+      <div class="stat-card"><div class="stat-label">Deep retrofits<button type="button" class="info-btn" aria-label="What counts as a deep retrofit?" data-info="Total energy use dropped 50% or more. Medium = over 10% and under 50% saved, shallow = 0 to 10%. Homes that used MORE energy after the retrofit (2.6% of pairs) fall into none of the three, so the three shares do not add up to 100%." data-method="m-derived">?</button></div><div class="stat-value" id="s-deep">—</div><div class="stat-sub" id="s-deep-sub"></div></div>
+      <div class="stat-card"><div class="stat-label"><span class="cap-simple">Solar panels added</span><span class="cap-advanced">Solar PV added</span><button type="button" class="info-btn" aria-label="What counts as solar PV added?" data-info="Homes with solar panels recorded at the follow-up audit." data-method="m-caveats">?</button></div><div class="stat-value accent" id="s-solar">—</div><div class="stat-sub" id="s-solar-sub"></div></div>
+      <div class="stat-card"><div class="stat-label"><span class="cap-simple">Upgrades per home</span><span class="cap-advanced">Avg. measures per home</span><button type="button" class="info-btn" aria-label="How is average number of measures calculated?" data-info="Average number of the 8 tracked upgrades per home — roof, wall, foundation and floor insulation, air sealing, windows, heating, heat pump." data-method="m-derived">?</button></div><div class="stat-value accent" id="s-avg-measures">—</div><div class="stat-sub"><span class="cap-simple">average of 8 tracked upgrades</span><span class="cap-advanced">measures · mean per home</span></div></div>
+    </div>
+  </div>
+
+<!-- Energy saving distribution 1% — the headline outcome, right under the KPIs -->
+  <div class="card">
+    <div class="card-title-row"><div class="card-title"><span class="cap-simple">How much did homes save?</span><span class="cap-advanced">Energy saving distribution — 1% increments</span></div><div class="chart-legend-inline"><div class="chart-legend-item"><span class="chart-legend-dot" style="background:var(--d-pos)"></span>Saved energy</div><div class="chart-legend-item"><span class="chart-legend-dot" style="background:var(--d-neg)"></span>Used more</div></div></div>
+    <div class="cw cw-xl"><canvas id="hist-chart"></canvas></div>
+    <p class="note"><span class="cap-simple">Most homes use less energy after a retrofit. About 2.6% show higher modelled use; the data cannot say why.</span><span class="cap-advanced">Negative values mean modelled energy use was higher at the follow-up audit (2.6% of homes, mostly small changes). The data cannot say why.</span></p>
+  </div>
+
+<!-- Audit funnel — how the area's full audited population narrows to the
+     matched, filtered homes shown on the page. The three left stages are fixed
+     for the area (recomputed only when the area changes); only the final split
+     tracks the filter dropdowns. Advanced-only (a data-provenance view). -->
+  <div class="card" id="funnel-card" data-mode="advanced" style="display:none">
+    <div class="card-title-row"><div class="card-title">From every audit to your selection<button type="button" class="info-btn" aria-label="How to read this funnel" data-info="How every audited home in this area narrows to the matched before/after pairs, then to your filtered selection." data-method="m-pairing">?</button></div><div class="chart-legend-inline" id="funnel-legend"></div></div>
+    <div style="overflow-x:auto;position:relative">
+      <svg id="funnel-svg" style="width:100%;min-width:520px" height="360"></svg>
+    </div>
+    <p class="note"><span class="cap-simple">How the full list of audited homes in this area narrows down to the matched before/after homes shown here, and how many match your filters.</span><span class="cap-advanced">Left to right: every audited home in the area → split by which evaluations it has → the ones that formed a valid before/after pair → the ones matching your current filters. Only the last step changes when you adjust filters.</span></p>
+  </div>
+
+
+
+  <div class="section-head">
+    <h2 data-icon="energy">Energy &amp; emissions — before vs after</h2>
+    <p class="sec-sub">How much each home used and emitted before and after the work, and how the fuel mix shifted.</p>
+  </div>
+
+<!-- EUI: Advanced-only — duplicates the plain-language "Typical energy
+     saving" (%) KPI with a more technical kWh/m² framing. -->
+  <div class="card" data-mode="advanced">
+    <div class="card-title"><span class="cap-simple">Energy use per square metre (kWh/m²)</span><span class="cap-advanced">Energy use intensity (EUI) — kWh per m²</span><button type="button" class="info-btn" aria-label="How to read this chart" data-info="Energy use per m², before (red), after (green), and what the advisor recommended at the pre-retrofit audit (purple, dashed). Amber bars show the size of each home's improvement." data-method="m-derived">?</button></div>
+    <div class="eui-row" id="eui-kpis"></div>
+    <div class="cw cw-lg"><canvas id="eui-chart"></canvas></div>
+    <p class="note"><span class="cap-simple">Energy use per square metre, before, after, and what the advisor recommended — lower is more efficient.</span><span class="cap-advanced">EUI = total energy (kWh) ÷ floor area (m²). Purple dashed line: the advisor's <em>recommended</em> upgrades, not what was done (postal-code view only). Amber bars: how far EUI dropped in homes that improved. Values above 500 kWh/m² are clipped.</span></p>
+  </div>
+
+
+
+
+<!-- GHG emissions -->
+  <div class="card">
+    <div class="card-title"><span class="cap-simple">Greenhouse gas emissions — tonnes of CO₂ per year</span><span class="cap-advanced">GHG emissions — tCO2e per year</span><button type="button" class="info-btn" aria-label="How to read this chart" data-info="Yearly emissions before (red) vs after (green). Amber bars show the size of each home's reduction. Calculated from each home's own fuel use at today's official emission factors — see Methodology, 'GHG emissions'." data-method="m-ghg-scenarios">?</button></div>
+    <div class="eui-row" id="ghg-kpis"></div>
+    <div class="cw cw-lg"><canvas id="ghg-chart"></canvas></div>
+    <p class="note"><span class="cap-simple">Greenhouse gas emissions from home energy use, before and after.</span><span class="cap-advanced">Modelled annual greenhouse gas emissions from home energy use. Fuel switching to electricity can lower GHG even when total energy use rises, depending on grid mix. Pre- and post-retrofit distributions are shown as lines; the amber bars show the reduction distribution. Calculated from each home's own fuel consumption × current (2026) official ECCC emission factors, the same factors for every audit year — see Methodology, "GHG emissions".</span></p>
+  </div>
+
+  
+
+<!-- Energy bill $ — pre/post annual running cost at current rates.
+     All provinces/territories (utility_rates_reference.json coverage); hidden
+     elsewhere by renderCost/renderProvinceCost + the s-cost-card gate.
+     Mirrors the EUI/GHG card. -->
+  <div class="card" id="cost-card" style="display:none">
+    <div class="card-title">Energy bill — $ per year at current rates<button type="button" class="info-btn" aria-label="How to read this chart" data-info="Estimated yearly energy bill at today's rates, before (red) vs after (green). Amber bars show the size of each home's saving." data-method="m-caveats">?</button></div>
+    <div class="eui-row" id="cost-kpis"></div>
+    <div class="cw cw-lg"><canvas id="cost-chart"></canvas></div>
+    <p class="note"><span class="cap-simple">Estimated yearly energy bill before and after, at today's rates — lower is cheaper to run.</span><span class="cap-advanced">Modelled energy × current provincial residential rates, without fixed monthly charges. This is what a home like this would save today, not a past bill. Bills above $8,000/yr are clipped. <a href="#m-prices" onclick="openMethodology(event,'m-prices')">Where the prices come from, and their limits →</a></span></p>
+  </div>
+
+
+
+
+<!-- Design heat loss (kW — peak heating demand, NOT annual energy).
+     Advanced-only: too technical a concept for the Simple view. -->
+  <div class="card" data-mode="advanced">
+    <div class="card-title">Design heat loss — pre &amp; post (kW)<button type="button" class="info-btn" aria-label="How to read this chart" data-info="Peak heating power a home needs at its winter design temperature — a statistically defined cold day, not literally the coldest on record — before (red) vs after (green). Amber bars show each reduction." data-method="m-derived">?</button></div>
+    <div class="cw cw-lg"><canvas id="heatloss-chart"></canvas></div>
+    <p class="note"><span class="cap-simple">The heating power a home needs on the coldest design day — lower means a better-sealed, better-insulated home that's cheaper to keep warm.</span><span class="cap-advanced">Modelled design heat loss (kW) at the design outdoor temperature — the peak heating demand the envelope imposes, i.e. what heating equipment is sized against. A lower post value can allow a smaller furnace or heat pump at replacement time. Pre- and post-retrofit distributions are shown as lines; amber bars show the per-home reduction distribution.</span></p>
+  </div>
+
+<!-- Where the heat actually goes: ANNUAL loss (EGHHL*, kWh/yr) split by
+     building component. Distinct from the design-heat-loss card above, which
+     is peak power (kW) on the design day — same word, different quantity.
+     Per-home means, so the six components sum to the total. -->
+  <div class="card">
+    <div class="card-title-row"><div class="card-title">Where the heat escapes — annual loss by component<button type="button" class="info-btn" aria-label="How to read this chart" data-info="Average annual heat loss per home through each part of the building envelope, before (blue) and after (green) the retrofit. Components sum to the whole-home total." data-method="m-derived">?</button></div></div>
+    <div id="hlcomp-panel"></div>
+    <p class="note"><span class="cap-simple">Every home loses heat through its walls, roof, windows, foundation and the air that leaks through gaps. This shows where it goes, and which parts the retrofits actually fixed.</span><span class="cap-advanced">Mean annual heat loss per home (HOT2000 <code>EGHHL*</code>, kWh/yr) by envelope component, averaged over the current selection. Means rather than medians so the six components sum to the whole-home figure.</span></p> <! Might need to add a question to the EnerGuide team about this to understand what each component represent> 
+  </div>
+
+  
+
+<!-- Fuel breakdown: pre/post box-fill rows per fuel, plus a per-fuel savings row -->
+  <div class="card" data-mode="advanced">
+    <div class="card-title-row"><div class="card-title">Energy by fuel — pre vs post · total kWh across all matched homes</div><div class="chart-legend-inline" id="waterfall-legend"></div></div>
+    <div class="cw cw-lg"><canvas id="waterfall-chart"></canvas></div>
+    <p class="note">Each fuel gets a box sized to its larger of pre/post use; the fill level shows the actual pre or post value as a share of that box, so a half-filled box means usage dropped by half. The bottom row shows the resulting saving (green) or increase (red) per fuel. This chart uses <strong>total</strong> energy summed across all matched homes, so each fuel's share adds up to the true total. Hover any box for exact values.</p>
+  </div>
+
+<!-- Same chart, space-heating energy only. FSA mode only — the province
+       precompute has no heating-only per-fuel figures (see
+       renderWaterfallHeating). Hidden by toggleHeatWaterfallCard(). -->
+  <div class="card" id="waterfall-heat-card" data-mode="advanced" style="display:none">
+    <div class="card-title-row"><div class="card-title">Space heating by fuel — pre vs post · total kWh across all matched homes</div><div class="chart-legend-inline" id="waterfall-heat-legend"></div></div>
+    <div class="cw cw-lg"><canvas id="waterfall-heat-chart"></canvas></div>
+    <p class="note">Read exactly like the chart above, but counting only the energy HOT2000 attributes to <strong>space heating</strong> — domestic hot water, appliances, and lighting are excluded.</p>
+  </div>
+
+  
+
+<!-- Sankey -->
+  <div class="card" data-mode="advanced">
+    <div class="card-title">Heating fuel flow — aggregate energy pre → post (GWh)</div>
+    <div style="overflow-x:auto;position:relative">
+      <svg id="sankey-svg" style="width:100%;min-width:500px" height="420"></svg>
+      <div id="sankey-tip" style="display:none;position:fixed;background:rgba(11,37,69,0.92);color:#fff;font-size:12px;font-family:Inter,sans-serif;padding:7px 11px;border-radius:6px;pointer-events:none;z-index:200;line-height:1.6;white-space:nowrap"></div>
+    </div>
+    <p class="note">Flow width = total energy (GWh) across all matched homes. Grey flows = same fuel, no switch. Coloured flows = fuel switch. Hover a flow for details.</p>
+  </div>
+
+  
+
+  <div class="section-head">
+    <h2 data-icon="upgraded">What was upgraded</h2>
+    <p class="sec-sub">Which measures were carried out, and how far insulation and airtightness actually moved.</p>
+  </div>
+
+<!-- Audits per year & type. FSA view counts row-level Pre/Post_Year; province &
+     Canada views use precomputed per-slice d_year_bins/e_year_bins (see
+     renderProvinceAuditYearChart) so the chart works in every mode. -->
+  <div class="card" id="audit-year-card" data-mode="advanced">
+    <div class="card-title-row"><div class="card-title" data-icon="individual">Audits per year — initial (D) &amp; follow-up (E)<button type="button" class="info-btn" aria-label="How to read this chart" data-info="Audits by year — initial (D) and follow-up (E). Solid = matches your filters, faded = the rest." data-method="m-pairing">?</button></div><div class="chart-legend-inline" id="audit-year-legend"></div></div>
+    <div class="cw cw-lg"><canvas id="audit-year-chart"></canvas></div>
+    <p class="note">Initial (D) and follow-up (E) audits by year. <span class="cap-advanced">Two bars per year (D then E); </span>solid segments are the homes matching your current filters, faded segments are the rest — so you can see when the selected retrofits were done against all audit activity in the area.</p>
+  </div>
+
+<!-- Measures -->
+  <div class="card"><div class="card-title">What measures were done</div><div id="measures-list"></div></div>
+
+  <div class="simple-more" data-mode="simple-only">
+    <button type="button" onclick="setViewMode('advanced')">See the detailed breakdown — equipment, fuel flow &amp; neighbourhood data ↓</button>
+  </div>
+
+
+
+<!-- Measures by vintage — FSA mode only (needs row-level YearBuilt + per-
+     measure flags; province-wide precomputed stats don't cross-tabulate
+     these two). Hidden by toggleVintageCard(). -->
+  <div class="card" id="vintage-card" data-mode="advanced" style="display:none">
+    <div class="card-title">Measures by vintage</div>
+    <div class="cw cw-xl"><canvas id="vintage-chart"></canvas></div>
+    <p class="note">For homes built in each decade, the share that got each measure. Vintage buckets with fewer than 20 matched homes are dropped to avoid noisy percentages.</p>
+  </div>
+
+
+
+<!-- Insulation KPIs + distributions.
+     Advanced-only: R-value/RSI/ACH50 language is too technical for Simple. -->
+  <div class="card" data-mode="advanced">
+    <div class="card-title"><span class="cap-simple">Insulation &amp; air leakage — before vs after</span><span class="cap-advanced">Insulation &amp; air leakage — median pre → post</span><button type="button" class="info-btn" aria-label="How to read these charts" data-info="Before (red) vs after (green) for each measure. Amber bars count only the homes that improved on it." data-method="m-measures">?</button></div>
+    <div class="kpi-grid" id="kpi-grid"></div>
+    <p class="note" style="margin-bottom:1rem"><span class="cap-simple">Higher R-value and lower air leakage are both better.</span><span class="cap-advanced">R-value = imperial thermal resistance (higher = better; RSI shown in brackets is the metric equivalent, R = RSI × 5.68). ACH50 = air changes per hour at 50 Pa (lower = better).</span></p>
+    <div class="measure-chart-block">
+      <div class="measure-chart-title-row">
+        <div class="measure-chart-title" data-icon="roof">Roof insulation</div>
+      </div>
+      <div class="cw cw-lg"><canvas id="roof-chart"></canvas></div>
+    </div>
+    <div class="measure-chart-block">
+      <div class="measure-chart-title-row">
+        <div class="measure-chart-title" data-icon="wall">Wall insulation</div>
+      </div>
+      <div class="cw cw-lg"><canvas id="wall-chart"></canvas></div>
+    </div>
+    <div class="measure-chart-block">
+      <div class="measure-chart-title-row">
+        <div class="measure-chart-title" data-icon="foundation">Foundation insulation</div>
+      </div>
+      <div class="cw cw-lg"><canvas id="fnd-chart"></canvas></div>
+    </div>
+    <div class="measure-chart-block" style="margin-bottom:0">
+      <div class="measure-chart-title-row">
+        <div class="measure-chart-title" data-icon="air">Air leakage</div>
+      </div>
+      <div class="cw cw-lg"><canvas id="air-chart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Follow-through vs the advisor's recommended upgrade — FSA mode only
+       (needs Plan_*, see Python/ers_web_pipeline.py's "Added 2026-08-11"
+       note). Hidden by toggleFollowThroughCard(). -->
+  <div class="card" id="followthrough-card" data-mode="advanced" style="display:none">
+    <div class="card-title-row"><div class="card-title" data-icon="upgraded">Did homes follow the advisor's recommendation?<button type="button" class="info-btn" aria-label="How to read this chart" data-info="For each component, of the homes where the advisor's plan called for a meaningful upgrade: green = met or beat the recommended value, amber = improved but fell short, red = no meaningful change." data-method="m-derived">?</button></div><div class="chart-legend-inline" id="followthrough-legend"></div></div>
+    <div class="cw cw-lg"><canvas id="followthrough-chart"></canvas></div>
+    <p class="note">For each component, restricted to homes where the pre-retrofit audit's plan called for a meaningfully better value (&ge;10% improvement over the pre-retrofit value — the same threshold used elsewhere on this page to flag a component as "upgraded"): the share that met or exceeded the recommended value, the share that improved but not as far as recommended, and the share with no meaningful change. Components with fewer than 20 such homes in the current selection are omitted.</p>
+  </div>
+
+<!-- Solar PV -->
+  <div class="card" data-mode="advanced">
+    <div class="card-title">Solar PV adoption</div>
+    <div class="eui-row" id="solar-kpis"></div>
+    <p class="note">Share of matched homes with solar PV recorded pre- and post-retrofit, and the median system size among adopters.</p>
+  </div>
+
+  
+
+  <div class="section-head" data-mode="advanced">
+    <h2 data-icon="homes">The homes in this view</h2>
+    <p class="sec-sub">Who these retrofitted homes are — vintage, size, type — and how they sit within the wider neighbourhood.</p>
+  </div>
+
+<!-- Year + Floor area -->
+  <div class="grid-2" data-mode="advanced">
+    <div class="card"><div class="card-title-row"><div class="card-title">Year built</div><div class="chart-legend-inline" id="year-legend"></div></div><div class="cw cw-sm"><canvas id="year-chart"></canvas></div></div>
+    <div class="card"><div class="card-title-row"><div class="card-title">Floor area (m²)</div><div class="chart-legend-inline" id="area-legend"></div></div><div class="cw cw-sm"><canvas id="area-chart"></canvas></div></div>
+  </div>
+
+
+
+<!-- Type + Storeys donuts -->
+  <div class="grid-2" data-mode="advanced">
+    <div class="card"><div class="card-title-row"><div class="card-title">Building type</div><div class="chart-legend-inline" id="type-legend"></div></div><div class="cw cw-md"><canvas id="type-chart"></canvas></div></div>
+    <div class="card"><div class="card-title">Number of storeys</div><div class="cw cw-md"><canvas id="storey-chart"></canvas></div></div>
+  </div>
+
+
+
+<!-- Housing stock — 2021 Census. FSA view reads census_json/fsa_census.json
+       directly; province and Canada views read the rollup of the same file
+       (Python/rollup_census.py). The note text swaps with the scope, so it
+       lives in JS (CENSUS_NOTE_*) rather than here. -->
+  <div class="card" id="census-card" data-mode="advanced" style="display:none">
+    <div class="card-title" id="census-title">Neighbourhood housing stock — 2021 Census</div>
+    <!-- Coverage — how much of this area's housing the audit sample actually
+         covers — leads the card. It was a half-doughnut gauge, which stood a
+         head taller than the KPI tiles beside it and broke the row; it is now
+         the first tile in the same grid, keeping the emphasis (own accent,
+         a fill bar the others don't have) without the height. -->
+    <div class="kpi-grid" id="census-coverage-kpis"></div>
+    <div class="kpi-grid" id="census-owner-kpis" style="margin-top:1rem"></div>
+    <p class="note" id="census-note"></p>
+  </div>
+
+  
+
+  <div class="section-head" data-mode="advanced">
+    <h2 data-icon="equipment">Equipment detail</h2>
+    <p class="sec-sub">Raw heat-pump and window references recorded for the matched homes.</p>
+  </div>
+
+<!-- Heat pump + backup pairing, and sizing vs. design heat loss -->
+  <div class="grid-2" data-mode="advanced">
+    <div class="card">
+      <div class="card-title" data-icon="heatpump">Heat pump + backup<button type="button" class="info-btn" aria-label="How is the backup identified?" data-info="For homes with a heat pump, the recorded heating-equipment fuel is the companion/backup system HOT2000 tracks separately from the heat pump itself — not the heat pump's own energy source (always electricity)." data-method="m-derived">?</button></div>
+      <div class="measure-chart-title">Backup fuel — share of heat-pump homes</div>
+      <div class="cw cw-md"><canvas id="hp-backup-donut"></canvas></div>
+      <div class="measure-chart-title" style="margin-top:1rem">Electricity vs. backup-fuel energy — mean kWh/yr<button type="button" class="info-btn" aria-label="How is this comparison built?" data-info="Mean heating-only energy per home, for homes whose backup is gas, oil or propane. Electric-backup homes are excluded — the heat pump's own electricity draw can't be split from an electric backup's, both share one HOT2000 column." data-method="m-derived">?</button></div>
+      <div class="cw cw-md"><canvas id="hp-backup-energy-chart"></canvas></div>
+      <p class="note">Top: the backup system recorded with each heat pump. Bottom: how much of the season's heating the heat pump carried, for homes with gas, oil or propane backup. Electric and wood backup cannot be separated in the data, so they are left out of the bottom chart.</p>
+    </div>
+    <div class="card">
+      <div class="card-title" data-icon="heatpump">Heat pump sizing — capacity vs. design heat loss<button type="button" class="info-btn" aria-label="How to read this chart" data-info="Heat pump heating capacity, from its AHRI certificate, divided by the home's design heat loss. 1.0 means the heat pump alone covers the full peak heating load; below 1.0 means the backup system covers the rest on the coldest days — a deliberate, common design choice, not a sizing mistake." data-method="m-derived">?</button></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:.6rem">
+        <label for="hpsizing-temp-sel" style="font-size:12px;color:var(--muted)">Outdoor temperature</label>
+        <select id="hpsizing-temp-sel">
+          <option value="47">8.3°C</option>
+          <option value="5">−15°C</option>
+        </select>
+      </div>
+      <div class="cw cw-lg"><canvas id="hpsizing-chart"></canvas></div>
+      <p class="note"><span class="cap-simple">How much of a home's peak heating need the heat pump alone can cover, at the selected outdoor temperature.</span><span class="cap-advanced">AHRI-certified heating capacity ÷ design heat loss (both kW). Homes without a matching AHRI certificate are left out; coverage is best from about 2019 (Methodology, section F).</span></p>
+    </div>
+  </div>
+
+
+
+<!-- Heat pump AHRI numbers + window codes -->
+  <div class="grid-2" data-mode="advanced">
+    <div class="card">
+      <div class="card-title" data-icon="heatpump">Common heat pump models (outdoor unit)</div>
+      <div id="ahri-list" class="equip-list"></div>
+      <p class="note">The 5 most common outdoor units, before and after retrofit combined. One outdoor unit can have several AHRI certificates, one per indoor pairing; each is listed under it with its ratings. Click an AHRI number to open its directory page.</p>
+    </div>
+    <div class="card">
+      <div class="card-title" data-icon="window">Common window codes</div>
+      <div class="grid-2">
+        <div>
+          <div class="measure-chart-title" style="margin-bottom:.5rem">Pre-retrofit</div>
+          <div id="window-pre-list" class="equip-list"></div>
+        </div>
+        <div>
+          <div class="measure-chart-title" style="margin-bottom:.5rem">Post-retrofit</div>
+          <div id="window-post-list" class="equip-list"></div>
+        </div>
+      </div>
+      <p class="note">Top 5 window codes by frequency, decoded into glazing/coating/fill/spacer/frame using NRCan's published code tables.</p>
+    </div>
+  </div>
+
+  <!-- Most common window changes — FSA mode only (needs paired per-home
+       pre/post codes). Hidden by toggleWindowChangesCard(). -->
+  <div class="card" id="window-changes-card" data-mode="advanced" style="display:none">
+    <div class="card-title">Most common window changes</div>
+    <div id="window-changes-list" class="equip-list"></div>
+    <p class="note">For homes with a decodable window code both before and after, the share where each attribute changed at all, ranked — top 5 of 6 tracked attributes. "Most often" shows the single most common from → to change for that attribute. Codes outside NRCan's standard table (custom/user-defined windows) aren't included.</p>
+  </div>
+
+  
+
+<!-- Retrofit cost estimate — REMDB-priced incremental cost per measure, plus
+     a payback estimate against the bill-saving figure above. Separate
+     tree (retrofit_costs_json/), not part of fsa_json — see
+     docs/RETROFIT_COSTS.md. Hidden by setRetroCostCardVisible() when no
+     priced data exists for the current province/FSA (rollout in progress,
+     not every area is covered by every province run yet). Collapsed by
+     default (no `open` attribute) — it's a proof-of-concept side estimate,
+     not the headline outcome, so it shouldn't compete with the KPIs/charts
+     above for attention on first load. -->
+  <details class="card intro-details" id="retro-cost-card" style="display:none">
+    <summary class="card-title"><span>Estimated retrofit cost<span class="badge badge-medium" style="margin-left:8px">Proof of concept</span></span></summary>
+    <div class="card-title-row" style="justify-content:flex-end">
+      <button type="button" class="info-btn" aria-label="How is retrofit cost estimated?" data-info="Priced against PNNL/DOE's REMDB cost-per-measure database (2023 USD, no CAD conversion). Insulation/air sealing/windows are full material+install cost; an ASHP is netted against the pre-audit heating system it replaced, and can be negative. Not every measure or every home is priced — see the methodology page." data-method="m-retrocost">?</button>
+      <div id="retro-band-seg" role="group" aria-label="Cost estimate band" style="display:flex;gap:6px">
+        <button type="button" class="sort-btn" data-band="0" onclick="setRetroBand(0)">Low (p10)</button>
+        <button type="button" class="sort-btn active" data-band="1" onclick="setRetroBand(1)">Mid (p50)</button>
+        <button type="button" class="sort-btn" data-band="2" onclick="setRetroBand(2)">High (p90)</button>
+      </div>
+    </div>
+    <div class="eui-row" id="retro-cost-kpis"></div>
+    <div id="retro-cost-measures"></div>
+    <p class="note" id="retro-cost-note"><span class="cap-simple">Estimated extra cost of the efficient choice over what a homeowner would likely have done anyway, from a US cost database (2023 US dollars, not converted). This is an experiment, not a quote.</span><span class="cap-advanced">Extra cost over a like-for-like replacement, in 2023 US dollars. Payback = extra cost ÷ yearly $ saved. Confidence is lower for Alberta and for homes heated with oil, propane or wood, and not every upgrade or home is priced. <a href="#m-retrocost" onclick="openMethodology(event,'m-retrocost')">Full methodology →</a></span></p>
+  </details>
+
+  <div class="section-head" id="sec-individual" data-mode="advanced">
+    <h2 data-icon="individual">Individual retrofits</h2>
+    <p class="sec-sub">Every matched home in this postal area, one row each — click to expand. (Shown when a single area is selected.)</p>
+  </div>
+
+<!-- Table (FSA mode only — province-wide view has no row-level data) -->
+  <div class="card" id="table-card" data-mode="advanced">
+    <div class="card-title">Individual retrofits — click a row for detail</div>
+    <div class="sort-row">
+      <span class="sort-label">Sort by</span>
+      <button class="sort-btn active" id="sb-saving" onclick="sortBy('saving')">Energy saving</button>
+      <button class="sort-btn" id="sb-year" onclick="sortBy('year')">Year built</button>
+      <button class="sort-btn" id="sb-area" onclick="sortBy('area')">Floor area</button>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr>
+          <th>Area</th><th>Type</th><th>Built</th><th>m²</th>
+          <th>EUI kWh/m²</th><th>Fuel</th><th>Saving</th><th>Depth</th>
+          <th id="th-retro-cost" style="display:none">Est. cost</th><th id="th-retro-payback" style="display:none">Payback</th>
+        </tr></thead>
+        <tbody id="tbl-body"></tbody>
+      </table>
+    </div>
+    <div class="tbl-footer" id="tbl-footer"></div>
+  </div>
+
+</main>
+
+<section class="methodology" aria-label="Methodology">
+  <details>
+    <summary>How this data was built — methodology</summary>
+    <div class="method-body">
+      <p>This tool visualises real home-energy audits. Here is where the data comes from, how it is transformed and analysed.</p>
+
+      <h4>1 · Where the data comes from</h4>
+      <p>Audit data comes from Natural Resources Canada's <strong><a href="https://natural-resources.canada.ca/energy-efficiency/product-energy-ratings/energuide" target="_blank" rel="noopener">EnerGuide</a> Rating System (ERS)</strong> <a href="https://open.canada.ca/data/en/dataset/0a7619fd-2ffe-44b5-9027-3dfcec0866fd" target="_blank" rel="noopener">open dataset</a>, which covers home-energy audits across Canada from <strong>2004 to 2026</strong>. In an audit, a registered energy advisor visits a home and models it in <a href="https://natural-resources.canada.ca/energy-efficiency/home-energy-efficiency/tools-industry-professionals" target="_blank" rel="noopener">HOT2000</a>, NRCan's energy software, to estimate how much energy the home uses and where it is lost.</p>
+
+      <h4 id="m-pairing">2 · Matching "before retrofit" and "after retrofit"</h4>
+      <p>Each audit is tagged <strong>D</strong> (initial, "before retrofit") or <strong>E</strong> (follow-up, "after retrofit"). We keep a home when it has <strong>at least one of each</strong>. If it has several, we use the <strong>earliest</strong> before audit and the <strong>latest</strong> after audit. The after audit must not be dated earlier than the before audit; the same month is fine. Homes audited only once are left out, because there is nothing to compare.</p>
+
+      <h4>3 · Making sure it's really the same home</h4>
+      <p>To avoid accidentally comparing two different homes (or a home that had a major addition), a pair is kept only if, between the two audits, the <strong>floor area changed by no more than 5%</strong>, the <strong>house type, number of storeys, and number of dwelling units stayed the same</strong>, and <strong>both audits used the same weather data</strong> in the energy model. Pairs that fail these checks are removed before anything is counted.</p>
+
+      <h4 id="m-units">4 · Converting everything to the same units</h4>
+      <p>The source records each fuel in its own unit, so we convert everything to <strong>kilowatt-hours (kWh)</strong>. We calculate greenhouse-gas emissions ourselves: each home's own fuel use multiplied by today's official emission factors. That way, homes audited in different years compare fairly. We do not use the audit's own GHG number (see section I below).</p>
+
+      <h4 id="m-derived">5 · Fields we calculate ourselves</h4>
+      <p>From the audit values we derive the numbers you see:</p>
+      <p><strong>EUI (energy use intensity)</strong>: total energy ÷ floor area, so small and large homes compare fairly.<br>
+      <strong>Energy saving %</strong>: (before − after) ÷ before. It is negative in 2.6% of homes, meaning modelled use rose. About 57% of those have no upgrade recorded, and the reason is not known.<br>
+      <strong>Retrofit depth</strong>: <em>Shallow</em> is 0 to 10% saved, <em>Medium</em> is more than 10% and less than 50%, <em>Deep</em> is 50% or more. Homes whose use rose are in none of the three, so the shares do not add up to 100%.<br>
+      <strong>Fuel switch</strong>: the main heating fuel changed, for example gas to electricity.<br>
+      <strong>Design heat loss</strong>: the heating power the home needs on the coldest design day, from the audit. It sets the size of the heating equipment. It is not yearly energy use.<br>
+      <strong>Average measures per home</strong>: how many of the 8 upgrades below each home did, on average.</p>
+
+      <h4 id="m-measures">6 · What counts as an "upgrade"</h4>
+      <p>Each measure is flagged per home using a sensible threshold, so tiny modelling wiggles don't get counted as real work:</p>
+      <p><strong>Roof, wall, foundation or floor insulation</strong>: the insulation value rose by more than 10%.<br>
+      <strong>Air sealing</strong>: air leakage fell by more than 10%.<br>
+      <strong>Windows changed</strong>: the recorded window type is different.<br>
+      <strong>Heat pump added</strong>: none recorded before, one recorded after.<br>
+      <strong>Heating system changed</strong>: the heating fuel or equipment type is different, and no heat pump was added. This keeps one home from counting twice. The per-home table keeps the raw flag, so there both can be true.</p>
+
+      <h4>7 · Two views: postal code or province</h4>
+      <p><strong>Postal code.</strong> When you pick a single <strong>FSA</strong> (the first three characters of a postal code), the tool loads the actual individual audit records for that area and calculates everything live in your browser — that is why you also get the sortable table of individual homes.</p>
+      <p><strong>Province.</strong> When you look at a whole <strong>province</strong>, doing that over hundreds of thousands of records would be slow, so the medians and chart shapes are <strong>pre-calculated once</strong>. Both paths use the <em>same</em> bucket widths and definitions, so the two views agree.</p>
+
+      <h4>8 · How the histograms are built</h4>
+      <p>Charts that show a distribution group values into fixed-width "buckets" and count how many homes fall in each — for example energy-use buckets are <code>20 kWh/m²</code> wide, design-heat-loss buckets <code>2 kW</code>, and the saving-% chart uses <code>1%</code> steps. The "improvement" charts only count homes that actually got better on that measure, so homes that stayed flat don't dilute the picture.</p>
+
+      <h4 id="m-caveats">9 · Things to keep in mind</h4>
+      <p class="caveats">These are <strong>modelled</strong> estimates, not utility bills: actual use varies with weather and habits. Charts leave out extreme values (for example EUI above 500 kWh/m²) to stay readable. Solar panels are rarely recorded before a retrofit, so "solar added" may count some homes that already had them. The source has <strong>no retrofit costs and no bills</strong>. Dollar figures here are our estimates from modelled energy use and current rates.</p>
+      <p class="caveats"><strong>The sample is self-selected.</strong> Most of these homes took part in an incentive program, finished their work and booked the follow-up audit. Other renovations are not captured, so savings here are likely somewhat higher than average.</p>
+
+      <h4 id="m-retrocost">10 · Estimated retrofit cost &amp; payback (proof of concept)</h4>
+      <p class="caveats">This is an experiment. The audits have no costs, so we price each home's recorded upgrades with a US cost database, <a href="https://remdb.nlr.gov/" target="_blank" rel="noopener">REMDB</a> (2023 US dollars, not converted or adjusted for Canada).</p>
+      <ul><li><strong>Cost</strong> is the extra spent compared with a like-for-like replacement. A heat pump is compared with a new heating system plus air conditioner, so its extra cost can be negative. Insulation, air sealing, solar panels and heat-recovery ventilators count at full cost.</li>
+      <li><strong>Low, Mid and High</strong> are the 10th, 50th and 90th percentile costs in REMDB.</li>
+      <li><strong>Payback</strong> is the Mid cost ÷ the home's yearly savings. It is hidden when savings are near zero or negative, and less certain for Alberta and for homes heated with oil, propane or wood.</li>
+      <li><strong>Not covered:</strong> furnaces, boilers, floor insulation, doors, and all apartments, duplexes and triplexes. 13% of covered homes have no priced upgrade.</li></ul>
+      <p>Formulas and assumptions: <a href="https://github.com/OttawaVisuals/Energy/blob/main/docs/RETROFIT_COSTS.md" target="_blank" rel="noopener">docs/RETROFIT_COSTS.md</a>.</p>
+    </div>
+  </details>
+</section>
+
+<section class="methodology" aria-label="Advanced methodology">
+  <details id="advanced-methodology">
+    <summary>Advanced methodology — source columns, formulas &amp; pipeline</summary>
+    <div class="method-body">
+      <p>This section documents the full technical pipeline for readers familiar with the EnerGuide Rating System (ERS) dataset and HOT2000 — including the original source column names, every conversion factor and threshold, and the transformation scripts. Column names in <code>UPPERCASE</code> are the original headers of the ERS public CSVs; mixed-case names (e.g. <code>Pre_TotalEnergy</code>) are the fields this site derives from them.</p>
+
+      <div class="card" style="margin:1.2rem 0">
+        <div class="card-title">Pipeline overview — CSVs to interactive charts <span style="font-weight:400;color:var(--muted)">(hover any box)</span></div>
+        <div style="overflow-x:auto;position:relative">
+          <svg id="pipeline-svg" viewBox="0 0 900 560" style="width:100%;min-width:760px" role="img" aria-label="Flow diagram: ERS CSVs are cleaned, paired, checked for a valid same-home match, converted to kWh and reduced to derived fields, enriched with emission factors, then stored as Parquet, transformed into JSON enriched with supplementary datasets, and served as the Canada, province and FSA views of this site. A separate proof-of-concept branch prices recorded measures against an external cost database and joins the result back in client-side by house ID.">
+            <defs>
+              <marker id="pipe-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0L10,5L0,10Z" style="fill:var(--muted)"/>
+              </marker>
+            </defs>
+            <g style="font-family:Inter,sans-serif">
+              <g style="fill:none;stroke:var(--muted);stroke-width:1.5" marker-end="url(#pipe-arrow)">
+                <path d="M119,99 L146,99"/>
+                <path d="M256,99 L289,99"/>
+                <path d="M415,99 L438,99"/>
+                <path d="M493,52 L493,36"/>
+                <path d="M548,99 L572,99"/>
+                <path d="M698,99 L730,99"/>
+                <path d="M793,138 L793,164"/>
+                <path d="M475,177 L475,208"/>
+                <path d="M293,177 L293,208"/>
+                <path d="M113,177 L113,208"/>
+                <path d="M672,384 L672,242"/>
+                <path d="M113,262 C113,300 293,300 293,330"/>
+                <path d="M293,262 L293,330"/>
+                <path d="M475,262 C475,300 293,300 293,330"/>
+                <path d="M793,36 L793,60"/>
+              </g>
+              <g style="fill:none;stroke:var(--muted);stroke-width:1.5">
+                <path d="M572,177 L113,177"/>
+                <path d="M672,269 L704,269"/>
+                <path d="M672,307 L704,307"/>
+                <path d="M672,345 L704,345"/>
+                <path d="M672,384 L704,384"/>
+              </g>
+              <text x="510" y="47" text-anchor="middle" font-size="11" font-weight="600" style="fill:var(--red)">No</text>
+              <text x="560" y="90" text-anchor="middle" font-size="11" font-weight="600" style="fill:var(--green)">Yes</text>
+
+              <g style="fill:var(--card);stroke:var(--border);stroke-width:1.3">
+                <rect x="9" y="60" width="110" height="78" rx="8"/>
+                <rect x="146" y="60" width="110" height="78" rx="8"/>
+                <rect x="289" y="60" width="126" height="78" rx="8"/>
+                <rect x="572" y="60" width="126" height="78" rx="8"/>
+                <rect x="730" y="60" width="126" height="78" rx="8"/>
+                <rect x="34" y="208" width="158" height="54" rx="8"/>
+                <rect x="214" y="208" width="158" height="54" rx="8"/>
+                <rect x="396" y="208" width="158" height="54" rx="8"/>
+              </g>
+
+              <g class="flow-tip" tabindex="0" data-tip="Annual public extracts, 2004–2026&#10;4,542,544 raw audit records&#10;All provinces &amp; territories (PROVINCE column)">
+                <rect x="9" y="60" width="110" height="78" rx="8" fill="transparent" stroke="none"/>
+                <g text-anchor="middle" style="fill:var(--text)">
+                  <text x="64" y="84" font-size="12" font-weight="600">ERS CSVs</text>
+                  <text x="64" y="102" font-size="11" style="fill:var(--muted)">Annual extracts</text>
+                  <text x="64" y="116" font-size="11" style="fill:var(--muted)">2004–2026</text>
+                </g>
+              </g>
+              <g class="flow-tip" tabindex="0" data-tip="Stream-read via PyArrow, ~100k-row batches&#10;All columns read as strings; numeric coercion happens per column&#10;Categorical values case-normalized (e.g. &quot;single detached&quot; vs &quot;Single Detached&quot;)">
+                <rect x="146" y="60" width="110" height="78" rx="8" fill="transparent" stroke="none"/>
+                <g text-anchor="middle" style="fill:var(--text)">
+                  <text x="201" y="84" font-size="12" font-weight="600">Prepare</text>
+                  <text x="201" y="102" font-size="11" style="fill:var(--muted)">Clean and normalize</text>
+                  <text x="201" y="116" font-size="11" style="fill:var(--muted)">data</text>
+                </g>
+              </g>
+              <g class="flow-tip" tabindex="0" data-tip="Grouped by HOUSEID across all file years&#10;Earliest D (initial) + latest E (follow-up)&#10;1,541,128 matched homes (1,451,433 before the 2026-09-23/25 rule changes)">
+                <rect x="289" y="60" width="126" height="78" rx="8" fill="transparent" stroke="none"/>
+                <g text-anchor="middle" style="fill:var(--text)">
+                  <text x="352" y="84" font-size="12" font-weight="600">Pair audits</text>
+                  <text x="352" y="102" font-size="11" style="fill:var(--muted)">Group by HOUSEID</text>
+                  <text x="352" y="116" font-size="11" style="fill:var(--muted)">Earliest D + latest E</text>
+                </g>
+              </g>
+              <g class="flow-tip" tabindex="0" data-tip="Unit conversion to kWh, 6 fuels&#10;48 derived fields: % saved, EUI, retrofit depth, fuel switch, 8 measure flags">
+                <rect x="572" y="60" width="126" height="78" rx="8" fill="transparent" stroke="none"/>
+                <g text-anchor="middle" style="fill:var(--text)">
+                  <text x="635" y="84" font-size="12" font-weight="600">Calculate</text>
+                  <text x="635" y="102" font-size="11" style="fill:var(--muted)">Convert to kWh,</text>
+                  <text x="635" y="116" font-size="11" style="fill:var(--muted)">savings &amp; measures</text>
+                </g>
+              </g>
+              <g class="flow-tip" tabindex="0" data-tip="Per-province Parquet, Snappy compression&#10;~50 columns + 2 GHG columns added by the emission-factors sidecar step&#10;One file per province/territory">
+                <rect x="730" y="60" width="126" height="78" rx="8" fill="transparent" stroke="none"/>
+                <g text-anchor="middle" style="fill:var(--text)">
+                  <text x="793" y="84" font-size="12" font-weight="600">Store data</text>
+                  <text x="793" y="102" font-size="11" style="fill:var(--muted)">Store outputs</text>
+                  <text x="793" y="116" font-size="11" style="fill:var(--muted)">in parquet files</text>
+                </g>
+              </g>
+              <g class="flow-tip" tabindex="0" data-tip="aggregate_canada.py — additive counts &amp; histogram bins; exact national medians from every matched row (medians are not additive)">
+                <rect x="34" y="208" width="158" height="54" rx="8" fill="transparent" stroke="none"/>
+                <g text-anchor="middle" style="fill:var(--text)">
+                  <text x="113" y="234" font-size="12" font-weight="600">Canada JSON</text>
+                  <text x="113" y="250" font-size="11" style="fill:var(--muted)">Precomputed charts</text>
+                </g>
+              </g>
+              <g class="flow-tip" tabindex="0" data-tip="precompute_province_stats.py — one file per province: medians, measure counts, Sankey fuel-flow totals, per-fuel means, all histogram bins, per house-type slice">
+                <rect x="214" y="208" width="158" height="54" rx="8" fill="transparent" stroke="none"/>
+                <g text-anchor="middle" style="fill:var(--text)">
+                  <text x="293" y="234" font-size="12" font-weight="600">Province JSON</text>
+                  <text x="293" y="250" font-size="11" style="fill:var(--muted)">Precomputed charts</text>
+                </g>
+              </g>
+              <g class="flow-tip" tabindex="0" data-tip="split_fsa_json.py — one file per FSA, raw matched rows&#10;Array-of-arrays layout: ~77% smaller than array-of-objects&#10;Median ≈490 rows per FSA, largest ≈5,800">
+                <rect x="396" y="208" width="158" height="54" rx="8" fill="transparent" stroke="none"/>
+                <g text-anchor="middle" style="fill:var(--text)">
+                  <text x="475" y="234" font-size="12" font-weight="600">FSA JSON</text>
+                  <text x="475" y="250" font-size="11" style="fill:var(--muted)">Detailed home-level data</text>
+                </g>
+              </g>
+
+              <g class="flow-tip" tabindex="0" data-tip="Same-home integrity filters — a pair is dropped if:&#10;• FLOORAREA changed &gt;5% vs D&#10;• TYPEOFHOUSE, STOREYS or NUMDWELLINGUNITS changed&#10;  (compared robustly: numeric-equal counts as equal, capitalization ignored, jointly-blank counts as unchanged; NUMDWELLINGUNITS blank or 0 in one audit counts as unchanged)&#10;• WTHDATA (weather file) differs between D and E&#10;• E's ENTRYDATE is before D's (same month is kept)">
+                <polygon points="493,52 548,99 493,146 438,99" style="fill:var(--surface);stroke:var(--d-secondary);stroke-width:1.5"/>
+                <text x="493" y="103" text-anchor="middle" font-size="11.5" font-weight="600" style="fill:var(--text)">Valid pair?</text>
+              </g>
+
+              <g class="flow-tip" tabindex="0" data-tip="Homes failing the same-home checks above.&#10;~831,000 otherwise-valid pairs were wrongly dropped here before the NUMDWELLINGUNITS string-vs-numeric fix (2026-07-18).">
+                <rect x="459" y="10" width="69" height="26" rx="8" style="fill:var(--badge-neg-bg);stroke:var(--red);stroke-width:1.3"/>
+                <text x="493" y="27" text-anchor="middle" font-size="11" font-weight="600" style="fill:var(--badge-neg-fg)">Exclude</text>
+              </g>
+
+              <g class="flow-tip" tabindex="0" data-tip="ECCC 2026 official emission factors (electricity by province; gas/oil/propane fixed constants; wood = 0, biogenic-neutral)&#10;Same current factors for every audit year; the audit's own ERSGHG field is not used&#10;Adds 2 GHG columns per home (Pre_/Post_GHG_current)">
+                <rect x="736" y="8" width="120" height="28" rx="8" style="fill:var(--surface);stroke:var(--purple);stroke-width:1.3"/>
+                <text x="796" y="26" text-anchor="middle" font-size="11" font-weight="600" style="fill:var(--text)">Emission factors</text>
+              </g>
+
+              <g style="fill:var(--surface);stroke:var(--border);stroke-width:1.2">
+                <rect x="704" y="256" width="132" height="25" rx="12.5"/>
+                <rect x="704" y="294" width="132" height="25" rx="12.5"/>
+                <rect x="704" y="332" width="132" height="25" rx="12.5"/>
+                <rect x="704" y="371" width="132" height="25" rx="12.5"/>
+              </g>
+              <g class="flow-tip" tabindex="0" data-tip="2021 Census Profile, FSA geography (98-401-X2021013)&#10;~30 characteristics: population, dwelling counts &amp; type, tenure, period of construction, condition, owner costs &amp; values&#10;Context panel only — never enters the retrofit calculations">
+                <rect x="704" y="256" width="132" height="25" rx="12.5" fill="transparent" stroke="none"/>
+                <text x="770" y="273" text-anchor="middle" font-size="11" style="fill:var(--text)">2021 Census</text>
+              </g>
+              <g class="flow-tip" tabindex="0" data-tip="Natural gas / oil / propane: MaxPr1me/canada-utility-rates + StatCan 18-10-0001 + NRCan Prices by City&#10;Electricity: offgridsolarsystem.ca (re-sourced 2026-07 after MaxPr1me's Saskatchewan rate was found ~67% stale)&#10;Powers the Energy bill chart and the retrofit-cost payback figure">
+                <rect x="704" y="294" width="132" height="25" rx="12.5" fill="transparent" stroke="none"/>
+                <text x="770" y="311" text-anchor="middle" font-size="11" style="fill:var(--text)">Energy Rates</text>
+              </g>
+              <g class="flow-tip" tabindex="0" data-tip="StatCan 2021 cartographic boundary file (lfsa000b21a_e)&#10;Reprojected Lambert conformal conic → WGS84, area-scaled simplification">
+                <rect x="704" y="332" width="132" height="25" rx="12.5" fill="transparent" stroke="none"/>
+                <text x="770" y="349" text-anchor="middle" font-size="11" style="fill:var(--text)">FSA map</text>
+              </g>
+              <g class="flow-tip" tabindex="0" data-tip="AHRI Directory of Certified Product Performance, looked up by AHRI number&#10;Brand, model, capacity @ 47/17/5°F, HSPF2, SEER2/EER2, COP @ 5°F, refrigerant, ENERGY STAR &amp; cold-climate flags, listing status">
+                <rect x="704" y="371" width="132" height="25" rx="12.5" fill="transparent" stroke="none"/>
+                <text x="770" y="388" text-anchor="middle" font-size="11" style="fill:var(--text)">AHRI directory</text>
+              </g>
+
+              <g class="flow-tip" tabindex="0" data-tip="3 scripts, Parquet → static JSON&#10;split_fsa_json.py + precompute_province_stats.py + aggregate_canada.py&#10;Enriched with Census, energy-rate, AHRI and boundary data at this stage">
+                <rect x="572" y="164" width="283" height="78" rx="8" style="fill:var(--surface);stroke:var(--d-secondary);stroke-width:1.5"/>
+                <g text-anchor="middle" style="fill:var(--text)">
+                  <text x="714" y="190" font-size="13" font-weight="600">Transform and add data</text>
+                  <text x="714" y="210" font-size="11" style="fill:var(--muted)">Transform data into JSON files for web loading</text>
+                  <text x="714" y="224" font-size="11" style="fill:var(--muted)">and add supplemental data</text>
+                </g>
+              </g>
+
+              <g class="flow-tip" tabindex="0" data-tip="Fetches only the smallest JSON that answers the current selection: one province file with no FSA chosen, or one FSA's raw-row file (median ≈490 rows) when one is">
+                <rect x="112" y="330" width="362" height="101" rx="8" style="fill:var(--navy)"/>
+                <g text-anchor="middle" style="fill:var(--on-navy)">
+                  <text x="293" y="368" font-size="15" font-weight="600">Interactive website</text>
+                  <text x="293" y="392" font-size="11">Canada → Province → FSA</text>
+                </g>
+              </g>
+
+              <g style="fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4,3" marker-end="url(#pipe-arrow)">
+                <path d="M64,138 L64,470"/>
+                <path d="M169,500 L199,500"/>
+                <path d="M369,500 L399,500"/>
+                <path d="M495,470 C495,380 476,380 476,266"/>
+              </g>
+              <g style="fill:var(--card);stroke:var(--border);stroke-width:1.3;stroke-dasharray:4,3">
+                <rect x="9" y="470" width="160" height="60" rx="8"/>
+                <rect x="199" y="470" width="170" height="60" rx="8"/>
+                <rect x="399" y="470" width="192" height="60" rx="8"/>
+              </g>
+              <g class="flow-tip" tabindex="0" data-tip="retrofit_cost_extract_fields.py — pulls fields the main pipeline doesn't carry (footprint, window/door counts, ASHP ducted/ductless config, pre-existing cooling) straight from the raw yearly CSVs">
+                <rect x="9" y="470" width="160" height="60" rx="8" fill="transparent" stroke="none"/>
+                <g text-anchor="middle" style="fill:var(--text)">
+                  <text x="89" y="494" font-size="11.5" font-weight="600">Extract cost fields</text>
+                  <text x="89" y="510" font-size="11" style="fill:var(--muted)">Footprint, windows,</text>
+                  <text x="89" y="522" font-size="11" style="fill:var(--muted)">ASHP config (raw CSVs)</text>
+                </g>
+              </g>
+              <g class="flow-tip" tabindex="0" data-tip="retrofit_cost_estimate.py — prices each recorded measure against PNNL/DOE's REMDB (2023 USD, vintage 2024.12.23)&#10;Incremental cost only — full REMDB cost, or netted against the BAU heating/cooling system it replaces&#10;All 10 provinces + NT and NU (Yukon has no ERS records)&#10;1,509,263 single-dwelling paired records — the 1,541,128 matched pairs less 31,865 apartments/duplexes/triplexes, which are not priced&#10;1,313,102 of those priced (87%)">
+                <rect x="199" y="470" width="170" height="60" rx="8" fill="transparent" stroke="none"/>
+                <g text-anchor="middle" style="fill:var(--text)">
+                  <text x="284" y="494" font-size="11.5" font-weight="600">Price vs REMDB</text>
+                  <text x="284" y="510" font-size="11" style="fill:var(--muted)">Low/Mid/High, incremental</text>
+                  <text x="284" y="522" font-size="11" style="fill:var(--muted)">vs business-as-usual</text>
+                </g>
+              </g>
+              <g class="flow-tip" tabindex="0" data-tip="build_retrofit_costs_json.py — companion tree, retrofit_costs_json/&lt;PROV&gt;/&lt;FSA&gt;.json, mirrors fsa_json's own array-of-arrays layout&#10;Deliberately kept separate from fsa_json — cost methodology has changed independently of the ERS row data repeatedly during development&#10;Joined client-side by HOUSEID when an FSA is selected">
+                <rect x="399" y="470" width="192" height="60" rx="8" fill="transparent" stroke="none"/>
+                <g text-anchor="middle" style="fill:var(--text)">
+                  <text x="495" y="494" font-size="11.5" font-weight="600">Retrofit costs JSON</text>
+                  <text x="495" y="510" font-size="11" style="fill:var(--muted)">Per-FSA companion tree</text>
+                  <text x="495" y="522" font-size="11" style="fill:var(--muted)">joined client-side by HOUSEID</text>
+                </g>
+              </g>
+              <text x="13" y="555" font-size="11" font-style="italic" style="fill:var(--muted)">Proof-of-concept branch — separate from the main ERS pipeline, priced against an external US cost database (section H)</text>
+            </g>
+          </svg>
+        </div>
+        <p class="note">How an audit file becomes a row on this page. The dashed branch is the retrofit-cost estimate (section H). Hover over any box, or focus it with Tab, for detail.</p>
+      </div>
+
+      <h4>A · Source data &amp; record selection</h4>
+      <p>Input is NRCan's public ERS dataset as annual CSV extracts (evaluation entry years 2004–2026, all provinces and territories, using the <code>PROVINCE</code> column). Records are separated on <code>EVALTYPE</code>: <strong>D</strong> = initial (pre-retrofit) evaluation, <strong>E</strong> = follow-up (post-retrofit) evaluation. Pairs are formed on <code>HOUSEID</code>, across all file years, with these rules applied in order:</p>
+      <p><strong>Pairing.</strong> A <code>HOUSEID</code> is kept if it has at least one D and one E record. If it has several, it is reduced to its <strong>earliest D and latest E</strong>, selected by those records' own <code>EVALUATIONSID</code>. The E's <code>ENTRYDATE</code> must be no earlier than the D's. <code>ENTRYDATE</code> is recorded to the month, so same-month pairs (84,754) tie and are kept; the EnerGuide data team confirmed they are usable. Records with no <code>ENTRYDATE</code> are excluded. IDs are normalized first, because files up to 2025 write <code>5063805.0</code> and the 2026 file writes <code>5063805</code>.</p>
+      <p class="caveats"><strong>Homes with several audits.</strong> 149,145 homes (about 9% of those with both types) have more than one D or E. A home with two separate retrofit projects contributes one row covering both.</p>
+      <p><strong>Same-home integrity filters.</strong> A pair is dropped when the home appears to have physically changed between D and E:</p>
+      <ul>
+        <li><code>FLOORAREA</code> changed by more than ±5% relative to D, which must be &gt; 0. That is about the size of a small addition or a newly finished basement.</li>
+        <li>a change in <code>TYPEOFHOUSE</code>, <code>STOREYS</code>, or <code>NUMDWELLINGUNITS</code></li>
+        <li>a different HOT2000 weather file (<code>WTHDATA</code>, e.g. <code>Wth110</code> → <code>Wth2020</code>). A new weather file changes modelled use by itself. Blank on either side is not treated as a change.</li>
+      </ul>
+      <p>How the structural fields are compared:</p>
+      <ul>
+      <li><code>NUMDWELLINGUNITS</code> is compared as a number. Blank or <code>0</code> means "not recorded" and never drops a pair; only two recorded counts that differ (e.g. 1 → 2) do.</li>
+      <li><code>TYPEOFHOUSE</code> and <code>STOREYS</code> ignore capitalization. Blank in both audits counts as unchanged; blank in only one drops the pair.</li>
+      <li>No other outlier filter applies to records. Extreme values are clipped only when charts are drawn (section G).</li>
+      </ul>
+      <p class="caveats"><strong>Result (2026-09-25 build).</strong> About 1,646,734 <code>HOUSEID</code>s carry both a D and an E, and 1,541,128 matched pairs (93.6%) survive. Removed, in order: date order 482 · floor area 63,236 · house type, storeys or dwelling units 6,474 · weather file 35,940. An independent recount (<code>diagnose_pairing_drops.py</code>) lands within 355 pairs. <em>Known source quirk:</em> 1,187 <code>HOUSEID</code>s are reused for different addresses in different provinces. Pairing runs within each province, so pairs stay correct, but the national funnel counts such an ID once.</p>
+      <p>Identity and descriptive fields carried through unchanged: <code>HOUSEID</code>, <code>CLIENTPCODE</code> (the forward sortation area — the public file carries only the first three postal characters), <code>PROVINCE</code>, <code>YEARBUILT</code>, <code>FLOORAREA</code>, <code>TYPEOFHOUSE</code>, <code>STOREYS</code>, <code>FNDTYPE</code>, and <code>ENTRYDATE</code> (reduced to year for publication).</p>
+
+      <h4>B · Unit conversion to kWh</h4>
+      <p>Each fuel is reported in its own unit in the source, so all energy quantities are converted to kWh at extraction time. MJ→kWh is exact (÷3.6). The per-fuel heating values are <strong>published Government of Canada conversion factors</strong>, cited per row below.</p>
+      <div class="method-table-wrap"><table>
+        <thead><tr><th>Derived field (pre/post)</th><th>Source column</th><th>Source unit</th><th>Factor to kWh</th><th>Energy content &amp; source</th></tr></thead>
+        <tbody>
+          <tr><td><code>Pre/Post_TotalEnergy</code></td><td><code>EGHFCONTOTAL</code></td><td>MJ/yr</td><td>× 0.27778</td><td>1 kWh = 3.6 MJ (exact)</td></tr>
+          <tr><td><code>Pre/Post_HeatEnergy</code></td><td><code>EGHFURNACEAEC</code></td><td>MJ/yr</td><td>× 0.27778</td><td>1 kWh = 3.6 MJ (exact)</td></tr>
+          <tr><td><code>Pre/Post_Electricity</code></td><td><code>EGHFCONELEC</code></td><td>kWh/yr</td><td>as-is</td><td>—</td></tr>
+          <tr><td><code>Pre/Post_NaturalGas</code></td><td><code>EGHFCONNGAS</code></td><td>m³/yr</td><td>× 10.3611</td><td>37.30 MJ/m³ (0.0373 GJ/m³, basis 1,000 Btu/ft³) — <a href="https://apps.cer-rec.gc.ca/Conversion/conversion-tables.aspx" target="_blank" rel="noopener">CER energy conversion tables</a></td></tr>
+          <tr><td><code>Pre/Post_Oil</code></td><td><code>EGHFCONOIL</code></td><td>L/yr</td><td>× 10.7778</td><td>38.80 MJ/L, light fuel oil — <a href="https://www150.statcan.gc.ca/n1/pub/57-003-x/2018001/dq-qd/dq-qd-4-eng.htm" target="_blank" rel="noopener">StatCan RESD 57-003-X</a> (the factor ECCC's National Inventory Report uses)</td></tr>
+          <tr><td><code>Pre/Post_Propane</code></td><td><code>EGHFCONPROP</code></td><td>L/yr</td><td>× 7.0917</td><td>25.53 MJ/L — <a href="https://apps.cer-rec.gc.ca/Conversion/conversion-tables.aspx" target="_blank" rel="noopener">CER energy conversion tables</a></td></tr>
+          <tr><td><code>Pre/Post_Wood</code></td><td><code>EGHFCONWOODGJ</code>, else <code>EGHHEATFCONSW</code>, else <code>EGHFCONWOOD</code></td><td>GJ/yr, else MJ/yr, else tonnes/yr</td><td>× 277.778, else × 0.27778, else × 3,888.89</td><td>GJ column used verbatim where populated (HOT2000 v11.2+); else HOT2000's own per-home heating-fuel split (already MJ, no assumption needed); tonne fallback (14.0 GJ/t) only for the remaining ~0.3% of records with neither column — <a href="https://natural-resources.canada.ca/sites/nrcan/files/files/NRCAN_BB_no2_e13.pdf" target="_blank" rel="noopener">NRCan Solid Biofuels Bulletin No. 2</a> (air-dry firewood 14–15 MJ/kg HHV)</td></tr>
+          <tr><td><code>Pre/Post_HeatLoss</code></td><td><code>EGHDESHTLOSS</code></td><td>W</td><td>× 0.001 (→ kW)</td><td>design heat loss, not energy</td></tr>
+          <tr><td><code>Pre/Post_GHG_current</code></td><td>per-fuel consumption (<code>Pre/Post_Electricity</code>, <code>_NaturalGas</code>, <code>_Oil</code>, <code>_Propane</code>)</td><td>tCO₂e/yr</td><td>Σ fuel kWh × current (2026) ECCC factor ÷ 10⁶</td><td>calculated for every matched pair; wood = 0 (biogenic). The audit's own <code>ERSGHG</code> is not used — see Methodology section I</td></tr>
+          <tr><td><code>Pre/Post_SolarPV</code></td><td><code>KWPV</code></td><td>kW DC</td><td>as-is</td><td>—</td></tr>
+        </tbody>
+      </table></div>
+      <p><strong>Wood.</strong> Three sources, in order: <code>EGHFCONWOODGJ</code> (GJ, HOT2000 v11.2 and later); else <code>EGHHEATFCONSW</code>, HOT2000's own per-home heating split (MJ); else tonnes at a flat 14.0 GJ/t. Only the last needs an assumption. It covers about 0.3% of records and is approximate where the wood type differs.</p>
+      <p><strong>Validation.</strong> As a consistency check, for homes consuming electricity plus exactly one other fuel, the per-fuel quantities × these factors reconcile with the audit's own total (<code>EGHFCONTOTAL</code>) to within about 1% across all audit years — so the cited factors closely track whatever HOT2000 applies internally. None of this affects <code>Pre/Post_TotalEnergy</code> or any savings figure (those convert from MJ exactly); it only scales the per-fuel breakdown charts.</p>
+
+      <h4>C · Calculated fields</h4>
+      <p>All formulas operate on the kWh-converted values above; percentages are undefined (null) when the denominator is not &gt; 0.</p>
+      <div class="method-table-wrap"><table>
+        <thead><tr><th>Field</th><th>Formula</th><th>Source columns</th></tr></thead>
+        <tbody>
+          <tr><td><code>EnergySavingPct</code></td><td>(pre − post) ÷ pre, on total energy</td><td><code>EGHFCONTOTAL</code> (D, E)</td></tr>
+          <tr><td><code>HeatEnergySavingPct</code></td><td>(pre − post) ÷ pre, on space-heating energy</td><td><code>EGHFURNACEAEC</code> (D, E)</td></tr>
+          <tr><td>EUI (kWh/m²)</td><td>total energy ÷ floor area, computed at render time for pre and post separately</td><td><code>EGHFCONTOTAL</code>, <code>FLOORAREA</code></td></tr>
+          <tr><td>Average measures per home</td><td>sum of the 8 measure-flag counts (section D) ÷ matched-home count</td><td>all 8 <code>*_Upgrade</code>/<code>*_Change</code>/<code>HeatPump_Addition</code> flags</td></tr>
+          <tr><td><code>FuelSwitch</code></td><td>primary heating fuel differs between D and E</td><td><code>FURNACEFUEL</code> (D ≠ E)</td></tr>
+          <tr><td><code>Shallow_Retrofit</code></td><td><code>post ≥ 0.90 × pre</code> and <code>post ≤ pre</code> (saved 0–10%)</td><td><code>EGHFCONTOTAL</code></td></tr>
+          <tr><td><code>Medium_Retrofit</code></td><td><code>post &lt; 0.90 × pre</code> and <code>post &gt; 0.50 × pre</code> (saved &gt;10%, &lt;50%)</td><td><code>EGHFCONTOTAL</code></td></tr>
+          <tr><td><code>Deep_Retrofit</code></td><td><code>post ≤ 0.50 × pre</code> (saved ≥ 50%)</td><td><code>EGHFCONTOTAL</code></td></tr>
+          <tr><td><em>(no band)</em></td><td><code>post &gt; pre</code> — energy rose. All three flags are false, so the bands do not sum to the matched-home count (2.6% of pairs)</td><td><code>EGHFCONTOTAL</code></td></tr>
+          <tr><td><code>Pre/Post_Year</code></td><td>year component only</td><td><code>ENTRYDATE</code> (D, E)</td></tr>
+        </tbody>
+      </table></div>
+
+      <h4>D · Measure (upgrade) definitions</h4>
+      <p>Each measure is a per-home boolean computed from the D vs E values of one or two source columns. The ±10% thresholds are meant to avoid counting a slight modelling difference as a retrofit measure — <code>AIR50P</code> of 5.8 in one audit against 5.83 in the other, for example, is re-measurement noise, not work performed.</p>
+      <div class="method-table-wrap"><table>
+        <thead><tr><th>Measure flag</th><th>Source column</th><th>Rule (D = pre, E = post)</th></tr></thead>
+        <tbody>
+          <tr><td><code>Wall_Insulation_Upgrade</code></td><td><code>MAINWALLINS</code> (RSI)</td><td>E &gt; 1.10 × D, with D &gt; 0</td></tr>
+          <tr><td><code>Roof_Insulation_Upgrade</code></td><td><code>CEILINS</code> (RSI)</td><td>E &gt; 1.10 × D, with D &gt; 0</td></tr>
+          <tr><td><code>Foundation_Insulation_Upgrade</code></td><td><code>FNDWALLINS</code> (RSI)</td><td>E &gt; 1.10 × D, with D &gt; 0</td></tr>
+          <tr><td><code>Floor_Insulation_Upgrade</code></td><td><code>EGHINEXPOSEDFLR</code> (RSI)</td><td>E &gt; 1.10 × D, with D &gt; 0</td></tr>
+          <tr><td><code>Air_Tightness_Upgrade</code></td><td><code>AIR50P</code> (ACH @ 50 Pa)</td><td>E &lt; 0.90 × D, with D &gt; 0 (lower is better)</td></tr>
+          <tr><td><code>Windows_Change</code></td><td><code>WINDOWCODE</code></td><td>both non-empty and different, after normalizing text format (<code>201030.0</code> = <code>201030</code>)</td></tr>
+          <tr><td><code>Windows_Partial</code></td><td><code>NUMWINESTAR</code>, <code>WINDOWCODE</code></td><td>E count &gt; D count (both recorded) and <code>Windows_Change</code> not set</td></tr>
+          <tr><td><code>Heating_Change</code></td><td><code>FURNACEFUEL</code>, <code>FURNACETYPE</code></td><td>either differs</td></tr>
+          <tr><td><code>HeatPump_Addition</code></td><td><code>HPSOURCE</code></td><td>blank or "N/A…" in D, populated in E</td></tr>
+        </tbody>
+      </table></div>
+      <p>Supporting HVAC detail columns carried for display: <code>HEATAFUE</code>, <code>EGHFURSEASEFF</code> (seasonal efficiency/COP), <code>HPSOURCE</code>, <code>COP</code>, and <code>AHRI</code> (the certified heat-pump reference number — see section F).</p>
+
+      <h4>E · Transformation pipeline (Python)</h4>
+      <p><strong>Stage 1: yearly CSVs → one Parquet file per province</strong> (<a href="https://github.com/OttawaVisuals/Energy/blob/main/Python/ers_web_pipeline.py" target="_blank" rel="noopener"><code>ers_web_pipeline.py</code></a>). Files are stream-read in batches of about 100,000 rows. Three passes: (1) split each year into D and E files per province; (2) index each <code>HOUSEID</code>'s earliest D and latest E and apply the date rule; (3) join the pairs, then apply the integrity filters, unit conversions, measure flags and derived fields. <code>AHRI</code> numbers are normalized, because some years write <code>211644151.0</code> and others <code>211644151</code>.</p>
+      <p><strong>Stage 2 — Parquet → static JSON</strong>. Three scripts read the province Parquet files and emit everything the page fetches:</p>
+      <p><a href="https://github.com/OttawaVisuals/Energy/blob/main/Python/split_fsa_json.py" target="_blank" rel="noopener"><code>split_fsa_json.py</code></a> writes one file per FSA with that area's matched rows, plus a per-province <code>_index.json</code> (row count, median saving, <code>dore_count</code>). <code>dore_count</code> is every home with any D or E audit, matched or not, counted from the raw CSVs by <a href="https://github.com/OttawaVisuals/Energy/blob/main/Python/build_fsa_audit_totals.py" target="_blank" rel="noopener"><code>build_fsa_audit_totals.py</code></a> under its D record's FSA (or its E record's if there is no D). Text values are case-normalized. AHRI numbers are limited to each province's five most common; the rest ship as null.</p>
+      <p><a href="https://github.com/OttawaVisuals/Energy/blob/main/Python/precompute_province_stats.py" target="_blank" rel="noopener"><code>precompute_province_stats.py</code></a> writes every chart, pre-aggregated, for each province and house type. Bin widths and clipping match the page's own code, so the province and FSA views agree.</p>
+      <p><a href="https://github.com/OttawaVisuals/Energy/blob/main/Python/aggregate_canada.py" target="_blank" rel="noopener"><code>aggregate_canada.py</code></a> builds the Canada view. Counts and histogram bins are summed from the provinces. Medians cannot be summed, so they are computed from every matched row. Per-home means are weighted by each province's row count.</p>
+      <p><strong>Why this format.</strong> The site is static, with no database. The page loads one province file, or one FSA's rows (median about 490, largest about 5,800). Raw rows ship only by FSA, which is why the table of individual homes appears only there.</p>
+
+      <h4>F · Supplementary datasets</h4>
+      <p><strong>2021 Census join.</strong> <a href="https://github.com/OttawaVisuals/Energy/blob/main/Python/extract_fsa_census.py" target="_blank" rel="noopener"><code>extract_fsa_census.py</code></a> reads Statistics Canada's 2021 Census Profile by FSA (catalogue 98-401-X2021013) and keeps about 30 characteristics by <code>CHARACTERISTIC_ID</code>: population (1), private dwellings (4), dwelling type (42–49), tenure (1415–1416), period of construction (1441–1448), condition (1450–1451), owner costs and values (1482–1489). Suppressed values become nulls. Census values are context only and never enter the retrofit calculations.</p>
+      <p><strong>Heat pump backup.</strong> For a home with a heat pump, <code>FURNACEFUEL</code> and <code>FURNACETYPE</code> describe the <em>backup</em> furnace or boiler, not the heat pump, which always runs on electricity. "Still burned this fuel" is the share of those homes whose post-retrofit <em>heating</em> use of that fuel is above zero (<code>Post_HeatNaturalGas</code>, <code>Post_HeatOil</code>, <code>Post_HeatPropane</code>). It is not shown for electric backup, which shares a meter with the heat pump, or for wood, whose species share one field.</p>
+      <p><strong>AHRI directory details.</strong> The ERS <code>AHRI</code> column holds a heat pump's certification number but no product details. We looked up each number shown here in the AHRI Directory: brand, model, capacity at 47, 17 and 5 °F, HSPF2, SEER2/EER2, COP at 5 °F, refrigerant, ENERGY STAR and cold-climate status, and listing status. Ratings use the current US test procedure (Appendix M1) and fall back to the older one (Appendix M), which generally reads higher. The two are not interchangeable. Numbers that are not found are flagged "Delisted", not dropped.</p>
+      <p class="caveats"><strong>Heat-pump fields checked against certificates.</strong> None of these is used on this page.</p>
+      <ul>
+      <li><code>HPCAP</code> is unreliable: across 318,585 rows its median is 1.6× the certified 47 °F capacity.</li>
+      <li><code>COP</code> appears to be the rating at 47 °F, not 5 °F. For the most common unit its median is 2.99, against a listed 3.00 at 47 °F and 1.80 at 5 °F. We could not check this for all units.</li>
+      <li><code>CCASHPCOP</code> and <code>CCASHPCAPACITYMAINTENANCE</code> match the certificate's 5 °F values. For the second, the median difference over 210,243 rows is 0.0 points, and 85% of homes are within ±10.</li>
+      </ul>
+      <p id="m-prices"><strong>Energy prices (the bill card).</strong> Prices each home's modelled energy at current residential rates. No price comes from the audits.</p>
+      <ul>
+      <li><strong>Electricity:</strong> <a href="https://offgridsolarsystem.ca/blog/Canada-electricity-rates.html" target="_blank" rel="noopener">offgridsolarsystem.ca</a> (dated 2026-07-01), a third-party blog that covers every province. Only Saskatchewan was checked against its utility; it matched SaskPower exactly.</li>
+      <li><strong>Natural gas:</strong> <a href="https://github.com/MaxPr1me/canada-utility-rates" target="_blank" rel="noopener">MaxPr1me/canada-utility-rates</a>, which collects utility and regulator rate pages. ⚠ These rates date from 2024-10-01.</li>
+      <li><strong>Heating oil and propane:</strong> StatCan table 18-10-0001 (oil) and NRCan's <a href="https://www2.nrcan.gc.ca/eneene/sources/pripri/prices_bycity_e.cfm" target="_blank" rel="noopener">Prices by City</a> (Furnace Oil and Auto Propane), downloaded by hand.</li>
+      </ul>
+      <p><strong>How rates are reduced</strong> (<a href="https://github.com/OttawaVisuals/Energy/blob/main/Python/rates_etl.py" target="_blank" rel="noopener"><code>rates_etl.py</code></a> for cities in ON, QC and AB; <a href="https://github.com/OttawaVisuals/Energy/blob/main/Python/utility_rates_reference.py" target="_blank" rel="noopener"><code>utility_rates_reference.py</code></a> for one blended rate per province). Residential tariffs only, latest <code>effective_date</code> per tariff. No carbon charge, since the federal consumer charge is zero from 2025-04-01. Gas in $/GJ converts at 0.03798 GJ/m³; daily charges convert at ×365/12. Time-of-use plans are blended 63/18/19 off/mid/on-peak.</p>
+      <p class="caveats"><strong>Lower confidence.</strong> <em>Alberta:</em> the source omits the electricity transmission charge and the default gas commodity charge, so screening constants stand in for both. <em>Oil, propane and wood:</em> single averages; wood is one flat national rate.</p>
+      <p><strong>Window-code decoding.</strong> <code>WINDOWCODE</code> is the 6-digit HOT2000 window characterization code; each digit position indexes a lookup table — glazing, coating/tint, gas fill, spacer, window type, frame material. The digit tables are used both to render a readable description and to compare pre vs post codes attribute-by-attribute for the "most common window changes" card. User-defined codes (digits outside the standard tables) are shown raw and excluded from the attribute comparison. The 6 tables, from NRCan's <code>Support.xlsx</code> reference workbook (<a href="https://github.com/OttawaVisuals/Energy/blob/main/Python/build_window_lookup.py" target="_blank" rel="noopener"><code>Python/build_window_lookup.py</code></a>):</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px;margin:.6rem 0 1rem;font-size:12px;line-height:1.6"><div><div style="font-weight:600;margin-bottom:4px">1 — Glazing</div><div><code>1</code> Single (SG)</div><div><code>2</code> Double/double with 1 coat</div><div><code>3</code> Triple/triple with 1 coat</div><div><code>4</code> TG with 2 coatings</div><div><code>5</code> Double Acrylic</div><div><code>6</code> DG + 1 Heat Mirror 66</div><div><code>7</code> DG + 1 Heat Mirror 88</div><div><code>8</code> DG + 12Heat Mirror 88</div></div><div><div style="font-weight:600;margin-bottom:4px">2 — Coating/tint</div><div><code>0</code> Clear</div><div><code>1</code> Low-E .04 (soft)</div><div><code>2</code> Low-E .10 (soft)</div><div><code>3</code> Low-E .20 (hard1)</div><div><code>4</code> Low-E .35 (hard2)</div><div><code>5</code> Tint</div><div><code>6</code> Tint + Low-E .04</div><div><code>7</code> Tint + Low-E .10</div><div><code>8</code> Tint + Low-E .20</div><div><code>9</code> Tint + Low-E .35</div><div><code>A</code> Reflective</div><div><code>B</code> Reflective + tint</div></div><div><div style="font-weight:600;margin-bottom:4px">3 — Fill</div><div><code>0</code> 13 mm air</div><div><code>1</code> 9 mm air</div><div><code>2</code> 6 mm air</div><div><code>3</code> 13 mm Argon</div><div><code>4</code> 9 mm Argon</div><div><code>5</code> 6 mm Argon</div><div><code>6</code> 9 mm Krypton</div></div><div><div style="font-weight:600;margin-bottom:4px">4 — Spacer</div><div><code>0</code> Metal</div><div><code>1</code> Fused Glass</div><div><code>2</code> Insulating</div></div><div><div style="font-weight:600;margin-bottom:4px">5 — Window type</div><div><code>0</code> Picture</div><div><code>1</code> Hinged</div><div><code>2</code> Slider with sash</div><div><code>3</code> Semi-sash slider</div><div><code>4</code> Patio door</div><div><code>5</code> Skylight</div></div><div><div style="font-weight:600;margin-bottom:4px">6 — Frame</div><div><code>0</code> Aluminum</div><div><code>1</code> Aluminum Thermal Break</div><div><code>2</code> Wood</div><div><code>3</code> Aluminum Clad Wood</div><div><code>4</code> Vinyl</div><div><code>5</code> Reinforced Vinyl</div></div></div>
+      <p><strong>Map boundaries.</strong> FSA shapes come from Statistics Canada's 2021 cartographic boundary file (<code>lfsa000b21a_e</code>), converted to WGS84 and simplified, more so for large rural areas.</p>
+      <p><strong>Map colour scale.</strong> Colours are centred on 0% median saving: green saved energy, red used more. If no area in view has a saving figure, the map shows audited-home counts in navy. The scale is stretched (<code>t^0.55</code>) so small differences stay visible, and the legend uses the same function. Areas too small to label are left without a number.</p>
+
+      <h4>G · Assumptions &amp; known limitations</h4>
+      <p class="caveats"><strong>Fuel energy contents</strong> are single published constants (section B), not utility- or year-specific values. They do not affect the savings figures, because <code>EGHFCONTOTAL</code> converts exactly from MJ.</p>
+      <p class="caveats"><strong>The ±10% measure thresholds are judgement calls</strong>, chosen to separate real work from modelling noise. No sensitivity analysis was done.</p>
+      <p class="caveats"><strong>All energy values are HOT2000 estimates</strong> under standard operating conditions, not metered use.</p>
+      <p class="caveats"><strong>The sample is self-selected</strong>: it favours incentive-program participants who finished their work and booked the follow-up. Programs also steer people toward a particular mix of measures. Savings here are most likely on the high side; that is reasoned, not measured.</p>
+      <p class="caveats"><strong>Geography and clipping.</strong> <code>CLIENTPCODE</code> carries only the first three postal characters. Charts clip display outliers (EUI ≤ 500 kWh/m², GHG ≤ 30 tCO₂e, design heat loss ≤ 150 kW, floor area ≤ 700 m², year built 1850–2030), but clipped homes stay in all medians and counts. The Canada view offers only "All types", because house-type labels differ between provinces.</p>
+
+      <h4 id="m-retrocost-adv">H · Retrofit cost estimate — proof of concept</h4>
+      <p><strong>What it is.</strong> A separate model that prices each home's recorded measures with <a href="https://remdb.nlr.gov/" target="_blank" rel="noopener">PNNL/DOE's Residential Efficiency Measures Database (REMDB)</a>, version <code>2024.12.23</code>, in 2023 US dollars with no conversion or Canadian labour adjustment. Costs are <strong>incremental</strong>: the extra over the business-as-usual (BAU) choice. Low, Mid and High use REMDB's 10th, 50th and 90th percentile coefficients: <code>material_price = coef1×metric1 + coef2×metric2 + intercept</code>, then <code>× installation_multiplier</code> or <code>+ installation_adder</code>. Metrics are clamped to REMDB's bounds.</p>
+      <ul>
+      <li><strong>Insulation and air sealing:</strong> full REMDB cost, no BAU equivalent. Areas are estimated from <code>FOOTPRINT</code> and <code>BASEMENTFLOORAR</code>, assuming a 2:3 rectangle (our judgement).</li>
+      <li><strong>Windows:</strong> <code>efficient(post pane count) − standard(pre pane count)</code> per window, from REMDB's <code>Windows Data</code> sheet, with the frame material read from <code>WINDOWCODE</code>.</li>
+      <li><strong>Solar PV:</strong> full cost per watt of added capacity (<code>Post_SolarPV − Pre_SolarPV</code>, limited to 0.1–20 kW).</li>
+      <li><strong>HRV/ERV:</strong> priced when <code>CENVENTSYSTYPE</code> gains one, at fixed values (0.70 SRE, 150 CFM), so it is a class average, not a per-home cost.</li>
+      </ul>
+      <p><strong>Air-source heat pump:</strong> <code>incremental = ASHP_cost − BAU_heating_cost − BAU_cooling_credit</code>, which can be negative.</p>
+      <ul>
+      <li><em>BAU heating</em> maps <code>Pre_HeatType</code>/<code>Pre_HeatFuel</code> to the closest REMDB row. Oil furnaces and electric boilers have no fitted row, so we use percentiles of the 6 and 10 raw workbook entries. Propane, wood and electric furnaces fall back to a gas furnace.</li>
+      <li><em>BAU cooling</em> credits central, room or no air conditioning, from <code>ACCENTESTAR</code>, <code>ACWINDNUM</code> and cooling energy.</li>
+      <li><em>Ducted or ductless</em> comes from <code>HPEquipType</code>/<code>NUMBEROFHEADS</code>. Most records before 2025 leave these blank; they take the province's most common class: ductless in Atlantic Canada, central elsewhere.</li>
+      </ul>
+      <p><strong>Payback</strong> = Mid incremental cost ÷ the home's annual $ saved, at the provincial rates described in section F (<code>utility_rates_reference.json</code>). Oil and propane use national screening rates (about $2.00/L and $1.10/L), not provincial ones. Every payback carries a flag showing which rates applied.</p>
+      <p><strong>Pipeline.</strong> <a href="https://github.com/OttawaVisuals/Energy/blob/main/Python/retrofit_cost_extract_fields.py" target="_blank" rel="noopener"><code>retrofit_cost_extract_fields.py</code></a> pulls the extra fields from the raw CSVs. <a href="https://github.com/OttawaVisuals/Energy/blob/main/Python/retrofit_cost_estimate.py" target="_blank" rel="noopener"><code>retrofit_cost_estimate.py</code></a> prices them for the 10 provinces, the Northwest Territories and Nunavut. <a href="https://github.com/OttawaVisuals/Energy/blob/main/Python/build_retrofit_costs_json.py" target="_blank" rel="noopener"><code>build_retrofit_costs_json.py</code></a> writes one file per FSA, joined to the audit rows in the browser by <code>HOUSEID</code>. Input is <strong>1,509,263</strong> homes: the 1,541,128 matched pairs minus 31,865 apartments, duplexes and triplexes (2.1%), because REMDB is fitted on single dwellings. Of those, <strong>1,313,102 (87%)</strong> have at least one priced measure (2026-09-25 build).</p>
+      <p class="caveats"><strong>Limits.</strong> This is a proof of concept, not a quote. Furnace and boiler replacement, floor insulation and doors are not priced. Insulation material and wall type are fixed assumptions (batt, wood or steel stud), because ERS records neither. Full method: <a href="https://github.com/OttawaVisuals/Energy/blob/main/docs/RETROFIT_COSTS.md" target="_blank" rel="noopener">docs/RETROFIT_COSTS.md</a>.</p>
+
+      <h4 id="m-ghg-scenarios">I · GHG emissions</h4>
+      <p><strong>How it is calculated.</strong> For every matched home, before and after: each fuel's annual consumption (kWh) × that fuel's current (2026) official emission factor from <a href="https://www.canada.ca/en/environment-climate-change/services/climate-change/pricing-pollution-how-it-will-work/output-based-pricing-system/federal-greenhouse-gas-offset-system/emission-factors-reference-values.html" target="_blank" rel="noopener">ECCC's published reference values</a>, summed and divided by 10⁶ to give tCO₂e/yr. Electricity uses the home's province's grid factor; natural gas, oil and propane use fixed combustion constants; wood counts as 0 (biogenic, no official factor). The <strong>same factors apply to every audit year</strong>, so a 2008 retrofit and a 2024 retrofit are compared on equal footing — the figures show what each retrofit's energy change is worth in emissions <em>today</em>, not what it emitted at the time.</p>
+      <div class="method-table-wrap"><table>
+        <thead><tr><th>Province</th><th>Electricity, g CO₂e/kWh (2026)</th></tr></thead>
+        <tbody>
+          <tr><td>Alberta</td><td>438</td></tr>
+          <tr><td>British Columbia</td><td>18</td></tr>
+          <tr><td>Manitoba</td><td>2.5</td></tr>
+          <tr><td>New Brunswick</td><td>234</td></tr>
+          <tr><td>Nfld. &amp; Labrador</td><td>17</td></tr>
+          <tr><td>N.W.T.</td><td>420</td></tr>
+          <tr><td>Nova Scotia</td><td>581</td></tr>
+          <tr><td>Nunavut</td><td>800</td></tr>
+          <tr><td>Ontario</td><td>59</td></tr>
+          <tr><td>P.E.I.</td><td>234</td></tr>
+          <tr><td>Quebec</td><td>1.9</td></tr>
+          <tr><td>Saskatchewan</td><td>631</td></tr>
+          <tr><td>Yukon</td><td>74</td></tr>
+        </tbody>
+      </table></div>
+      <p class="caveats">Combustion, all provinces: natural gas 185–189 g CO₂e/kWh (varies slightly by province), heating oil 255.4, propane 213.6, wood 0. Constants and citations: <a href="https://github.com/OttawaVisuals/Energy/blob/main/Python/ghg_factors.py" target="_blank" rel="noopener"><code>ghg_factors.py</code></a>; calculation: <a href="https://github.com/OttawaVisuals/Energy/blob/main/Python/compute_ghg_scenarios.py" target="_blank" rel="noopener"><code>compute_ghg_scenarios.py</code></a>.</p>
+      <p><strong>Why not the audit's own GHG figure.</strong> The EnerGuide file has its own GHG field, <code>ERSGHG</code>. We do not use it, on the EnerGuide data team's advice: it was reported for only about half of matched pairs (50.5% nationally, as low as ~9% in Saskatchewan), and the emission factors behind it were updated only sporadically, so audits from different years used different, sometimes outdated, factors.</p>
+      <p class="caveats"><strong>Limitations.</strong> <em>What the data can't tell us:</em> the emissions a home actually produced in its audit year. <em>What we assumed:</em> today's grid mix and combustion factors for every year, and zero for wood. <em>What would change the answer:</em> a different grid year — grids like Alberta's have been changing, so the same retrofit is worth a different GHG saving at older factors; the EnerGuide data itself implies an Alberta electricity factor about a third higher than ECCC's 2026 value (585 vs 438 g/kWh).</p>
+
+      <h4 id="m-openq">J · Open questions — to be investigated with the EnerGuide team</h4>
+      <p>Open items we would like to confirm with NRCan's EnerGuide team.</p>
+      <ul>
+        <li><strong>Homes with more than one D or E audit.</strong> We pair the earliest D with the latest E. About 55% of these 149,145 homes have two of each, so one row may cover two separate projects. Should each D be paired with the next E instead?</li>
+        <li><strong>Negative energy savings with no measures.</strong> 2.6% of matched pairs use more energy after the retrofit, and about 57% of those have no measure flagged. We assume this is modelling variance between audits. What else could explain it?</li>
+        <li><strong>Conversion factors.</strong> The kWh conversions in section B use published Government of Canada heating values. Are there factors better aligned with HOT2000’s own fuel library and the ERS, which we could adopt instead?</li>
+        <li><strong>Heating-only propane exceeds whole-house propane by 0.27%.</strong> The ratio sits at 1.0027 in most propane-heated homes. That suggests HOT2000 uses about 25.60 MJ/L, while we use the published 25.53. Is 25.60 the right value?</li>
+        <li><strong>What each part of "Where the heat escapes" covers.</strong> Does <code>EGHHLAIR</code> include heat lost through mechanical ventilation? Does <code>EGHHLFOUND</code> include the slab? Does <code>EGHHLCEILING</code> include cathedral and flat roofs? We take the field names at face value.</li>
+      </ul>
+      <p class="caveats">The "From every audit to your selection" funnel shows the homes that could not be paired as <em>Not paired</em>.</p>
+    </div>
+  </details>
+</section>
+
+<!-- Sources. Deliberately separate from the Methodology accordions above:
+     those explain HOW the numbers are derived, this answers the shorter
+     question of WHERE the inputs came from, with a link you can follow.
+     Links point at stable landing pages rather than deep file URLs, which
+     rot; the exact file/catalogue number is named in the description so a
+     reader can still find the specific extract. -->
+<section class="sources" aria-labelledby="sources-h">
+  <h2 id="sources-h">Sources</h2>
+  <div class="sources-grid">
+    <div class="source-item">
+      <span class="source-title"><a href="https://github.com/OttawaVisuals/Energy/blob/main/docs/RETROFITS.md" target="_blank" rel="noopener">RETROFITS.md — full methodology &amp; changelog ↗</a></span>
+      <button type="button" class="info-btn" aria-label="About this source" data-info="The complete write-up behind this page: pairing gates (multiplicity, same-month ties), what got dropped and why, and the decision log.">?</button>
+    </div>
+    <div class="source-item">
+      <span class="source-title"><a href="https://open.canada.ca/data/en/dataset/0a7619fd-2ffe-44b5-9027-3dfcec0866fd" target="_blank" rel="noopener">NRCan EnerGuide Rating System open data ↗</a></span>
+      <button type="button" class="info-btn" aria-label="About this source" data-info="Every retrofit on this page. Anonymised household evaluations (type D initial and E follow-up), matched into before/after pairs.">?</button>
+    </div>
+    <div class="source-item">
+      <span class="source-title"><a href="https://www12.statcan.gc.ca/census-recensement/2021/dp-pd/prof/index.cfm?Lang=E" target="_blank" rel="noopener">Statistics Canada 2021 Census Profile ↗</a></span>
+      <button type="button" class="info-btn" aria-label="About this source" data-info="Neighbourhood housing stock at FSA geography (catalogue 98-401-X2021013): dwelling counts, type, tenure, condition, period of construction.">?</button>
+    </div>
+    <div class="source-item">
+      <span class="source-title"><a href="https://www12.statcan.gc.ca/census-recensement/2021/geo/sip-pis/boundary-limites/index-eng.cfm" target="_blank" rel="noopener">StatCan FSA boundary files ↗</a></span>
+      <button type="button" class="info-btn" aria-label="About this source" data-info="The shapes behind the map — 2021 cartographic boundary file lfsa000b21a_e, reprojected from Statistics Canada Lambert to lat/lon.">?</button>
+    </div>
+    <div class="source-item">
+      <span class="source-title"><a href="https://www.ahridirectory.org/" target="_blank" rel="noopener">AHRI Directory of Certified Product Performance ↗</a></span>
+      <button type="button" class="info-btn" aria-label="About this source" data-info="Certified heat-pump performance behind the equipment detail, looked up by AHRI reference number.">?</button>
+    </div>
+    <div class="source-item">
+      <span class="source-title"><a href="https://apps.cer-rec.gc.ca/Conversion/conversion-tables.aspx" target="_blank" rel="noopener">CER / NRCan energy conversion factors ↗</a></span>
+      <button type="button" class="info-btn" aria-label="About this source" data-info="Fuel energy contents used to put natural gas, oil, propane and wood on one kWh basis. See Methodology B for the exact constants.">?</button>
+    </div>
+    <div class="source-item">
+      <span class="source-title"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap ↗</a> · <a href="https://www.esri.com/en-us/legal/copyright-trademarks" target="_blank" rel="noopener">Esri ↗</a></span>
+      <button type="button" class="info-btn" aria-label="About this source" data-info="Basemap tiles under the map.">?</button>
+    </div>
+    <div class="source-item">
+      <span class="source-title"><a href="https://github.com/MaxPr1me/canada-utility-rates" target="_blank" rel="noopener">MaxPr1me/canada-utility-rates ↗</a></span>
+      <button type="button" class="info-btn" aria-label="About this source" data-info="Community-maintained natural gas tariffs behind the &quot;Energy bill&quot; chart, re-scraped monthly from official utility and regulator rate pages.">?</button>
+    </div>
+    <div class="source-item">
+      <span class="source-title"><a href="https://offgridsolarsystem.ca/blog/Canada-electricity-rates.html" target="_blank" rel="noopener">offgridsolarsystem.ca — Canada electricity rates ↗</a></span>
+      <button type="button" class="info-btn" aria-label="About this source" data-info="Electricity tariffs behind the &quot;Energy bill&quot; chart, replacing the prior source after it was caught giving a Saskatchewan rate ~67% below SaskPower's own published schedule. National coverage, but only the Saskatchewan figure has been independently cross-checked.">?</button>
+    </div>
+    <div class="source-item">
+      <span class="source-title"><a href="https://remdb.nlr.gov/" target="_blank" rel="noopener">PNNL/DOE National Residential Efficiency Measures Database ↗</a></span>
+      <button type="button" class="info-btn" aria-label="About this source" data-info="Per-measure cost regressions behind the proof-of-concept retrofit-cost and payback estimate (vintage 2024.12.23, 2023 USD, US data). See Methodology H.">?</button>
+    </div>
+    <div class="source-item">
+      <span class="source-title"><a href="https://www.canada.ca/en/environment-climate-change/services/climate-change/pricing-pollution-how-it-will-work/output-based-pricing-system/federal-greenhouse-gas-offset-system/emission-factors-reference-values.html" target="_blank" rel="noopener">ECCC emission factors &amp; reference values ↗</a></span>
+      <button type="button" class="info-btn" aria-label="About this source" data-info="The official 2026 electricity and combustion factors behind the calculated GHG bases. See Methodology J.">?</button>
+    </div>
+  </div>
+</section>
+
+<section class="methodology" aria-label="ERS data availability">
+  <details>
+    <summary>Data availability — every ERS column vs. what this page uses</summary>
+    <div class="method-body">
+      <p>The public EnerGuide/ERS extract carries <strong>433 columns</strong> per audit record. This page reads <strong>48</strong> of them. The table below is every one of those 48, grouped in pipeline order, with its % filled (measured across all 4,542,544 raw audit records — see caveat below), the unit conversion applied if any, and exactly what it's used for. The full 433-column reference, with the same fill-rate methodology, is in <a href="https://github.com/OttawaVisuals/Energy/blob/main/docs/ERS_DATA_DICTIONARY.md" target="_blank" rel="noopener">ERS_DATA_DICTIONARY.md</a>.</p>
+      <div class="method-table-wrap"><table>
+        <thead><tr><th>ERS source column</th><th>Used as</th><th>% filled</th><th>Conversion</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td colspan="5" style="padding-top:.85rem;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:none">Identity &amp; pairing</td></tr>
+          <tr><td><code>HOUSEID</code></td><td><code>HOUSEID</code></td><td>100.0%</td><td>&mdash;</td><td>Pairing key: matches one home&#x27;s before (D) and after (E) audits</td></tr>
+          <tr><td><code>CLIENTPCODE</code></td><td><code>FSA</code></td><td>100.0%</td><td>&mdash;</td><td>FSA (postal first 3 chars) -- area selector, map</td></tr>
+          <tr><td><code>PROVINCE</code></td><td><code>PT</code></td><td>100.0%</td><td>&mdash;</td><td>Province selector</td></tr>
+          <tr><td><code>YEARBUILT</code></td><td><code>YearBuilt</code></td><td>100.0%</td><td>&mdash;</td><td>Year-built distribution</td></tr>
+          <tr><td><code>FLOORAREA</code></td><td><code>FloorArea</code></td><td>100.0%</td><td>&mdash;</td><td>Floor-area distribution; same-home match gate (≤5% change pre/post)</td></tr>
+          <tr><td><code>TYPEOFHOUSE</code></td><td><code>BldgType</code></td><td>100.0%</td><td>&mdash;</td><td>Building-type filter/breakdown; same-home match gate (must match pre/post)</td></tr>
+          <tr><td><code>STOREYS</code></td><td><code>Storeys</code></td><td>100.0%</td><td>&mdash;</td><td>Storeys distribution; same-home match gate (must match pre/post)</td></tr>
+          <tr><td><code>FNDTYPE</code></td><td><code>FoundationType</code></td><td>90.3%</td><td>&mdash;</td><td>Foundation type (displayed)</td></tr>
+          <tr><td><code>NUMDWELLINGUNITS</code></td><td><span class="caveats" style="border:none;padding:0">(filter/flag only, not a displayed column)</span></td><td>48.2%</td><td>&mdash;</td><td>Same-home match gate (must match pre/post) -- not shown in table</td></tr>
+          <tr><td><code>EVALTYPE</code></td><td><span class="caveats" style="border:none;padding:0">(filter/flag only, not a displayed column)</span></td><td>100.0%</td><td>&mdash;</td><td>Splits each row into &quot;before&quot; (D) vs &quot;after&quot; (E) audit</td></tr>
+          <tr><td><code>ENTRYDATE</code></td><td><code>Pre_/Post_Date</code></td><td>100.0%</td><td>&mdash;</td><td>Audit date; pairing order gate (E must postdate D); audit-year extraction</td></tr>
+          <tr><td colspan="5" style="padding-top:.85rem;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:none">Energy totals, per fuel (whole-house)</td></tr>
+          <tr><td><code>EGHFCONTOTAL</code></td><td><code>Pre_/Post_TotalEnergy</code></td><td>100.0%</td><td>× 0.27778 (MJ → kWh)</td><td>% energy saved; retrofit depth (shallow/medium/deep) thresholds</td></tr>
+          <tr><td><code>EGHFURNACEAEC</code></td><td><code>Pre_/Post_HeatEnergy</code></td><td>100.0%</td><td>× 0.27778 (MJ → kWh)</td><td>% heating energy saved</td></tr>
+          <tr><td><code>EGHFCONELEC</code></td><td><code>Pre_/Post_Electricity</code></td><td>100.0%</td><td>&mdash;</td><td>Energy-by-fuel chart, fuel Sankey</td></tr>
+          <tr><td><code>EGHFCONNGAS</code></td><td><code>Pre_/Post_NaturalGas</code></td><td>100.0%</td><td>× 10.3611 (m³ → kWh)</td><td>Energy-by-fuel chart, fuel Sankey</td></tr>
+          <tr><td><code>EGHFCONOIL</code></td><td><code>Pre_/Post_Oil</code></td><td>100.0%</td><td>× 10.7778 (L → kWh)</td><td>Energy-by-fuel chart, fuel Sankey</td></tr>
+          <tr><td><code>EGHFCONPROP</code></td><td><code>Pre_/Post_Propane</code></td><td>100.0%</td><td>× 7.0917 (L → kWh)</td><td>Energy-by-fuel chart, fuel Sankey</td></tr>
+          <tr><td><code>EGHFCONWOOD</code></td><td><code>Pre_/Post_Wood</code></td><td>100.0%</td><td>× 3888.89 (tonne → kWh, fallback)</td><td>Energy-by-fuel chart, fuel Sankey (tonnes fallback path)</td></tr>
+          <tr><td><code>EGHFCONWOODGJ</code></td><td><span class="caveats" style="border:none;padding:0">&mdash;</span></td><td>43.4%</td><td>&mdash;</td><td>Preferred wood-energy source when populated (HOT2000 v11.2+)</td></tr>
+          <tr><td colspan="5" style="padding-top:.85rem;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:none">Heating-only energy, per fuel</td></tr>
+          <tr><td><code>EGHHEATFCONSE</code></td><td><code>Pre_/Post_HeatElectricity</code></td><td>94.2%</td><td>× 0.27778 (MJ → kWh)</td><td>Heating-only per-fuel breakdown</td></tr>
+          <tr><td><code>EGHHEATFCONSG</code></td><td><code>Pre_/Post_HeatNaturalGas</code></td><td>94.2%</td><td>× 0.27778 (MJ → kWh)</td><td>Heating-only per-fuel breakdown</td></tr>
+          <tr><td><code>EGHHEATFCONSO</code></td><td><code>Pre_/Post_HeatOil</code></td><td>94.2%</td><td>× 0.27778 (MJ → kWh)</td><td>Heating-only per-fuel breakdown</td></tr>
+          <tr><td><code>EGHHEATFCONSP</code></td><td><code>Pre_/Post_HeatPropane</code></td><td>94.2%</td><td>× 0.27778 (MJ → kWh)</td><td>Heating-only per-fuel breakdown</td></tr>
+          <tr><td><code>EGHHEATFCONSW</code></td><td><code>Pre_/Post_HeatWood</code></td><td>94.2%</td><td>× 0.27778 (MJ → kWh)</td><td>Heating-only per-fuel breakdown</td></tr>
+          <tr><td colspan="5" style="padding-top:.85rem;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:none">Annual heat loss by component</td></tr>
+          <tr><td><code>EGHHLAIR</code></td><td><code>Pre_/Post_HeatLossAir</code></td><td>100.0%</td><td>× 0.27778 (MJ → kWh)</td><td>&quot;Where the heat escapes&quot; component chart (infiltration)</td></tr>
+          <tr><td><code>EGHHLCEILING</code></td><td><code>Pre_/Post_HeatLossRoof</code></td><td>100.0%</td><td>× 0.27778 (MJ → kWh)</td><td>&quot;Where the heat escapes&quot; component chart (roof)</td></tr>
+          <tr><td><code>EGHHLWALLS</code></td><td><code>Pre_/Post_HeatLossWall</code></td><td>100.0%</td><td>× 0.27778 (MJ → kWh)</td><td>&quot;Where the heat escapes&quot; component chart (wall)</td></tr>
+          <tr><td><code>EGHHLFOUND</code></td><td><code>Pre_/Post_HeatLossFoundation</code></td><td>100.0%</td><td>× 0.27778 (MJ → kWh)</td><td>&quot;Where the heat escapes&quot; component chart (foundation)</td></tr>
+          <tr><td><code>EGHHLEXPOSEDFLR</code></td><td><code>Pre_/Post_HeatLossFloor</code></td><td>100.0%</td><td>× 0.27778 (MJ → kWh)</td><td>&quot;Where the heat escapes&quot; component chart (exposed floor)</td></tr>
+          <tr><td><code>EGHHLWINDOOR</code></td><td><code>Pre_/Post_HeatLossWindowDoor</code></td><td>100.0%</td><td>× 0.27778 (MJ → kWh)</td><td>&quot;Where the heat escapes&quot; component chart (window/door)</td></tr>
+          <tr><td colspan="5" style="padding-top:.85rem;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:none">Ventilation</td></tr>
+          <tr><td><code>CENVENTSYSTYPE</code></td><td><code>Pre_/Post_VentType</code></td><td>100.0%</td><td>&mdash;</td><td>Ventilation type (HRV/none/exhaust-only), displayed</td></tr>
+          <tr><td colspan="5" style="padding-top:.85rem;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:none">Envelope</td></tr>
+          <tr><td><code>AIR50P</code></td><td><code>Pre_/Post_AirLeakage</code></td><td>100.0%</td><td>&mdash;</td><td>Air_Tightness_Upgrade flag (post &lt;0.90× pre); air-tightness chart</td></tr>
+          <tr><td><code>CEILINS</code></td><td><code>Pre_/Post_RoofInsulation</code></td><td>100.0%</td><td>&mdash;</td><td>Roof_Insulation_Upgrade flag (post &gt;1.10× pre); roof insulation chart</td></tr>
+          <tr><td><code>MAINWALLINS</code></td><td><code>Pre_/Post_WallInsulation</code></td><td>100.0%</td><td>&mdash;</td><td>Wall_Insulation_Upgrade flag (post &gt;1.10× pre); wall insulation chart</td></tr>
+          <tr><td><code>FNDWALLINS</code></td><td><code>Pre_/Post_FoundationInsulation</code></td><td>100.0%</td><td>&mdash;</td><td>Foundation_Insulation_Upgrade flag (post &gt;1.10× pre); foundation chart</td></tr>
+          <tr><td><code>EGHINEXPOSEDFLR</code></td><td><code>Pre_/Post_FloorInsulation</code></td><td>100.0%</td><td>&mdash;</td><td>Floor_Insulation_Upgrade flag (post &gt;1.10× pre); floor insulation chart</td></tr>
+          <tr><td><code>WINDOWCODE</code></td><td><code>Pre_/Post_WindowCode</code></td><td>88.4%</td><td>&mdash;</td><td>Windows_Change flag (code present + different pre/post); Windows_Partial requires it unchanged</td></tr>
+          <tr><td colspan="5" style="padding-top:.85rem;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:none">HVAC</td></tr>
+          <tr><td><code>FURNACEFUEL</code></td><td><code>Pre_/Post_HeatFuel</code></td><td>100.0%</td><td>&mdash;</td><td>Heating_Change / FuelSwitch flags; fuel breakdown, Sankey</td></tr>
+          <tr><td><code>FURNACETYPE</code></td><td><code>Pre_/Post_HeatType</code></td><td>100.0%</td><td>&mdash;</td><td>Heating_Change flag; equipment-type display</td></tr>
+          <tr><td><code>HEATAFUE</code></td><td><code>Pre_/Post_HeatAFUE</code></td><td>94.2%</td><td>&mdash;</td><td>Equipment efficiency, displayed</td></tr>
+          <tr><td><code>EGHFURSEASEFF</code></td><td><code>Pre_/Post_HeatSeasonalCOP</code></td><td>100.0%</td><td>&mdash;</td><td>Heat pump seasonal COP, displayed</td></tr>
+          <tr><td><code>HPSOURCE</code></td><td><code>Pre_/Post_HPType</code></td><td>100.0%</td><td>&mdash;</td><td>HeatPump_Addition flag (no HP pre, HP present post)</td></tr>
+          <tr><td><code>COP</code></td><td><code>Pre_/Post_HPCOP</code></td><td>100.0%</td><td>&mdash;</td><td>Heat pump COP, displayed</td></tr>
+          <tr><td><code>AHRI</code></td><td><code>Pre_/Post_HPAHRI</code></td><td>36.8%</td><td>&mdash;</td><td>Join key to AHRI certificate lookup (capacity/HSPF2/brand/model)</td></tr>
+          <tr><td><code>AIRCONDTYPE</code></td><td><span class="caveats" style="border:none;padding:0">(filter/flag only, not a displayed column)</span></td><td>94.0%</td><td>&mdash;</td><td>Cooling_Change flag -- not itself shown in table</td></tr>
+          <tr><td colspan="5" style="padding-top:.85rem;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:none">Design heat loss, GHG &amp; solar</td></tr>
+          <tr><td><code>EGHDESHTLOSS</code></td><td><code>Pre_/Post_HeatLoss</code></td><td>100.0%</td><td>× 0.001 (W → kW)</td><td>Design (peak) heat-loss chart; heat-pump sizing-ratio calc</td></tr>
+          <tr><td><code>ERSGHG</code></td><td><span class="caveats" style="border:none;padding:0">(not used since 2026-09-23)</span></td><td>55.1%</td><td>&mdash;</td><td>Replaced by GHG calculated at current official factors (Methodology section I)</td></tr>
+          <tr><td><code>KWPV</code></td><td><code>Pre_/Post_SolarPV</code></td><td>36.8%</td><td>&mdash;</td><td>Solar PV added, KPI + chart</td></tr>
+        </tbody>
+      </table></div>
+      <p class="caveats"><strong>% filled</strong> is measured across all raw D/E audit records, not the smaller before/after-matched sample the charts above use, so it reads a little higher than what a single matched retrofit record has filled in. <code>EVALTYPE</code>, <code>AIRCONDTYPE</code> and <code>NUMDWELLINGUNITS</code> are used only to split before/after records or gate the same-home pairing match (section A above) — they never appear as a displayed value, so they carry no conversion factor and no "used as" name.</p>
+    </div>
+  </details>
+</section>
+
+<section class="feedback" data-feedback aria-labelledby="feedbackHeading">
+  <div class="feedback-head">
+    <div>
+      <p class="feedback-kicker">Private feedback</p>
+      <h2 id="feedbackHeading">Was this clear?</h2>
+      <p class="feedback-copy">Your response is private and helps improve this page.</p>
+    </div>
+    <div class="feedback-choices" role="group" aria-label="Clarity rating">
+      <button class="feedback-choice" type="button" data-rating="clear" aria-pressed="false">Yes</button>
+      <button class="feedback-choice" type="button" data-rating="almost" aria-pressed="false">Almost</button>
+      <button class="feedback-choice" type="button" data-rating="not-yet" aria-pressed="false">Not yet</button>
+    </div>
+  </div>
+  <form class="feedback-form" hidden>
+    <label for="feedbackComment">What could be clearer? <span>Optional, 1,200 characters maximum.</span></label>
+    <textarea id="feedbackComment" name="comment" maxlength="1200" placeholder="A confusing chart, a possible mistake, or an idea..."></textarea>
+    <label class="feedback-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+    <div class="feedback-actions">
+      <button class="feedback-send" type="submit">Send private feedback</button>
+      <span class="feedback-status" role="status" aria-live="polite"></span>
+    </div>
+  </form>
+</section>
+
+<footer>
+  Data: <a href="https://open.canada.ca/data/en/dataset/0a7619fd-2ffe-44b5-9027-3dfcec0866fd" target="_blank" rel="noopener">Natural Resources Canada EnerGuide</a> · <span id="footer-province">Canadian home energy audits</span> 2004–2026 · before/after pairs last rebuilt 2026-09-25<br>
+  Values are modelled energy estimates, not metered consumption. Retrofit costs not available in source data.<br>
+  Website, data pipeline and python scripts were developed using Claude AI.
+</footer>
+<script defer src="assets/author-footer.js"></script>
+
+<!-- Chart.js v4.4.1 vendored same-origin (assets/) — no CDN/external runtime dependency. -->
+<script src="assets/chart.umd.js"></script>
+<script defer src="assets/retrofits.js?v=2026-11-06"></script>
+<script defer src="assets/feedback.js"></script>
+</body>
+</html>
