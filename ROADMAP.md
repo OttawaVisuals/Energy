@@ -35,7 +35,6 @@ Finished build items: [docs/archive/ROADMAP_COMPLETED.md](docs/archive/ROADMAP_C
 | Finding | What | Needs |
 |---|---|---|
 | 38 | Ontario new-home emissions look too low | a check of the source field |
-| 41 | Alberta hourly emission factors are up to 30% above the current published series | a refit |
 | 40, 42, 43 | Heat Pump comparison table, methane and N₂O weights, out-of-date script notes | small fixes |
 | 39 | Year labels overlap on phones, Construction page | small fix |
 | 18, 28 | NEEP and AHRI reuse rights; "Provisional" note on the Heat Pump page | Simon's decision |

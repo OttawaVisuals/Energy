@@ -6,6 +6,11 @@ for the record. Living tracker: [ROADMAP.md](../../ROADMAP.md).
 
 ---
 
+2026-12-30: Alberta coal and gas emission factors (894 and 478 g/kWh) now come from the National Inventory
+Report, Table A7-10, as emissions ÷ generation by fuel. They were 1,050 and 540, fitted to an older published
+series. Not refitted to the new series, because it leaves out industrial cogeneration that AESO's data
+includes, and a fit would need an implausible coal factor. See `../../HeatPump/METHODOLOGY.md`, section 6.4.
+
 2026-12-30: one energy price table for the Heat Pump Explorer, Retrofit Explorer and The Cold Call
 (`Python/rates_etl.py`). One price per province; time-of-use kept for Ontario. Replaces a colleague's rate
 repository, whose licence needs written permission, and a third-party blog. The utility's monthly gas charge
