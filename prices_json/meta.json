@@ -1,61 +1,74 @@
 {
- "generated": "2026-12-25",
+ "generated": "2026-12-30",
  "sources": {
-  "tariffs": {
-   "name": "MaxPr1me/canada-utility-rates (aggregates official utility/regulator rate pages; per-entry source_url is the originating page)",
-   "url": "https://raw.githubusercontent.com/MaxPr1me/canada-utility-rates/main/site/data/rates.json",
-   "cadence": "monthly (1st)"
+  "electricity_cer": {
+   "name": "Canada Energy Regulator, average residential electricity price at 1,000 kWh a month",
+   "url": "https://www.cer-rec.gc.ca/en/data-analysis/energy-markets/market-snapshots/2026/market-snapshot-how-much-do-your-neighbours-across-canada-pay-for-electricity.html",
+   "checked": "2026-12-30",
+   "review_after": "2027-04-01"
+  },
+  "electricity_ontario": {
+   "name": "Hydro Ottawa residential rates; time-of-use prices set by the Ontario Energy Board for the whole province",
+   "url": "https://hydroottawa.com/en/accounts-services/accounts/rates-conditions",
+   "checked": "2026-12-30",
+   "review_after": "2027-11-01"
+  },
+  "gas_fixed_charges": {
+   "name": "Monthly gas charge from each utility's approved rates",
+   "url": "https://github.com/OttawaVisuals/Energy/blob/main/HeatPump/METHODOLOGY.md#7-operating-cost",
+   "checked": "2026-12-30",
+   "review_after": "2027-06-30"
+  },
+  "gas_new_brunswick": {
+   "name": "Liberty Utilities small general service delivery plus Liberty Utility Gas supply",
+   "url": "https://naturalgasnb.com/en/for-home/accounts-billing/our-product-offering/",
+   "checked": "2026-12-30",
+   "review_after": "2027-01-31"
+  },
+  "gas_alberta": {
+   "name": "ATCO Gas low use delivery (average of its North and South zones) plus the default gas supply rate",
+   "url": "https://gas.atco.com/content/dam/atco-gas-website/en-ca/assets/understanding-rates/documents/north-rate-schedule.pdf",
+   "checked": "2026-12-30",
+   "review_after": "2027-01-31"
+  },
+  "propane": {
+   "name": "NRCan fuel prices by city, Canada average, auto propane",
+   "url": "https://www2.nrcan.gc.ca/eneene/sources/pripri/prices_bycity_e.cfm",
+   "checked": "2026-11-19",
+   "review_after": "2027-05-17"
+  },
+  "heating_wood": {
+   "name": "Canadian Biomass Magazine, heating pellet market update, 2Q 2025",
+   "url": "https://www.canadianbiomassmagazine.ca/north-america-heating-wood-pellet-market-update-2q-2025/",
+   "checked": "2026-11-19",
+   "review_after": "2027-06-30"
+  },
+  "natural_gas": {
+   "name": "Statistics Canada 25-10-0086, residential natural gas sales",
+   "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510008601"
   },
   "heating_oil": {
-   "name": "StatCan table 18-10-0001, household heating fuel, ¢/L by city",
-   "cadence": "monthly"
-  },
-  "gas_check": {
-   "name": "StatCan table 25-10-0086, residential natural gas sales by province",
-   "cadence": "monthly, about two months behind"
+   "name": "Statistics Canada 18-10-0001, household heating fuel",
+   "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101"
   }
  },
  "units": {
-  "electricity": "CAD/kWh volumetric; CAD/month fixed",
-  "natural_gas": "CAD/m³ marginal (all volumetric lines summed, one block where prices are in blocks); CAD/month fixed",
-  "heating_oil": "CAD/L"
+  "electricity": "CAD/kWh",
+  "natural_gas": "CAD/m³",
+  "heating_oil": "CAD/L",
+  "propane": "CAD/L",
+  "heating_wood": "CAD/kWh"
  },
- "method": {
-  "tariff_choice": "exact tariff name; latest effective date not in the future",
-  "gas_block_use": {
-   "m³/day": 10,
-   "m³/month": 300,
-   "m³/year": 2500
-  },
-  "skipped_charges": [
-   "Gas Supply Transportation Dawn Charge",
-   "Gas from Renewable Sources Supply",
-   "System Expansion Surcharge (Rider I)",
-   "Temporary Connection Surcharge (Rider I)"
-  ],
-  "carbon": "counted when the gas tariff charges it (Quebec cap-and-trade); federal consumer charge zero since 2025-04-01",
-  "gj_to_m3": 0.03798,
-  "fixed_day_to_month": 30.4167,
-  "tou_calendars": "OEB seasonal TOU/ULO calendars hardcoded (upstream hours are free text); holidays follow the weekend rule; consumers ignoring holidays err <1%",
-  "not_included": "taxes, Ontario Electricity Rebate, Alberta municipal access and franchise fees"
+ "tou_split": {
+  "off": 0.63,
+  "mid": 0.18,
+  "on": 0.19
  },
- "gas_check": {
-  "toronto": {
-   "tariff_average_cad_per_m3": 0.423,
-   "statcan_average_cad_per_m3": 0.442,
-   "gap": -0.042,
-   "months": "2025-11 to 2026-10",
-   "m3_per_customer": 2285
-  },
-  "montreal": {
-   "tariff_average_cad_per_m3": 0.691,
-   "statcan_average_cad_per_m3": 0.581,
-   "gap": 0.189,
-   "months": "2025-11 to 2026-10",
-   "m3_per_customer": 3812
-  }
+ "ontario_check": {
+  "ours_cad_per_kwh": 0.1607,
+  "cer_cad_per_kwh": 0.16449999999999998,
+  "gap": -0.023
  },
- "files": {
-  "on.json / qc.json / ab.json": "per-province: electricity{city}, natural_gas{city}, heating_oil{city}"
- }
+ "overdue": [],
+ "not_included": "sales taxes on electricity and gas, the Ontario Electricity Rebate, Alberta gas franchise fees, monthly charges (listed separately)"
 }

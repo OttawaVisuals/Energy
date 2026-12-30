@@ -6,6 +6,12 @@ for the record. Living tracker: [ROADMAP.md](../../ROADMAP.md).
 
 ---
 
+2026-12-30: one energy price table for the Heat Pump Explorer, Retrofit Explorer and The Cold Call
+(`Python/rates_etl.py`). One price per province; time-of-use kept for Ontario. Replaces a colleague's rate
+repository, whose licence needs written permission, and a third-party blog. The utility's monthly gas charge
+is kept apart from the gas price: inside the average, it made homes that keep gas backup look cheaper to
+convert than they are. See `../../HeatPump/METHODOLOGY.md`, section 7.
+
 2026-11-04: published The Cold Call review and visual refinements to Energy GitHub Pages. Keyboard interaction, completed-activity checks, corrected $1,885 package operating savings, explicit assumptions/sources, reload/review controls, responsive workbench, section icons and progress, sidebar service-call briefing and blank model-number groups with arrows. Remains an unlisted playtest. Validation and limits: `../COLDCALL.md`.
 
 2026-10-31: shared visual-polish implementation completed locally for homepage
@@ -138,7 +144,7 @@ Update Readme.MD's repository-layout section if it references moved paths.
 
 Landed in commit `2837ef9`; live at <https://ottawavisuals.github.io/Energy/heatpump>.
 Everything below (3a, 3b, EF surface, Phase 4, 5, 6, 7) is built, validated and
-documented in [HeatPump/METHODOLOGY.md](HeatPump/METHODOLOGY.md); PLAN.md's
+documented in [HeatPump/METHODOLOGY.md](../../HeatPump/METHODOLOGY.md); PLAN.md's
 status header has the narrative. **Independently re-verified 2026-07-10
 (review session):** `test_hp_curves.py` 7/7 pass; page loads with zero console
 errors and the in-page self-test reproduces all 15 Phase-5 vectors in the
@@ -725,7 +731,7 @@ land, load balancing, yield and grid draw.
 
 Planned 2026-07-17 from user feedback on the shipped tool. Six workstreams
 (A–F below); the paste-able prompts bundle them into 5 sessions. Read
-`PLAN.md` and [HeatPump/METHODOLOGY.md](HeatPump/METHODOLOGY.md)
+`PLAN.md` and [HeatPump/METHODOLOGY.md](../../HeatPump/METHODOLOGY.md)
 before any of them. Current state being extended: 5 cities
 (Ottawa/Toronto/Montreal/Calgary/Edmonton), hourly grid EF for ON/QC/AB
 only (avg + marginal), CWEC2020 TMY + 2019–2026 ECCC hourly history,
@@ -1580,3 +1586,14 @@ dropped). The original entries, verbatim:
       date.)
 
 ---
+
+## Geothermal map: grid capacity and conductivity panel (2026-12-24)
+
+Suitability scores now count feeder capacity, and the conductivity panel can be edited again. Both inputs had been
+missing when the map was built. Audit findings 44 and 45. The build now stops if either is missing.
+
+## Current gas and Alberta electricity prices (2026-12-25)
+
+`rates_etl.py` uses the latest tariffs in effect instead of the 2024 ones, and checks Ontario and Quebec gas against
+StatCan 25-10-0086. Why: the 2024 prices put Montreal gas at $0.19/m³ against $0.63 now, which reversed the cost result
+there. Alberta estimates were replaced by published charges. Audit finding 37.
