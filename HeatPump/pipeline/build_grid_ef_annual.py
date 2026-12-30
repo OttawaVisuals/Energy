@@ -40,9 +40,9 @@
 #     emissions to gas and uses a year-specific NIR gas intensity; this uses
 #     the inventory's actual electric-utility emissions over utility
 #     generation).
-#   - Alberta runs ~20% below Alberta.ca Figure 7 (~408 vs 510 g/kWh, 2022):
-#     Alberta's NIR grid-intensity figure allocates industrial cogeneration
-#     emissions to electricity, which BS22110 does not. Flagged, not "fixed".
+#   - Alberta runs ~11% below the National Inventory Report (~408 vs 459
+#     g/kWh, 2022). The two use different accounts for emissions and
+#     generation; the exact cause is not known.
 #
 # MARGINAL ESTIMATES for provinces with no hourly surface: a single flat value
 # with a per-province rationale (see MARGINAL_ESTIMATES below). These are
@@ -179,8 +179,8 @@ def cross_check(m: pd.DataFrame) -> None:
     anchors = {
         "Canada": {2022: ("ECCC headline", 100), 2023: ("ECCC/440Mt", 96)},
         "Ontario": {2022: ("TAF AEF", 51), 2023: ("TAF AEF", 67)},
-        "Alberta": {2019: ("Alberta.ca Fig7", 630), 2022: ("Alberta.ca Fig7", 510),
-                    2023: ("Alberta.ca Fig7", 470)},
+        "Alberta": {2019: ("NIR A7-10", 629), 2022: ("NIR A7-10", 459),
+                    2023: ("NIR A7-10", 420)},
     }
     for geo, yrs in anchors.items():
         for y, (src, val) in yrs.items():
@@ -257,9 +257,8 @@ def main():
                                     "ECCC's published headline 100 g/kWh."),
             "scope_caveats": (
                 "ON runs ~10-20% below TAF's Annual AEF (TAF attributes all "
-                "grid emissions to gas). AB runs ~20% below Alberta.ca Fig.7 "
-                "(cogeneration emission allocation). These are scope "
-                "differences, documented in METHODOLOGY.md, not errors. This "
+                "grid emissions to gas). AB runs ~11% below the National "
+                "Inventory Report (2022), exact cause not known. This "
                 "annual basis is DISTINCT from the tool's hourly EF surface."),
             "year_range": [int(years[0]), latest],
             "provinces_with_hourly_surface": ["on", "qc", "ab"],

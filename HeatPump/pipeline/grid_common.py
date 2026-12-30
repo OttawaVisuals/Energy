@@ -5,8 +5,8 @@
 # Python/grid_etl.py (live grid dashboard, ROADMAP.md item 6) share exactly
 # one copy of the fetch/parse/EF logic instead of each reimplementing it.
 #
-# EF calibration derivations (TAF Annual AEF for ON, Alberta.ca NIR-sourced
-# intensity for AB) are documented in HeatPump/METHODOLOGY.md and in the
+# EF derivations (TAF gas intensity for ON, National Inventory Report by-fuel
+# figures for AB) are documented in HeatPump/METHODOLOGY.md and in the
 # original build_grid_ef*.py headers -- not repeated here.
 #
 # pip install requests pandas
@@ -108,8 +108,8 @@ def parse_aeso_zip(path) -> pd.DataFrame:
 
 # ─── Emission factors ─────────────────────────────────────────────────────────
 # Direct (combustion) emissions only, per METHODOLOGY.md Phase 1. Calibrated
-# against TAF's published Annual AEF (ON) and Alberta.ca's published
-# NIR-sourced generation intensity (AB).
+# against TAF's published Annual AEF (ON); computed from the National Inventory
+# Report's by-fuel emissions and generation (AB).
 
 # --- Ontario natural gas -----------------------------------------------------
 # TAF publishes the NIR-derived natural gas intensity directly, so it is used
@@ -175,8 +175,36 @@ def on_gas_ef(year: int) -> float:
 # Prefer on_gas_ef(year) -- this constant loses the year-to-year variation.
 ON_GAS_EF_G_PER_KWH = on_gas_ef(ON_GAS_EF_LAST_YEAR)
 
-AB_COAL_EF_G_PER_KWH = 1050.0
-AB_GAS_EF_G_PER_KWH = 540.0
+# --- Alberta coal and gas ----------------------------------------------------
+# Source: ECCC, National Inventory Report 1990-2024, Annex 7, Table A7-10
+# (Alberta). Factor = total emissions / total generation over 2019-2024, by
+# fuel. Generation-side: line losses are not included.
+#
+# Not fitted to Alberta's overall intensity. That figure covers electric power
+# companies only (NAICS 22111); AESO's data also counts industrial cogeneration
+# sold to the grid, so the two fuel mixes differ (2024 gas share: 68% there,
+# 77% in AESO). Fitting would push the gas factor down to hide that difference.
+#
+# year: (coal kt CO2e, coal GWh, gas kt CO2e, gas GWh). 2024 is preliminary.
+AB_NIR_BY_FUEL = {
+    2019: (24824.509, 27688.260, 11455.815, 23241.193),
+    2020: (20547.428, 22405.688, 11666.157, 24291.926),
+    2021: (14451.876, 16272.902, 13799.649, 29412.505),
+    2022: (8999.649, 10007.358, 15688.814, 32759.619),
+    2023: (8123.031, 8938.238, 17824.965, 37068.656),
+    2024: (1082.787, 1947.416, 20773.174, 44235.298),
+}
+# Same table, overall generation intensity (g CO2e/kWh). Used as a check only.
+AB_ANNUAL_INTENSITY = {2019: 629, 2020: 578, 2021: 506, 2022: 459, 2023: 420, 2024: 335}
+
+
+def _ab_factor(kt_col: int, gwh_col: int) -> float:
+    rows = AB_NIR_BY_FUEL.values()
+    return float(round(1000 * sum(r[kt_col] for r in rows) / sum(r[gwh_col] for r in rows)))
+
+
+AB_COAL_EF_G_PER_KWH = _ab_factor(0, 1)   # 894
+AB_GAS_EF_G_PER_KWH = _ab_factor(2, 3)    # 478
 AB_GAS_LIKE_FUELS = {"GAS", "DUAL FUEL"}  # DUAL FUEL = transitional coal->gas units
 
 

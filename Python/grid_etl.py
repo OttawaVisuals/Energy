@@ -41,13 +41,13 @@ VALIDATION
       1. ETL-correctness regression: for the calendar months where this run's
          freshly-fetched ON/AB series overlaps the existing Phase-1
          "data/processed/grid_ef_{on,ab}.json" (already validated in
-         METHODOLOGY.md against TAF / Alberta.ca published NIR-sourced annual
+         METHODOLOGY.md against TAF / National Inventory Report annual
          figures), the generation-weighted monthly average EF from each source
          should match closely -- both are the same underlying IESO/AESO data
          run through the same grid_common EF formula, so a large gap would
          indicate a real ETL bug, not measurement noise. Tolerance: +/-2%.
-      2. Where a full calendar year in scope has a TAF/Alberta.ca published
-         Annual AEF (currently through 2023 for both), the annual figure is
+      2. Where a full calendar year in scope has a published annual figure
+         (TAF for ON, National Inventory Report for AB; through 2024), the annual figure is
          also printed against that reference, +/-15% per METHODOLOGY.md.
          (The rolling 12-month window is normally too recent to include a
          referenced year -- printed for completeness, not usually a gate.)
@@ -79,7 +79,7 @@ from grid_common import (  # noqa: E402
     download_ieso_year, parse_ieso_xml, parse_aeso_zip,
     compute_ef_on, compute_ef_ab,
     on_gas_ef, ON_GAS_CONSUMPTION_INTENSITY_G_PER_KWH, ON_TD_LOSS_FRAC,
-    AB_COAL_EF_G_PER_KWH, AB_GAS_EF_G_PER_KWH,
+    AB_COAL_EF_G_PER_KWH, AB_GAS_EF_G_PER_KWH, AB_ANNUAL_INTENSITY,
 )
 
 if sys.stdout.encoding != "utf-8":
@@ -106,12 +106,11 @@ MAX_FILE_KB = 300
 # TAF's AEF is CONSUMPTION-side (includes T&D losses) while our computed series
 # is generation-side, so the ON comparison scales ours back up by
 # ON_TD_LOSS_FRAC first -- see validate_monthly(). Alberta's published
-# intensity is already generation-side, so it needs no such adjustment.
+# intensity (AB_ANNUAL_INTENSITY, imported) is already generation-side.
 # ON values are TAF's 2025 edition, superseding the June-2024 edition
 # (2020:36 2021:44 2022:51 2023:67) this script previously validated against.
 TAF_ANNUAL_AEF_ON = {2015: 46, 2016: 40, 2017: 18, 2018: 29, 2019: 29,
                       2020: 35, 2021: 43, 2022: 49, 2023: 59, 2024: 73}
-AB_ANNUAL_INTENSITY = {2019: 630, 2020: 630, 2021: 580, 2022: 510, 2023: 470}
 ANNUAL_TOLERANCE = 0.15
 MONTHLY_ETL_TOLERANCE = 0.02
 
@@ -433,7 +432,7 @@ def main():
                   f"across 2020-2025",
             "AB": "AESO CSD Generation (Hourly), manually refreshed; "
                   f"coal EF {AB_COAL_EF_G_PER_KWH} / gas EF {AB_GAS_EF_G_PER_KWH} g/kWh "
-                  "calibrated vs Alberta.ca published NIR-sourced generation intensity",
+                  "from National Inventory Report Table A7-10, 2019-2024",
             "QC": "Hydro-Quebec hourly generation by source, manually refreshed; static context only",
         },
         "methodology_doc": "HeatPump/METHODOLOGY.md",

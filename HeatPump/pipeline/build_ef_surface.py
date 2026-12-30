@@ -21,7 +21,7 @@ Shape x level decomposition (the key modelling choice)
 ------------------------------------------------------
 The provincial grids are *not stationary* over the available history: the
 Ontario average EF roughly tripled 2020->2025 (~32 -> ~97 g/kWh) as gas
-generation grew, and Alberta's fell by a third (~650 -> ~414 g/kWh) as coal
+generation grew, and Alberta's fell by a third (~565 -> ~367 g/kWh) as coal
 retired. That year-to-year drift is driven by fleet/policy change, NOT by
 weather, so a single pooled temperature x hour x season climatology of
 *absolute* EF reconstructs the multi-year *mean* well but cannot reproduce

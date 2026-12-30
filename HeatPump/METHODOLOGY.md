@@ -272,21 +272,25 @@ TAF does not publish its loss rate; 7.4% is our assumption. TAF estimates 2024 a
 **Source:** AESO, CSD Generation (Hourly), downloaded by hand.
 
 ```
-Average(hour)  = share of coal × 1050 + share of gas × 540
-Marginal(hour) = 540 when gas is running, else Average(hour)
+Average(hour)  = share of coal × 894 + share of gas × 478
+Marginal(hour) = 478 when gas is running, else Average(hour)
 ```
 
-Dual-fuel plants count as gas. The factors 1050 and 540 were fitted to Alberta's published intensity for 2019-2023.
+Dual-fuel plants count as gas. Each factor is Alberta's emissions ÷ generation for that fuel, added up over 2019-2024
+([National Inventory Report 1990-2024, Table A7-10](https://data-donnees.az.ec.gc.ca/data/substances/monitor/canada-s-official-greenhouse-gas-inventory/C-Tables-Electricity-Canada-Provinces-Territories/?lang=en)). Line losses are not included.
 
-**Known limitation:** Alberta later lowered that series, and the factors are not refitted. Our figures are too high:
+**Check** against the overall intensity in the same table:
 
 | g CO₂e/kWh | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 |
 |---|---|---|---|---|---|---|
-| This tool | 652 | 597 | 565 | 518 | 477 | 435 |
-| Published now (2026 inventory) | 629 | 578 | 506 | 459 | 420 | 335 |
-| Difference | +4% | +3% | +12% | +13% | +14% | +30% |
+| This tool | 566 | 520 | 493 | 454 | 418 | 384 |
+| Published | 629 | 578 | 506 | 459 | 420 | 335 |
+| Difference | −10% | −10% | −2% | −1% | 0% | +15% |
 
-A refit would give about 1200 for coal and 427 for gas. Coal may also have been the marginal plant before 2022.
+**Known limitation:** the two series do not count the same plants. The published one covers electric power companies only. AESO also
+counts industrial plants that sell power to the grid, mostly gas cogeneration. In 2024, gas is 77% of AESO's mix and 68% of the
+published one. Cogeneration uses the same gas factor here, which may be too high for it. Coal may also have been the marginal
+plant before 2022.
 
 ### 6.5 Quebec
 
@@ -305,7 +309,7 @@ temperature (2 °C steps) × hour × season, then separates the pattern from the
 intensity(hour) = level(year) × pattern(temperature, hour, season)
 ```
 
-- The level is the latest complete year, **2025**: 81.4 g/kWh in Ontario and 414.5 in Alberta. Other years draw the historical band.
+- The level is the latest complete year, **2025**: 81.4 g/kWh in Ontario and 366.9 in Alberta. Other years draw the historical band.
 - Each province uses one city's temperature: London for Ontario, Calgary for Alberta.
 - A cell needs 20 hours of data. If it has fewer, the tool uses temperature × season, then temperature, then the overall average.
 - Below the coldest usable step, it extends a line fitted to the six coldest, not below zero.
@@ -415,7 +419,7 @@ The ECCC yearly basis, which shares no inputs with it, gives 56.4 for 2023 again
 
 **National grid.** The yearly basis gives 101.3 g/kWh for 2022; ECCC publishes 100.
 
-**Alberta grid.** Too high; see §6.4.
+**Alberta grid.** Within 3% of the published series for 2021-2023, 10% low for 2019-2020 and 15% high for 2024; see §6.4.
 
 **Hourly surface.** Rebuilding each year from its own temperatures is within 4.5% in Ontario and 0.4% in Alberta.
 
@@ -428,7 +432,7 @@ Combustion and electricity only:
 |---|---|---|
 | Gas to heat pump, Ottawa and Toronto | −75 to −83% | NRCan: large reduction |
 | Gas to heat pump, Montreal | about −100% | NRCan: large reduction |
-| Gas to heat pump, Calgary and Edmonton | −9 to +3% | NRCan: little change |
+| Gas (80% furnace) to heat pump, Calgary and Edmonton, high and mid tiers | −20 to −24% with gas backup, −1 to −8% with electric backup | NRCan: little change |
 | Baseboard to heat pump, same Ontario and Alberta cities | −45 to −56% | Efficiency Canada: 49 to 77% |
 
 ---
@@ -448,7 +452,7 @@ Combustion and electricity only:
 - Line losses inside TAF's factor: 7.4%.
 - Upstream methane tuned to TAF's 65%.
 - Refrigerant charge for R-32 and R-290.
-- Alberta coal and gas factors that no longer match the published series.
+- Alberta industrial cogeneration emits as much per kWh as other gas plants.
 
 **What would change the answer**
 
@@ -512,7 +516,7 @@ python pipeline/test_hp_curves.py
 | Ontario Electricity Emissions Factors and Guidelines, 2025 | The Atmospheric Fund | Ontario gas factor, check |
 | Fugitive Methane guideline, 2022 | The Atmospheric Fund | upstream methane |
 | Tables 38-10-0097, 25-10-0015, 18-10-0001 | Statistics Canada | yearly grid basis, oil price |
-| Greenhouse gas intensity of the electricity grid | Government of Alberta | Alberta check |
+| National Inventory Report 1990-2024, Table A7-10 | ECCC | Alberta coal and gas factors, check |
 | CWEC2020, CWEEDS 2020, hourly observations | ECCC | weather |
 | National Building Code 2020, Table C-2 | NRC | design temperatures |
 | EnerGuide / ERS | NRCan | records, heat loss, real homes |

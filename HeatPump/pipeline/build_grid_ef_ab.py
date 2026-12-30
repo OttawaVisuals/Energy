@@ -1,8 +1,7 @@
 # build_grid_ef_ab.py
 # Computes Alberta hourly grid emissions intensity (average + marginal) from
 # AESO CSD generation-by-fuel data (see fetch_aeso.py), using coal and gas
-# combustion emission factors calibrated against Alberta's own published,
-# NIR-sourced annual generation intensity.
+# combustion emission factors from the National Inventory Report.
 #
 # Methodology:
 #   - Direct (combustion) emissions only. Hydro/Wind/Solar/Other/Energy
@@ -20,21 +19,12 @@
 #     defensible for 2022+ (coal <12% of generation) than for 2015-2020.
 #     Flagged as a limitation, not fixed in this pass.
 #
-# COAL_EF / GAS_EF calibration:
-#   Alberta.ca's "Alberta's greenhouse gas emissions reduction performance"
-#   page publishes "Greenhouse gas intensity of Alberta's electricity grid"
-#   (Figure 7), sourced from ECCC's National Inventory Report:
-#     2019: 630   2020: 630   2021: 580   2022: 510   2023: 470  (g CO2eq/kWh)
-#   Least-squares fit of intensity = coal_frac*COAL_EF + gas_like_frac*GAS_EF
-#   against our own computed AESO fuel-mix fractions for those 5 years gives
-#   COAL_EF ~ 1055, GAS_EF ~ 542 g/kWh -- both physically plausible (Alberta
-#   subcritical coal ~900-1100 g/kWh in the literature; gas fleet including
-#   simple-cycle peakers running somewhat above Ontario's ~500 g/kWh
-#   CCGT-dominated figure). Rounded to COAL_EF=1050, GAS_EF=540.
-#   All 5 calibration years land within +/-5% of published; 2015-2018
-#   (out-of-sample, no published reference found yet) extrapolate smoothly
-#   along the known coal-phase-out trend (800 g/kWh in 2005 -> 630 in 2019
-#   per the same source), no red flags.
+# COAL_EF / GAS_EF:
+#   Emissions / generation by fuel, 2019-2024, from the National Inventory
+#   Report, Table A7-10 (see grid_common.py). Checked against the same table's
+#   overall intensity: 2019-2020 come out about 10% low and 2024 about 15%
+#   high, because AESO's mix includes industrial cogeneration and the
+#   inventory table does not.
 #
 # Output: data/processed/grid_ef_ab.json
 #
@@ -48,6 +38,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from grid_common import (  # noqa: E402
     compute_ef_ab, AB_COAL_EF_G_PER_KWH, AB_GAS_EF_G_PER_KWH, AB_GAS_LIKE_FUELS,
+    AB_ANNUAL_INTENSITY,
 )
 
 if sys.stdout.encoding != "utf-8":
@@ -59,12 +50,10 @@ HERE     = os.path.dirname(os.path.abspath(__file__))
 IN_CSV   = os.path.join(HERE, "..", "data", "interim", "aeso_hourly_by_fuel.csv")
 OUT_JSON = os.path.join(HERE, "..", "data", "processed", "grid_ef_ab.json")
 
-COAL_EF_G_PER_KWH = AB_COAL_EF_G_PER_KWH  # see calibration note above, now in grid_common.py
+COAL_EF_G_PER_KWH = AB_COAL_EF_G_PER_KWH  # derived in grid_common.py
 GAS_EF_G_PER_KWH  = AB_GAS_EF_G_PER_KWH
 GAS_LIKE_FUELS    = AB_GAS_LIKE_FUELS
 
-# Alberta.ca (NIR-sourced) published annual generation intensity, gCO2eq/kWh.
-AB_ANNUAL_INTENSITY = {2019: 630, 2020: 630, 2021: 580, 2022: 510, 2023: 470}
 VALIDATION_TOLERANCE = 0.15  # +/-15%, per METHODOLOGY.md 9
 
 # ─── LOAD ─────────────────────────────────────────────────────────────────────
@@ -94,7 +83,7 @@ def compute_ef(wide: pd.DataFrame) -> pd.DataFrame:
 
 def validate(ef: pd.DataFrame) -> None:
     print("\n" + "=" * 60)
-    print("Validation vs Alberta.ca published Generation Intensity (NIR)")
+    print("Check vs National Inventory Report Table A7-10, generation intensity")
     print("=" * 60)
 
     ef = ef.copy()
@@ -156,10 +145,9 @@ def main():
             "gas_ef_g_per_kwh": GAS_EF_G_PER_KWH,
             "methodology": (
                 "Direct combustion emissions only. Hydro/Wind/Solar/Other/"
-                "Energy Storage treated as zero-emission. Coal and Gas EFs "
-                "calibrated against Alberta.ca's published NIR-sourced annual "
-                "generation intensity (2019-2023). See build_grid_ef_ab.py "
-                "header and METHODOLOGY.md for full derivation."
+                "Energy Storage treated as zero-emission. Coal and gas factors "
+                "are emissions / generation by fuel, 2019-2024, National "
+                "Inventory Report Table A7-10. See HeatPump/METHODOLOGY.md."
             ),
             "date_range": [ef["Date"].min().strftime("%Y-%m-%d"),
                             ef["Date"].max().strftime("%Y-%m-%d")],
