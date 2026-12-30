@@ -147,18 +147,16 @@ const GHG_FIELDS=['Pre_GHG_current','Post_GHG_current'];
 // rates, so the page can show "$ saved" beside energy and GHG. Rates come from
 // utility_rates_reference.json — one blended province-level number per fuel
 // (electricity, gas, heating oil, propane, heating wood), covering all 13
-// provinces/territories. Wood has no per-species breakdown in that dataset (a
-// single flat $/kWh, cited "no province-level wood price source found"), and
-// the retrofit rows only carry one combined Wood energy column anyway, so the
-// same rate is applied to wood heating of any kind.
+// provinces/territories. Built by rates_etl.py --retrofits. One wood price
+// applies to wood heating of any kind.
 //
 // IMPORTANT: every constant/formula here is duplicated in
 // precompute_province_stats.py (search "priceVec"/"price_vec_for"). Change
 // one, change the other, or the raw-row FSA $-chart stops matching the
 // precomputed province $-chart for the same province.
 //
-// Simplifications (footnoted on the card): volumetric energy only (fixed
-// monthly charges largely cancel pre-vs-post and are excluded); one blended
+// Simplifications (footnoted on the card): gas prices leave out the monthly
+// charge, electricity averages include it except in Ontario; one blended
 // $/kWh per province (rows carry annual kWh, not an hourly shape); today's
 // rates applied to audits spanning 2004-2026 — "what these homes would save
 // at current rates", not a historical bill.

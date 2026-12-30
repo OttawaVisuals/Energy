@@ -26,7 +26,7 @@ formulas, field names, sources and limits.
 | Heat pump performance | Nine AHRI-certified units, curves digitized from manufacturer datasheets |
 | Grid emissions | IESO and AESO hourly generation; TAF's NIR-derived gas intensity; StatCan/ECCC inventory averages |
 | Lifecycle terms | TAF *Fugitive Methane*; IPCC AR6 refrigerant GWPs; manufacturer charge data |
-| Operating cost | Published residential tariffs; StatCan heating-oil prices |
+| Operating cost | One price per fuel and province: Canada Energy Regulator, Statistics Canada, Hydro Ottawa, ATCO |
 
 ## How it is put together
 

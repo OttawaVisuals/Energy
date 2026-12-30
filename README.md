@@ -98,7 +98,7 @@ Energy/
 ├─ permits_json/                     # Permits Explorer (nine municipal permit desks)
 ├─ districtenergy_json/              # District Energy Explorer (CEEDC inventory)
 ├─ grid_json/                        # grid dashboard data (auto-refresh weekly)
-├─ prices_json/                      # energy prices (auto-refresh monthly)
+├─ prices_json/                      # energy prices by province (gas and oil auto-refresh monthly)
 ├─ census_json/  geo_json/  lookup/  # shared lookups (census, geometry, AHRI, windows)
 └─ utility_rates_reference.json      # bill-card rates (fetched by retrofits.html)
 ```
@@ -126,7 +126,10 @@ files and Jekyll drops underscore-prefixed paths.
 |---|---|---|
 | `grid-refresh.yml` | weekly (Mon 13:00 UTC) | `grid_json/` |
 | `construction-refresh.yml` | monthly (20th 14:00 UTC) | `construction_json/` |
-| `rates-refresh.yml` | monthly (3rd) | `prices_json/` |
+| `rates-refresh.yml` | monthly (3rd) | `prices_json/` (gas and oil) |
+
+Electricity, Alberta gas, propane and wood prices are entered by hand in `Python/energy_price_inputs.json`.
+The monthly run warns when one is due for review. Ontario electricity changes every November 1.
 
 `lookup/ahri_numbers.json` is a fixed snapshot from 2026. AHRI does not allow automated access.
 

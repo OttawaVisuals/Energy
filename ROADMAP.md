@@ -1,6 +1,6 @@
 # Roadmap
 
-What is live, in progress and next. Updated 2026-12-26.
+What is live, in progress and next. Updated 2026-12-30.
 
 Past decisions and dated notes: [docs/archive/ROADMAP_LOG_2026.md](docs/archive/ROADMAP_LOG_2026.md).
 Finished build items: [docs/archive/ROADMAP_COMPLETED.md](docs/archive/ROADMAP_COMPLETED.md).
@@ -9,7 +9,7 @@ Finished build items: [docs/archive/ROADMAP_COMPLETED.md](docs/archive/ROADMAP_C
 
 | Tool | Doc | Data refresh |
 |---|---|---|
-| [Retrofit Explorer](https://ottawavisuals.github.io/Energy/retrofits) | [RETROFITS](docs/RETROFITS.md), [RETROFIT_COSTS](docs/RETROFIT_COSTS.md) | manual, when NRCan updates its files |
+| [Retrofit Explorer](https://ottawavisuals.github.io/Energy/retrofits) | [RETROFITS](docs/RETROFITS.md), [RETROFIT_COSTS](docs/RETROFIT_COSTS.md) | manual, when NRCan updates its files or prices change |
 | [Retrofit Insights](https://ottawavisuals.github.io/Energy/retrofit-insights) | [RETROFIT_INSIGHTS](docs/RETROFIT_INSIGHTS.md) | manual, with the Retrofit Explorer |
 | [New Homes Explorer](https://ottawavisuals.github.io/Energy/newhomes) | [NEWHOMES](docs/NEWHOMES.md) | manual |
 | [Heat Pump Explorer](https://ottawavisuals.github.io/Energy/heatpump) | [HEATPUMP](docs/HEATPUMP.md), [METHODOLOGY](HeatPump/METHODOLOGY.md) | prices monthly, the rest manual |
@@ -34,7 +34,6 @@ Finished build items: [docs/archive/ROADMAP_COMPLETED.md](docs/archive/ROADMAP_C
 
 | Finding | What | Needs |
 |---|---|---|
-| 17 | One price table for all pages | a decision to start |
 | 38 | Ontario new-home emissions look too low | a check of the source field |
 | 41 | Alberta hourly emission factors are up to 30% above the current published series | a refit |
 | 40, 42, 43 | Heat Pump comparison table, methane and N₂O weights, out-of-date script notes | small fixes |

@@ -352,23 +352,38 @@ The provincial figures date from 2002 to 2008.
 
 ## 7. Operating cost
 
-Prices are in `prices_json/{on,qc,ab}.json`, built by `Python/rates_etl.py` from published tariffs and Statistics
-Canada [18-10-0001](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101) for heating oil.
+One price per fuel and province, in `prices_json/<prov>.json`, built by `Python/rates_etl.py`. Prices read by hand are in
+`Python/energy_price_inputs.json`, each with its link, the date it was checked and the date to look again.
 
-- Ontario offers time-of-use (default) and ultra-low overnight. Both cases use the same plan. Weekday prices count 5/7 and
-  weekend prices 2/7. Holidays are ignored.
-- The fixed electricity charge is left out because it is the same in both cases. The gas fixed charge counts only when the home burns gas.
-- Before tax and without the Ontario Electricity Rebate. Quebec gas includes the cap-and-trade cost.
-- Each city uses the latest residential tariff in effect. Ontario gas is Enbridge's former EGD zone.
-- Alberta uses the default supply rates plus delivery charges. City access and franchise fees are not included.
-- Where gas is priced in volume steps, one step is used: the one a gas-heated home reaches in a winter month
-  (assumed 10 m³ a day, 300 m³ a month). In Ontario this leaves out the slightly higher price of the first 170 m³ each month.
-- Optional charges, and those that apply only in some areas, are left out. A new one stops the refresh until someone reviews it.
-- Ontario and Quebec gas prices are checked against the average residential price in Statistics Canada
-  [25-10-0086](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510008601), over 12 months. A gap above 30% stops the
-  refresh. Alberta is not checked: its Statistics Canada average is well below the published tariffs, and the reason is not known.
-- Other Ontario cities use Toronto's prices and Quebec City uses Montreal's.
-- Other provinces show energy and emissions only.
+| Price | Source | Updated |
+|---|---|---|
+| Electricity, except Ontario | [Canada Energy Regulator](https://www.cer-rec.gc.ca/en/data-analysis/energy-markets/market-snapshots/2026/market-snapshot-how-much-do-your-neighbours-across-canada-pay-for-electricity.html) average at 1,000 kWh a month, 2025 rates | by hand |
+| Ontario electricity | Time-of-use prices plus [Hydro Ottawa](https://hydroottawa.com/en/accounts-services/accounts/rates-conditions) delivery charges per kWh | by hand, every November |
+| Gas, except Alberta and New Brunswick | Statistics Canada [25-10-0086](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510008601), latest 12 months, less the monthly charge | monthly |
+| Monthly gas charge | Approved rates: [Ontario](https://www.enbridgegas.com/-/media/Extranet-Pages/ontario/residential/myaccount/rates/EGD---Rate-1---System-Notice.pdf) $27.69, [Quebec](https://energir.com/files/energir_common/import/Fichiers/Affaires/Tarif/CST-EN-1dec2026.pdf) $19.02, [BC](https://www.fortisbc.com/accounts/billing-rates/natural-gas-rates/residential-rates) $12.82, [Manitoba](https://www.pubmanitoba.ca/v1/proceedings-decisions/orders/pubs/26-orders/150-26.pdf) $14.75, [Saskatchewan](https://saskratereview.ca/storage/154/01JHRAF0F5JW7T27XHERHQ9BRX.pdf) $26.50, [Nova Scotia](https://nserbt.ca/sites/default/files/Eastward%20Energy%20Order%202023.pdf) $29.00 | by hand |
+| Alberta gas | ATCO delivery ([north](https://gas.atco.com/content/dam/atco-gas-website/en-ca/assets/understanding-rates/documents/north-rate-schedule.pdf), [south](https://gas.atco.com/content/dam/atco-gas-website/en-ca/assets/understanding-rates/documents/south-rate-schedule.pdf)) plus the [default supply rate](https://ucahelps.alberta.ca/regulated-rates.aspx); $28.49 a month | by hand |
+| New Brunswick gas | Liberty Utilities [delivery](https://nbeub.ca/uploads/2025%2001%2006%20-%20Order%20-%20Matter%20551.pdf) plus [supply](https://naturalgasnb.com/en/for-home/accounts-billing/our-product-offering/); $22.50 a month | by hand |
+| Heating oil | Statistics Canada [18-10-0001](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101), average of the province's cities | monthly |
+| Propane | [NRCan](https://www2.nrcan.gc.ca/eneene/sources/pripri/prices_bycity_e.cfm), one Canada average for vehicle propane; home delivery prices vary a lot | by hand |
+
+- **Ontario** offers time-of-use (default) and ultra-low overnight. Both cases use the same plan. Weekday prices count 5/7 and
+  weekend prices 2/7. Holidays are ignored. Line losses (3.32%) are added at the average price.
+- **Gas price:** `average $/m³ − 12 × monthly charge ÷ yearly use`. The average is sales ÷ volume and the use is volume ÷ customers,
+  both from Statistics Canada. Today's monthly charge is applied to all 12 months. Example, Ontario: `0.4418 − 12 × 27.69 ÷ 2,285 = $0.296/m³`.
+- **The monthly gas charge** is counted in each case that burns gas. A home that keeps gas backup pays it both before and after. A home
+  that stops heating with gas is assumed to drop the connection.
+- **Ontario's charge** is for the former Enbridge Gas Distribution area, which includes Ottawa and Toronto. It is $28.91 in the former
+  Union Gas areas.
+- **Electricity averages outside Ontario include fixed charges**, and they do not follow Quebec's higher price for heavy use. A heat
+  pump's real running cost can be higher or lower. Ontario's fixed charge is left out because it is the same in both cases.
+- **The regulator's figure** assumes the cheapest plan available. It is modelled, not what people paid.
+- **Alberta and New Brunswick gas:** `(delivery + supply, $/GJ) × 0.03798`. Supply is the mean of 12 months. Alberta delivery is the mean
+  of ATCO's two zones, without city franchise fees. Statistics Canada's averages for these two provinces are far below the published
+  rates, and the reason is not known.
+- Alberta has no heating oil price of its own, so it uses the average of all cities.
+- Electricity and gas are before sales tax. The 15.7% Ontario Electricity Rebate is not applied, so Ontario electricity is a little high.
+- **Check:** Ontario's bill at 1,000 kWh, with the fixed charge and rebate, must be within 10% of the regulator's figure (16.1 against
+  16.45 ¢/kWh). Every price must also fall in a plausible range. A failure stops the refresh.
 
 **Read the difference between the two cases, not the bills themselves.**
 

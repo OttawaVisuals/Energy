@@ -1531,7 +1531,7 @@ button { transition:background-color .16s,border-color .16s,box-shadow .16s; }
 <script>
 const $ = id => document.getElementById(id);
 /* Teaching snapshots are separate from the fixed puzzle answers. */
-const TEACH_DATA_URL = "coldcall_json/teaching.json?v=20261104";
+const TEACH_DATA_URL = "coldcall_json/teaching.json?v=20261230";
 const ENERGY_TOOLS = "https://ottawavisuals.github.io/Energy/";
 let teachingData = null, teachingLoading = false;
 const teachEscape = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1621,7 +1621,7 @@ function updateCarbonLesson() {
 
 function renderCostLesson() {
   const c = teachingData.comparison, p = c.prices, sources = c.price_sources;
-  $('teach-cost').innerHTML = `<p class="teach-tag">Historical reference inputs · mixed dates and regions</p><h3>Compare the cost of useful heat</h3><p class="teach-takeaway">Compare the heat delivered, not just the fuel price. Historical prices; edit yours below.</p>
+  $('teach-cost').innerHTML = `<p class="teach-tag">Ontario reference prices</p><h3>Compare the cost of useful heat</h3><p class="teach-takeaway">Compare the heat delivered, not just the fuel price. You can enter your own prices below.</p>
     ${teachingCopControl('teach-cost-cop')}<p class="teach-unit">¢ CAD per kWh of heat delivered</p><div id="teach-cost-bars"></div><details class="teach-table"><summary>Purchased energy vs useful heat</summary><div id="teach-cost-table"></div></details><p class="teach-note" id="teach-cost-state" role="status"></p>
     <details class="teach-price-inputs"><summary>Use your own energy prices</summary><div class="teach-input-grid">
       <label>Electricity · ¢/kWh<input id="teach-price-electricity" type="number" min="0" max="1000" step="any" value="${p.electricity_cents_per_kwh}"></label>
@@ -1629,8 +1629,8 @@ function renderCostLesson() {
       <label>Heating oil · $/L<input id="teach-price-oil" type="number" min="0" max="1000" step="any" value="${p.oil_cad_per_litre}"></label>
       <label>Propane · $/L<input id="teach-price-propane" type="number" min="0" max="1000" step="any" value="${p.propane_cad_per_litre}"></label>
     </div><button type="button" id="teach-reset-prices" class="teach-reset">Restore reference prices</button></details>
-    <p class="teach-note">Assumed efficiencies: gas 95%, propane 78%, oil 85%. Excludes fixed charges, tax and rebates.</p>
-    ${teachSources(`<p>${teachEscape(c.price_method)} Resistance heating assumes 100% conversion. Seasonal COP varies by equipment and climate. Excludes the Ontario Electricity Rebate. This comparison is separate from the $1,885 annual package savings.</p><ul>${['electricity','gas','oil','propane'].map(k=>`<li><b>${k === 'gas' ? 'Natural gas' : k.charAt(0).toUpperCase()+k.slice(1)}</b>: ${teachEscape(sources[k].scope)}${sources[k].effective ? ' · '+teachEscape(sources[k].effective) : ''}${sources[k].url ? ' · '+teachLink(sources[k].url,'Source') : ''}</li>`).join('')}</ul><p>Electricity: (0.63 × 9.8¢ + 0.18 × 15.7¢ + 0.19 × 20.3¢) + 5.46¢ variable adders = ${teachNum(p.electricity_cents_per_kwh,3)}¢/kWh. Assumed time shares, separate from the one-day appliance schedule. Natural gas: Ontario Union South, October 2024, not Ottawa. Oil: Ottawa-Gatineau Ontario part, May 2026. Propane: $0.75/L scenario assumption, not observed data.</p><p>Fuel energy conversions: gas 10.3611 kWh/m³, oil 10.7778 kWh/L, propane 7.0917 kWh/L, as in Heat Pump Explorer. Efficiency/COP values are teaching assumptions, not Canadian equipment averages.</p>`)}
+    <p class="teach-note">Assumed efficiencies: gas 95%, propane 78%, oil 85%. Excludes fixed charges, sales tax and the electricity rebate.</p>
+    ${teachSources(`<p>${teachEscape(c.price_method)} Resistance heating assumes 100% conversion. Seasonal COP varies by equipment and climate. This comparison is separate from the $1,885 annual package savings.</p><ul>${['electricity','gas','oil','propane'].map(k=>`<li><b>${k === 'gas' ? 'Natural gas' : k.charAt(0).toUpperCase()+k.slice(1)}</b>: ${teachEscape(sources[k].scope)}${sources[k].effective ? ' · '+teachEscape(sources[k].effective) : ''}${sources[k].url ? ' · '+teachLink(sources[k].url,'Source') : ''}</li>`).join('')}</ul><p>Electricity: (0.63 × ${teachNum(sources.electricity.rates.off*100,1)}¢ + 0.18 × ${teachNum(sources.electricity.rates.mid*100,1)}¢ + 0.19 × ${teachNum(sources.electricity.rates.on*100,1)}¢) + ${teachNum(sources.electricity.adders_cad_per_kwh*100,2)}¢ delivery = ${teachNum(p.electricity_cents_per_kwh,2)}¢/kWh. The time shares are assumed, and separate from the one-day appliance schedule.</p><p>Fuel energy conversions: gas 10.3611 kWh/m³, oil 10.7778 kWh/L, propane 7.0917 kWh/L, as in Heat Pump Explorer. Efficiency/COP values are teaching assumptions, not Canadian equipment averages.</p>`)}
     <p class="teach-explore">${teachLink(ENERGY_TOOLS+'heatpump.html','Explore heating costs for a full year')}</p>`;
   ['electricity','gas','oil','propane'].forEach(k => $('teach-price-'+k).addEventListener('input', updateCostLesson));
   $('teach-cost-cop').addEventListener('change', updateCostLesson);
@@ -1654,7 +1654,7 @@ function updateCostLesson() {
   $('teach-cost-bars').innerHTML=teachingBars(rows,2);
   $('teach-cost-table').innerHTML=`<table><caption>¢ CAD per kWh; current teaching inputs</caption><thead><tr><th>System</th><th>Energy purchased</th><th>Efficiency / COP</th><th>Heat delivered</th></tr></thead><tbody>${rows.map(r=>`<tr><th>${r.name}</th><td>${teachNum(r.input,2)}</td><td>${teachNum(r.eff,2)}</td><td>${teachNum(r.value,2)}</td></tr>`).join('')}</tbody></table>`;
   const p=c.prices, edited=values.electricity!==p.electricity_cents_per_kwh || values.gas!==p.gas_cad_per_m3 || values.oil!==p.oil_cad_per_litre || values.propane!==p.propane_cad_per_litre;
-  $('teach-cost-state').textContent=edited ? 'Your prices · comparison updated. Annual puzzle savings unchanged.' : 'Reference prices · mixed dates/regions. Gas: Union South; propane: assumed.';
+  $('teach-cost-state').textContent=edited ? 'Your prices · comparison updated. Annual puzzle savings unchanged.' : 'Ontario reference prices. Propane is assumed.';
 }
 
 async function loadTeaching() {

@@ -1,64 +1,56 @@
 """
 rates_etl.py
 
-Builds prices_json/ — compact residential energy-price files for the launch
-provinces (ON, QC, AB) — from three sources:
+Builds the energy prices used by the Heat Pump Explorer, the Retrofit Explorer
+and The Cold Call: one price per fuel and province or territory.
 
-1. MaxPr1me/canada-utility-rates: site/data/rates.json committed to that
-   repo's main branch by its monthly scrape workflow (cron: 1st of month).
-   Full tariff objects with per-charge components; we reduce each launch
-   city's residential tariffs to what the Heat Pump tool needs — fixed
-   monthly charges, non-energy volumetric adders, and an energy price plan
-   (flat / tiered / TOU with a machine-usable calendar). See
-   Python/rates_source_notes.md for the scouting report and every reduction
-   decision.
+Inputs
+- energy_price_inputs.json: prices read by hand from official pages, each with
+  its link, the date it was checked and the date to look again (electricity,
+  monthly gas charges, Alberta and New Brunswick gas, propane, wood).
+- StatCan 25-10-0086: residential natural gas sales in dollars, m³ and
+  customers, by province. Price = dollars / m³ over the latest 12 months.
+- StatCan 18-10-0001: monthly heating oil price by city.
 
-2. StatCan table 18-10-0001 (WDS full-table CSV): monthly average retail
-   price of household heating fuel (¢/L) by city — the heating-oil price
-   canada-utility-rates doesn't carry. Latest non-null month per city, with
-   a documented fallback chain (city -> same-province city -> mean of all
-   reporting cities).
+Outputs
+- prices_json/<province>.json and prices_json/meta.json, for the Heat Pump
+  Explorer and The Cold Call. Refreshed monthly by rates-refresh.yml.
+- with --retrofits: utility_rates_reference.json/.csv, for the Retrofit
+  Explorer. Run precompute_province_stats.py afterwards: the page's stored
+  results use the same prices, so the two must change together.
 
-3. StatCan table 25-10-0086 (WDS full-table CSV): monthly residential natural
-   gas sales in dollars, m³ and customers, by province. Not used for prices,
-   only to check the Ontario and Quebec gas tariffs (see GAS_CHECK).
+Method
+- Electricity: the Canada Energy Regulator's average price at 1,000 kWh a month.
+  It includes delivery and fixed charges.
+- Ontario electricity: time-of-use prices plus Hydro Ottawa's per-kWh delivery
+  charges. The daily charge is separate and the rebate is not applied. Pages that
+  need one price use the average at TOU_SPLIT.
+- Gas: the StatCan average less the utility's monthly charge:
+  average $/m³ - 12 x monthly charge / average m³ a year per customer.
+  The monthly charge is kept separate. Today's charge is used for all 12 months.
+- Alberta and New Brunswick gas: published delivery and supply rates (supply is the
+  mean of the latest 12 months). StatCan's averages there are far below the
+  published rates and the reason is not known.
+- Heating oil: mean of the province's reporting cities, or of all reporting
+  cities where a province has none.
 
-Reduction rules (documented in meta.json too):
-- Each city uses one exact tariff name, at its latest effective date that is
-  not in the future.
-- Gas priced in volume blocks uses the one block a typical gas-heated home
-  reaches in a winter month (TYPICAL_GAS_USE), because the tools price added
-  or removed heating.
-- Optional and conditional charges are listed in SKIP_COMPONENTS and left out.
-  A new one that is not listed stops the refresh.
-- Carbon costs are counted when a gas tariff charges them: Quebec's cap-and-trade
-  is a separate line at Énergir; the federal consumer charge is zero since
-  2025-04-01.
-- $/GJ -> $/m³ at 0.03798 GJ/m³ (10.55 kWh/m³ HHV — the same constant
-  heatpump.html's engine uses; keep them in lockstep).
-- Charges billed by time ($/month, $/day, $/30 days) -> monthly fixed charge,
-  whatever their type; $/day at x 365/12, $/30 days at x 365/12/30.
-- Alberta electricity is the Rate of Last Resort (the default supply) plus the
-  wires company's distribution, transmission and riders. Alberta gas is ATCO
-  delivery plus the default supply price. Municipal access and franchise fees
-  are not included.
-
-Validation: prints a reconstructed monthly bill for a 1,000 kWh + 200 m³
-Ottawa household plus QC/AB sanity bills, and checks each against a
-documented plausibility band (see VALIDATION_BANDS). It then checks Ontario and
-Quebec gas against StatCan's average residential price. Exits non-zero on any
-failure or missing expected tariff, so the scheduled workflow never commits
-a partial/garbled pull (same contract as construction_etl.py).
+Checks (any failure stops the run, so a bad pull is never published)
+- every price is inside its PLAUSIBLE range
+- Ontario's all-in bill is within 10% of the Canada Energy Regulator's figure
+A hand-entered price past its review date prints a warning, does not stop the
+run, and is listed in meta.json.
 
 Usage:
     pip install requests pandas
-    python rates_etl.py            # uses cached downloads if present
-    python rates_etl.py --refresh  # force re-download of all sources
+    python rates_etl.py                # uses cached downloads if present
+    python rates_etl.py --refresh      # downloads the StatCan tables again
+    python rates_etl.py --retrofits    # also writes the Retrofit Explorer's file
 """
 
 import argparse
 import io
 import json
+import os
 import sys
 import zipfile
 from datetime import datetime, timezone
@@ -74,80 +66,41 @@ import pandas as pd
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = REPO_ROOT / "Python" / "rates_cache"
 OUTPUT_DIR = REPO_ROOT / "prices_json"
-
-RATES_URL = ("https://raw.githubusercontent.com/MaxPr1me/canada-utility-rates/"
-             "main/site/data/rates.json")
+INPUTS = REPO_ROOT / "Python" / "energy_price_inputs.json"
+RETROFIT_JSON = REPO_ROOT / "utility_rates_reference.json"
+RETROFIT_CSV = REPO_ROOT / "utility_rates_reference.csv"
 
 WDS = "https://www150.statcan.gc.ca/t1/wds/rest"
 OIL_PID = 18100001  # Monthly average retail prices, gasoline & fuel oil, by city
 GAS_PID = 25100086  # Natural gas supply and disposition, monthly, by province
+OIL_URL = "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101"
+GAS_URL = "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510008601"
 
 GJ_PER_M3 = 0.03798        # 10.55 kWh/m3 HHV — matches heatpump.html's engine
 DAYS_PER_MONTH = 365 / 12
+TOU_SPLIT = {"off": 0.63, "mid": 0.18, "on": 0.19}  # typical Ontario household
+ONTARIO_CHECK_TOLERANCE = 0.10
 
-# --- gas volume blocks -------------------------------------------------------
-# Assumed use of a typical gas-heated home in a winter month, in each unit the
-# tariffs use for their blocks. It picks the block, not the bill: Énergir's
-# first block runs to 30 m³/day, Enbridge's last starts at 170 m³/month.
-TYPICAL_GAS_USE = {"m³/day": 10, "m³/month": 300, "m³/year": 2500}
+PROVINCES = {
+    "BC": "British Columbia", "AB": "Alberta", "SK": "Saskatchewan", "MB": "Manitoba",
+    "ON": "Ontario", "QC": "Quebec", "NB": "New Brunswick", "NS": "Nova Scotia",
+    "PE": "Prince Edward Island", "NL": "Newfoundland and Labrador",
+    "YT": "Yukon", "NT": "Northwest Territories", "NU": "Nunavut",
+}
+# Provinces priced from StatCan gas sales. Alberta: see the docstring. The
+# Northwest Territories have fewer than 600 gas customers and are left out.
+GAS_PROVINCES = ("BC", "SK", "MB", "ON", "QC", "NS")
 
-# --- charges a typical home does not pay -------------------------------------
-SKIP_COMPONENTS = {
-    "Gas from Renewable Sources Supply",       # Énergir: optional, replaces regular supply
-    "System Expansion Surcharge (Rider I)",    # Enbridge: listed expansion projects only
-    "Temporary Connection Surcharge (Rider I)",  # Enbridge: listed project areas only
-    "Gas Supply Transportation Dawn Charge",   # Enbridge: marketer customers, instead of
-                                               # the regular transportation charge
+# Plausible ranges, set wider than any 2024-2026 price seen in these sources.
+PLAUSIBLE = {
+    "electricity": (0.06, 0.45),   # $/kWh
+    "natural_gas": (0.15, 1.60),   # $/m³
+    "heating_oil": (1.00, 3.50),   # $/L
+    "propane": (0.50, 2.50),       # $/L
+    "heating_wood": (0.03, 0.15),  # $/kWh
 }
 
-# --- StatCan check on gas tariffs ----------------------------------------------
-# Average residential price over the latest 12 months must be within this share
-# of the tariff's average price (fixed charge included) at the same use per
-# customer. Alberta is left out: its StatCan average is far below the published
-# tariffs and the reason is not known.
-GAS_CHECK = {"toronto": "Ontario", "montreal": "Quebec"}
-GAS_CHECK_TOLERANCE = 0.30
-
-# --- which upstream tariffs feed which city ----------------------------------
-# (utility substring, EXACT tariff name); the latest version in effect is used.
-# Names are matched exactly because upstream lists several residential tariffs
-# per utility (multi-unit rates, other zones).
-ON_PLAN_NAMES = {
-    "tou": "Residential -- Time-of-Use (TOU)",
-    "ulo": "Residential -- Ultra-Low Overnight (ULO)",
-}
-ELEC_SOURCES = {
-    "ottawa":   [("Hydro Ottawa Ltd.", name) for name in ON_PLAN_NAMES.values()],
-    "toronto":  [("Toronto Hydro-Electric System Ltd.", name) for name in ON_PLAN_NAMES.values()],
-    "montreal": [("Hydro-Québec", "Rate D — Domestic")],
-    "calgary":  [("ENMAX Energy Corporation", "Rate of Last Resort - Residential"),
-                 ("ENMAX Power", "Residential Distribution (Rate D100)")],
-    "edmonton": [("EPCOR Energy Alberta", "Rate of Last Resort - Residential (EPCOR Distribution area)"),
-                 ("EPCOR Distribution", "Residential Distribution and Transmission (DAS-R)")],
-}
-GAS_SOURCES = {
-    "ottawa":   ("Enbridge Gas", "Rate 1 Residential Service (EGD Rate Zone)"),
-    "toronto":  ("Enbridge Gas", "Rate 1 Residential Service (EGD Rate Zone)"),
-    "montreal": ("Energir", "Residential — Rate D1"),
-    "calgary":  ("ATCO Gas", "Low Use Delivery Service (South)"),
-    "edmonton": ("ATCO Gas", "Low Use Delivery Service (North)"),
-}
-CITY_PROVINCE = {"ottawa": "on", "toronto": "on", "montreal": "qc",
-                 "calgary": "ab", "edmonton": "ab"}
-
-# 18-10-0001 geography labels (matched by prefix, accents stripped upstream
-# of the compare) per city, plus the fallback chain.
-OIL_GEO = {
-    "ottawa":   "Ottawa",     # "Ottawa–Gatineau, Ontario part..."
-    "toronto":  "Toronto",
-    "montreal": "Montr",      # Montréal
-    "calgary":  "Calgary",
-    "edmonton": "Edmonton",
-}
-OIL_PRODUCT_SUBSTR = "household heating fuel"
-
-# --- OEB price-plan calendars (hardcoded; the upstream tou_hours strings are
-# free text). Rules are evaluated in order; first match wins; otherwise
+# --- OEB price-plan calendars (hardcoded). Rules are evaluated in order; first match wins; otherwise
 # default_period. Holidays are treated as weekends by consumers that track
 # them; treating them as weekdays instead shifts annual cost by well under 1%.
 WINTER = [11, 12, 1, 2, 3, 4]
@@ -169,42 +122,13 @@ ULO_CALENDAR = {
     ],
     "default_period": "off",
 }
-# --- validation bands (documented plausibility ranges, NOT derived from this
-# script's own outputs; sources in rates_source_notes.md §Phase-1 decisions
-# and the printout). Each is (lo, hi) in CAD.
-VALIDATION_BANDS = {
-    # Ottawa 1,000 kWh month on TOU at OEB's typical 63/18/19 off/mid/on split,
-    # pre-rebate pre-tax. OEB/Hydro Ottawa bill examples land ~$170-200.
-    "ottawa_elec_1000kwh": (160.0, 215.0),
-    # Ottawa/Enbridge 200 m3 month.
-    "ottawa_gas_200m3": (60.0, 95.0),
-    # HQ Rate D, 1,500 kWh month, priced entirely at the tier-2 marginal rate
-    # (tiered plan removed 2026-08-12) -> ~11.1 c/kWh all-in, ~$181.
-    "montreal_elec_1500kwh": (150.0, 200.0),
-    # Calgary 600 kWh month on default supply, all-in ~ 22-33 c/kWh.
-    "calgary_elec_600kwh": (130.0, 200.0),
-    # Calgary 10 GJ month of gas (~263 m3): fixed-charge dominated.
-    "calgary_gas_10gj": (55.0, 95.0),
-}
+
+TODAY = datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
 # =============================================================================
 # Fetch + cache
 # =============================================================================
-
-def fetch_rates_json(refresh=False):
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    path = CACHE_DIR / "rates.json"
-    if not refresh and path.exists() and path.stat().st_size > 0:
-        return json.loads(path.read_text(encoding="utf-8"))
-    r = requests.get(RATES_URL, timeout=120)
-    r.raise_for_status()
-    data = r.json()
-    if not isinstance(data, list) or len(data) < 100:
-        raise RuntimeError(f"rates.json looks wrong: type={type(data)} len={len(data) if isinstance(data, list) else 'n/a'}")
-    path.write_text(json.dumps(data), encoding="utf-8")
-    return data
-
 
 def fetch_statcan_table(pid, usecols, refresh=False):
     """One StatCan table as a full CSV, via the WDS zip endpoint."""
@@ -227,357 +151,145 @@ def fetch_statcan_table(pid, usecols, refresh=False):
 
 
 # =============================================================================
-# Tariff reduction
+# Electricity
 # =============================================================================
 
-TODAY = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-
-
-def pick_tariff(rates, utility_substr, name):
-    """The one residential tariff with this exact name, at the latest effective
-    date that is not in the future. Raises if it is gone, so a rename upstream
-    stops the refresh instead of silently switching tariff."""
-    hits = [t for t in rates
-            if t.get("customer_class") == "residential"
-            and utility_substr.lower() in (t.get("utility_name") or "").lower()
-            and t.get("name") == name
-            and (t.get("effective_date") or "") <= TODAY]
-    if not hits:
-        raise RuntimeError(f"no tariff in effect: {utility_substr} / {name}")
-    return max(hits, key=lambda t: t.get("effective_date") or "")
-
-
-def typical_home(t):
-    """The tariff with only the charges a typical gas-heated home pays: listed
-    optional charges removed, and one block kept where prices are in blocks."""
-    kept, blocks = [], {}
-    for c in t["components"]:
-        if c["component_name"] in SKIP_COMPONENTS:
-            continue
-        note = (c.get("notes") or "").lower()
-        if "conditional:" in note or "optional" in note:
-            raise RuntimeError(f"new optional or conditional charge in {t['name']}: "
-                               f"{c['component_name']} — add it to SKIP_COMPONENTS or allow it")
-        if c.get("tier_number"):
-            blocks.setdefault(c["component_type"], []).append(c)
-        else:
-            kept.append(c)
-    for cs in blocks.values():
-        cs.sort(key=lambda c: c["tier_number"])
-        use = TYPICAL_GAS_USE[next(c["tier_unit"] for c in cs if c.get("tier_unit"))]
-        kept.append(next(c for c in cs
-                         if c.get("tier_threshold") is None or use <= c["tier_threshold"]))
-    return {**t, "components": kept}
-
-
-def lowest_confidence(tariffs):
-    order = ["unverified", "low", "medium", "high"]
-    return min((t["confidence"] for t in tariffs), key=order.index)
-
-
-def expiry_notes(tariffs):
-    """Say so when a rate's own end date has passed and no newer one is listed."""
-    notes = []
-    for t in tariffs:
-        end = t.get("end_date")
-        if end and end < TODAY:
-            print(f"  WARNING: {t['utility_name']} / {t['name']} ended {end}")
-            notes.append(f"The {t['utility_name']} rate ended on {end}; "
-                         "the new one is not in our source yet.")
-    return notes
-
-
-def comps(t, *types):
-    return [c for c in t["components"] if c["component_type"] in types]
-
-
-ADDER_TYPES = ("distribution", "transmission", "regulatory", "rider", "delivery")
-# Charges billed by time, not by use -> multiplier to an average month.
-FIXED_UNITS = {
-    "$/month": 1.0,
-    "$/day": DAYS_PER_MONTH,
-    "$/metering device/day": DAYS_PER_MONTH,
-    "$/30 days": DAYS_PER_MONTH / 30,
-}
-
-
-def monthly_fixed(tariffs):
-    """Sum every charge billed by time across the given tariffs, as $/month:
-    the service charge plus riders and regulatory lines priced per month."""
-    total = 0.0
-    for t in tariffs:
-        for c in comps(t, "fixed", *ADDER_TYPES):
-            if c["charge_unit"] in FIXED_UNITS:
-                total += c["charge_value"] * FIXED_UNITS[c["charge_unit"]]
-            elif c["component_type"] == "fixed":
-                raise RuntimeError(f"unexpected fixed unit {c['charge_unit']} in {t['name']}")
-    return round(total, 2)
-
-
-def kwh_adders(tariffs):
-    """Non-energy volumetric $/kWh lines (distribution/transmission/regulatory/
-    rider/delivery), summed across tariffs. Lines billed by time are counted in
-    monthly_fixed instead. Carbon excluded by design."""
-    total = 0.0
-    for t in tariffs:
-        for c in comps(t, *ADDER_TYPES):
-            if c["charge_unit"] == "$/kWh":
-                total += c["charge_value"]
-            elif c["charge_unit"] not in FIXED_UNITS:
-                raise RuntimeError(f"unexpected adder unit {c['charge_unit']} in {t['name']}")
-    return round(total, 6)
-
-
-def tou_prices(tariff, mapping):
-    """{output_period: price} from energy components' tou_period labels."""
-    out = {}
-    for c in comps(tariff, "energy"):
-        p = (c.get("tou_period") or "").lower()
-        for label, key in mapping.items():
-            if p == label:
-                out[key] = c["charge_value"]
-    return out
-
-
-def build_on_city(rates, city, sources):
-    # Tiered plans are not used: pricing added heating load within a tier needs
-    # an assumed non-heating household baseline.
-    tou_t, ulo_t = (pick_tariff(rates, *src) for src in sources)
-    # adders/fixed are identical across the OEB plans; take them from TOU
-    plans = {
-        "tou": {
-            "type": "tou",
-            "prices_cad_per_kwh": tou_prices(tou_t, {"on-peak": "on", "mid-peak": "mid", "off-peak": "off"}),
-            "calendar": TOU_CALENDAR,
-        },
-        "ulo": {
-            "type": "tou",
-            "prices_cad_per_kwh": tou_prices(ulo_t, {"ultra-low-overnight": "ulo", "on-peak": "on",
-                                                     "mid-peak": "mid", "off-peak": "off"}),
-            "calendar": ULO_CALENDAR,
-        },
-    }
-    for k in ("tou", "ulo"):
-        need = 3 if k == "tou" else 4
-        if len(plans[k]["prices_cad_per_kwh"]) != need:
-            raise RuntimeError(f"{city}: {k} expected {need} TOU prices, got {plans[k]['prices_cad_per_kwh']}")
+def cer_electricity(code, src):
     return {
-        "utility": tou_t["utility_name"],
-        "effective_date": tou_t["effective_date"],
-        "confidence": tou_t["confidence"],
-        "source_url": tou_t["source_url"],
-        "fixed_monthly_cad": monthly_fixed([tou_t]),
-        "volumetric_adders_cad_per_kwh": kwh_adders([tou_t]),
-        "plans": plans,
-        "default_plan": "tou",
-        "notes": ["Ontario Electricity Rebate (a % credit on the pre-tax bill) not modelled; "
-                  "it scales all scenarios equally."],
-    }
-
-
-def build_qc_city(rates, city, sources):
-    t = pick_tariff(rates, *sources[0])
-    tiers = sorted(
-        [{"limit_kwh": c["tier_threshold"] if c["tier_number"] == 1 else None,
-          "price_cad_per_kwh": c["charge_value"], "tier": c["tier_number"]}
-         for c in comps(t, "energy")],
-        key=lambda x: x["tier"])
-    if len(tiers) != 2:
-        raise RuntimeError(f"{city}: expected 2 HQ tiers, got {tiers}")
-    # Tiered pricing REMOVED 2026-08-12 -- see build_on_city's comment for why.
-    # Hydro-Quebec's Rate D has no flat residential option, so there is no
-    # simple substitute plan the way ON has TOU/ULO. Replaced with the
-    # marginal (tier-2, top-tier) rate applied to ALL modelled electricity --
-    # defensible without any non-heating-baseline assumption because any home
-    # with material electric heating draws well past the 40 kWh/day
-    # (~1200 kWh/month) first-tier threshold, so its heating electricity sits
-    # in tier 2 regardless of what else the household uses. This slightly
-    # overstates the sliver of heating load that might fall in tier 1 on the
-    # mildest days. See METHODOLOGY.md "Tiered electricity pricing -- removed."
-    tier2_rate = next(c["price_cad_per_kwh"] for c in tiers if c["tier"] == 2)
-    return {
-        "utility": t["utility_name"],
-        "effective_date": t["effective_date"],
-        "confidence": t["confidence"],
-        "source_url": t["source_url"],
-        "fixed_monthly_cad": monthly_fixed([t]),
+        "utility": "Canada Energy Regulator, province average",
+        "effective_date": src["rates_as_of"],
+        "source_url": src["url"],
+        "fixed_monthly_cad": 0.0,
         "volumetric_adders_cad_per_kwh": 0.0,
-        "plans": {"marginal": {"type": "flat", "price_cad_per_kwh": tier2_rate}},
-        "default_plan": "marginal",
-        "notes": [
-            "Hydro-Quebec Rate D has no flat residential option -- it is a "
-            "two-tier daily rate (40 kWh/day threshold). Pricing added "
-            "heating load correctly within that structure required assuming "
-            "a non-heating household baseline (removed 2026-08-12, see "
-            "METHODOLOGY.md). Replaced with the tier-2 (marginal/top-tier) "
-            "rate applied to all modelled electricity."
-        ],
-    }
-
-
-def build_ab_city(rates, city, sources):
-    supply, wires = (typical_home(pick_tariff(rates, *src)) for src in sources)
-    energy = comps(supply, "energy")
-    if len(energy) != 1 or energy[0]["charge_unit"] != "$/kWh":
-        raise RuntimeError(f"{city}: unexpected default-supply energy components {energy}")
-    return {
-        "utility": f"{supply['utility_name']} (Rate of Last Resort) + {wires['utility_name']} (wires)",
-        "effective_date": max(supply["effective_date"], wires["effective_date"]),
-        "confidence": lowest_confidence([supply, wires]),
-        "source_url": supply["source_url"],
-        "fixed_monthly_cad": monthly_fixed([supply, wires]),
-        "volumetric_adders_cad_per_kwh": kwh_adders([wires]),
-        "plans": {"flat": {"type": "flat", "price_cad_per_kwh": energy[0]["charge_value"]}},
+        "plans": {"flat": {"type": "flat", "price_cad_per_kwh": round(src["cents_per_kwh"][code] / 100, 4)}},
         "default_plan": "flat",
-        "notes": ["Alberta's default electricity supply; a retailer contract can differ. "
-                  "The city's access fee is not included."] + expiry_notes([supply, wires]),
+        "average_cad_per_kwh": round(src["cents_per_kwh"][code] / 100, 4),
+        "all_in": True,
+        "notes": ["Average price at 1,000 kWh a month, with delivery and fixed charges. "
+                  "It assumes the cheapest plan available."],
     }
 
 
-def build_gas_city(rates, city):
-    t = typical_home(pick_tariff(rates, *GAS_SOURCES[city]))
-    marginal_m3 = carbon_m3 = 0.0
-    for c in t["components"]:
-        unit, val = c["charge_unit"], c["charge_value"]
-        if unit in FIXED_UNITS and c["component_type"] in ("fixed", *ADDER_TYPES):
-            continue  # counted in monthly_fixed
-        per_m3 = val if unit == "$/m³" else (val * GJ_PER_M3 if unit == "$/GJ" else None)
-        if per_m3 is None:
-            raise RuntimeError(f"{city}: unexpected gas unit {unit} in {t['name']}")
-        marginal_m3 += per_m3
-        if c["component_type"] == "carbon":
-            carbon_m3 += per_m3
-    prov, notes = CITY_PROVINCE[city], []
-    if prov == "qc":
-        notes.append(f"Includes Quebec's cap-and-trade cost ({100 * carbon_m3:.1f}¢/m³).")
-    if prov == "ab":
-        notes.append("Uses the default gas supply price, which changes every month. "
-                     "The city's franchise fee is not included.")
+def ontario_electricity(src):
+    tou = src["cad_per_kwh"]["tou"]
+    average = sum(TOU_SPLIT[k] * tou[k] for k in TOU_SPLIT)
+    adders = sum(src["delivery_cad_per_kwh"].values()) + src["line_loss_share_of_electricity"] * average
     return {
-        "utility": t["utility_name"],
-        "effective_date": t["effective_date"],
-        "confidence": t["confidence"],
-        "source_url": t["source_url"],
-        "fixed_monthly_cad": monthly_fixed([t]),
-        "marginal_cad_per_m3": round(marginal_m3, 4),
-        "carbon_cad_per_m3": round(carbon_m3, 4),
-        "notes": notes + expiry_notes([t]),
+        "utility": "Hydro Ottawa",
+        "effective_date": src["effective"],
+        "source_url": src["url"],
+        "fixed_monthly_cad": round(sum(src["fixed_cad_per_day"].values()) * DAYS_PER_MONTH, 2),
+        "volumetric_adders_cad_per_kwh": round(adders, 5),
+        "plans": {
+            "tou": {"type": "tou", "prices_cad_per_kwh": tou, "calendar": TOU_CALENDAR},
+            "ulo": {"type": "tou", "prices_cad_per_kwh": src["cad_per_kwh"]["ulo"], "calendar": ULO_CALENDAR},
+        },
+        "default_plan": "tou",
+        "average_cad_per_kwh": round(average + round(adders, 5), 4),
+        "all_in": False,
+        "notes": [f"The {src['rebate_share']:.1%} Ontario Electricity Rebate is not applied, "
+                  "so electricity costs are a little high."],
     }
 
 
-# =============================================================================
-# Heating oil (StatCan 18-10-0001)
-# =============================================================================
-
-def heating_oil_by_city(df):
-    """{city: {cad_per_litre, ref_month, geo_used}} with fallback chain."""
-    oil = df[df["Type of fuel"].str.lower().str.contains(OIL_PRODUCT_SUBSTR, na=False)].copy()
-    if oil.empty:
-        raise RuntimeError("18-10-0001: no household-heating-fuel rows found")
-    oil = oil.dropna(subset=["VALUE"])
-    latest_all = oil[oil["REF_DATE"] == oil["REF_DATE"].max()]
-
-    def city_latest(geo_substr):
-        rows = oil[oil["GEO"].str.contains(geo_substr, na=False)]
-        if rows.empty:
-            return None
-        row = rows.sort_values("REF_DATE").iloc[-1]
-        return {"cad_per_litre": round(row["VALUE"] / 100.0, 3),
-                "ref_month": row["REF_DATE"], "geo_used": row["GEO"]}
-
-    national_mean = {"cad_per_litre": round(latest_all["VALUE"].mean() / 100.0, 3),
-                     "ref_month": latest_all["REF_DATE"].max(),
-                     "geo_used": f"mean of {latest_all['GEO'].nunique()} reporting cities"}
-
-    out = {}
-    for city, substr in OIL_GEO.items():
-        hit = city_latest(substr)
-        if hit is None:  # same-province city, then national mean
-            prov = CITY_PROVINCE[city]
-            sibling = next((c for c, s in OIL_GEO.items()
-                            if CITY_PROVINCE[c] == prov and c != city and city_latest(s)), None)
-            hit = city_latest(OIL_GEO[sibling]) if sibling else dict(national_mean)
-        # stale-guard: if a city's series stopped years ago, prefer the mean
-        if hit["ref_month"] < str(int(latest_all["REF_DATE"].max()[:4]) - 2):
-            hit = dict(national_mean)
-        hit["source"] = "StatCan 18-10-0001, household heating fuel"
-        out[city] = hit
-    return out
+def check_ontario(e, src, cer):
+    """All-in Ontario price at 1,000 kWh, after the rebate, against the CER's."""
+    ours = (e["average_cad_per_kwh"] + e["fixed_monthly_cad"] / 1000) * (1 - src["rebate_share"])
+    theirs = cer["cents_per_kwh"]["ON"] / 100
+    gap = ours / theirs - 1
+    print(f"Ontario all-in at 1,000 kWh: ours {100*ours:.2f}¢, CER {100*theirs:.2f}¢, gap {gap:+.1%}")
+    if abs(gap) > ONTARIO_CHECK_TOLERANCE:
+        raise RuntimeError("Ontario electricity is too far from the CER's figure")
+    return {"ours_cad_per_kwh": round(ours, 4), "cer_cad_per_kwh": theirs, "gap": round(gap, 3)}
 
 
 # =============================================================================
-# Validation
+# Natural gas
 # =============================================================================
 
-def check(name, value, results):
-    lo, hi = VALIDATION_BANDS[name]
-    ok = lo <= value <= hi
-    results.append(ok)
-    print(f"  {'PASS' if ok else 'FAIL':4s}  {name:26s} ${value:8.2f}  (band ${lo:.0f}-${hi:.0f})")
-    return ok
-
-
-def validate(provinces):
-    print("\nValidation (reconstructed monthly bills, pre-tax):")
-    results = []
-    on, qc, ab = provinces["on"], provinces["qc"], provinces["ab"]
-
-    e = on["electricity"]["ottawa"]
-    tou = e["plans"]["tou"]["prices_cad_per_kwh"]
-    energy = 1000 * (0.63 * tou["off"] + 0.18 * tou["mid"] + 0.19 * tou["on"])
-    bill = energy + 1000 * e["volumetric_adders_cad_per_kwh"] + e["fixed_monthly_cad"]
-    check("ottawa_elec_1000kwh", bill, results)
-
-    g = on["natural_gas"]["ottawa"]
-    check("ottawa_gas_200m3", 200 * g["marginal_cad_per_m3"] + g["fixed_monthly_cad"], results)
-
-    m = qc["electricity"]["montreal"]
-    bill = 1500 * m["plans"]["marginal"]["price_cad_per_kwh"] + m["fixed_monthly_cad"]
-    check("montreal_elec_1500kwh", bill, results)
-
-    c = ab["electricity"]["calgary"]
-    bill = 600 * (c["plans"]["flat"]["price_cad_per_kwh"] + c["volumetric_adders_cad_per_kwh"]) \
-        + c["fixed_monthly_cad"]
-    check("calgary_elec_600kwh", bill, results)
-
-    cg = ab["natural_gas"]["calgary"]
-    m3 = 10 / GJ_PER_M3  # 10 GJ in m3
-    check("calgary_gas_10gj", m3 * cg["marginal_cad_per_m3"] + cg["fixed_monthly_cad"], results)
-
-    if not all(results):
-        raise RuntimeError("validation failed — see FAIL lines above")
-
-
-def check_gas_against_statcan(df, provinces):
-    """Compare each GAS_CHECK city's tariff with StatCan's average residential
-    price in its province: dollars / m³ over the latest 12 months. The tariff
-    side adds its fixed charge spread over the same use per customer."""
+def statcan_gas(df):
+    """{code: {average, use, months}} over each province's latest 12 months."""
     df = df[df["Supply and disposition"] == "Residential consumption"].dropna(subset=["VALUE"])
     scale = df["SCALAR_FACTOR"].str.strip().map({"units": 1, "thousands": 1000})
     if scale.isna().any():
         raise RuntimeError("25-10-0086: unexpected scalar factor")
     wide = df.assign(v=df["VALUE"] * scale).pivot(
         index=["GEO", "REF_DATE"], columns="Unit of measure", values="v")
-    print(f"\nGas tariffs against StatCan 25-10-0086 (within {GAS_CHECK_TOLERANCE:.0%}):")
-    out, ok = {}, True
-    for city, geo in GAS_CHECK.items():
-        w = wide.loc[geo].dropna().sort_index().tail(12)
-        if len(w) < 12:
-            raise RuntimeError(f"25-10-0086: fewer than 12 months for {geo}")
-        statcan = w["Canadian dollars"].sum() / w["Cubic metres"].sum()
-        use = w["Cubic metres"].sum() / w["Customers"].mean()
-        g = provinces[CITY_PROVINCE[city]]["natural_gas"][city]
-        tariff = g["marginal_cad_per_m3"] + 12 * g["fixed_monthly_cad"] / use
-        gap = tariff / statcan - 1
-        passed = abs(gap) <= GAS_CHECK_TOLERANCE
-        ok &= passed
-        print(f"  {'PASS' if passed else 'FAIL'}  {city:9s} tariff ${tariff:.3f}/m³, {geo} average "
-              f"${statcan:.3f}/m³, gap {gap:+.0%}  ({w.index[0]} to {w.index[-1]}, {use:.0f} m³/customer)")
-        out[city] = {"tariff_average_cad_per_m3": round(tariff, 3),
-                     "statcan_average_cad_per_m3": round(statcan, 3), "gap": round(gap, 3),
-                     "months": f"{w.index[0]} to {w.index[-1]}", "m3_per_customer": round(use)}
-    if not ok:
-        raise RuntimeError("gas tariff too far from StatCan's average price — see FAIL lines above")
+    latest = wide.index.get_level_values("REF_DATE").max()
+    out = {}
+    for code in GAS_PROVINCES:
+        w = wide.loc[PROVINCES[code]][["Canadian dollars", "Cubic metres", "Customers"]].dropna()
+        w = w.sort_index().tail(12)
+        span = pd.period_range(end=latest, periods=12, freq="M").astype(str).tolist()
+        if list(w.index) != span:
+            raise RuntimeError(f"25-10-0086: {code} does not have the 12 months to {latest}")
+        out[code] = {"average": w["Canadian dollars"].sum() / w["Cubic metres"].sum(),
+                     "use": w["Cubic metres"].sum() / w["Customers"].mean(),
+                     "months": f"{w.index[0]} to {w.index[-1]}"}
+    return out
+
+
+def gas_entry(utility, effective, url, price, fixed, notes, fixed_url=None):
+    """price: $/m³ without the monthly charge. fixed: $ a month."""
+    return {"utility": utility, "effective_date": effective, "source_url": url,
+            "fixed_monthly_cad": round(fixed, 2), "fixed_source_url": fixed_url or url,
+            "marginal_cad_per_m3": round(price, 4), "notes": notes}
+
+
+def statcan_gas_entry(name, stats, charge):
+    """StatCan's average price less the utility's monthly charge."""
+    fixed = charge.get("cad_per_month") or charge["cad_per_day"] * DAYS_PER_MONTH
+    price = stats["average"] - 12 * fixed / stats["use"]
+    return gas_entry(
+        f"Statistics Canada, {name} average", stats["months"], GAS_URL, price, fixed,
+        [f"What homes paid over 12 months, less {charge['utility']}'s monthly charge."], charge["url"])
+
+
+def supply_mean(src):
+    """Mean supply price over the latest 12 months entered, $/GJ, and the months."""
+    supply = src["supply_cad_per_gj_by_month"]
+    months = sorted(supply)[-12:]
+    if len(months) < 12:
+        raise RuntimeError(f"{src['name']}: fewer than 12 months of supply prices entered")
+    return sum(supply[m] for m in months) / 12, f"Gas supply is the mean from {months[0]} to {months[-1]}."
+
+
+def alberta_gas(src):
+    supply, note = supply_mean(src)
+    zones = [src["north"], src["south"]]
+    delivery = sum(sum(z["cad_per_gj"].values()) for z in zones) / 2
+    fixed = sum(z["fixed_cad_per_day"] for z in zones) / 2 * DAYS_PER_MONTH
+    return gas_entry("ATCO Gas plus the default supply rate", src["effective"], src["url"],
+                     (delivery + supply) * GJ_PER_M3, fixed,
+                     [note + " City franchise fees are not included."])
+
+
+def new_brunswick_gas(src):
+    supply, note = supply_mean(src)
+    return gas_entry("Liberty Utilities", src["effective"], src["url"],
+                     (src["delivery_cad_per_gj"] + supply) * GJ_PER_M3, src["fixed_cad_per_month"], [note])
+
+
+# =============================================================================
+# Heating oil
+# =============================================================================
+
+def heating_oil(df):
+    """{code: entry}: mean of the province's cities in the latest month."""
+    oil = df[df["Type of fuel"].str.lower().str.contains("household heating fuel", na=False)]
+    oil = oil.dropna(subset=["VALUE"])
+    if oil.empty:
+        raise RuntimeError("18-10-0001: no household heating fuel rows")
+    month = oil["REF_DATE"].max()
+    now = oil[oil["REF_DATE"] == month]
+    out = {}
+    for code, name in PROVINCES.items():
+        rows = now[now["GEO"].str.contains(f", {name}", regex=False)]
+        label = f"mean of {len(rows)} {name} cities" if len(rows) > 1 else name
+        if rows.empty:
+            rows, label = now, f"mean of all {len(now)} reporting cities"
+        out[code] = {"cad_per_litre": round(rows["VALUE"].mean() / 100, 3), "ref_month": month,
+                     "geo_used": label, "source": "StatCan 18-10-0001, household heating fuel"}
     return out
 
 
@@ -585,78 +297,126 @@ def check_gas_against_statcan(df, provinces):
 # Main
 # =============================================================================
 
+def check_ranges(provinces):
+    bad = []
+    for code, p in provinces.items():
+        values = {"electricity": p["electricity"]["average_cad_per_kwh"],
+                  "heating_oil": p["heating_oil"]["cad_per_litre"],
+                  "propane": p["propane"]["cad_per_litre"],
+                  "heating_wood": p["heating_wood"]["cad_per_kwh"]}
+        if p["natural_gas"]:
+            values["natural_gas"] = p["natural_gas"]["marginal_cad_per_m3"]
+        for fuel, v in values.items():
+            lo, hi = PLAUSIBLE[fuel]
+            if not lo <= v <= hi:
+                bad.append(f"{code} {fuel} {v} (expected {lo} to {hi})")
+    if bad:
+        raise RuntimeError("price out of range: " + "; ".join(bad))
+
+
+def overdue(inputs):
+    """Hand-entered prices whose review date has passed."""
+    out = [{"input": k, "review_after": v["review_after"], "url": v["url"]}
+           for k, v in inputs.items() if isinstance(v, dict) and v["review_after"] < TODAY]
+    for o in out:
+        print(f"WARNING: {o['input']} was due for a check after {o['review_after']}: {o['url']}")
+        if os.environ.get("GITHUB_ACTIONS"):
+            print(f"::warning::Energy price {o['input']} is due for a check: {o['url']}")
+    return out
+
+
+def write_retrofits(provinces, meta):
+    """The Retrofit Explorer's table: one number per fuel and province."""
+    out = {"generated": TODAY, "source": meta["sources"], "units": {
+        "electricity": "cents_per_kwh", "natural_gas": "dollars_per_m3", "heating_oil": "cad_per_litre",
+        "propane": "cad_per_litre", "heating_wood": "cad_per_kwh"}, "provinces": {}}
+    lines = ["province,elec_cents_per_kwh,gas_dollars_per_m3,heating_oil_cad_per_litre,"
+             "propane_cad_per_litre,heating_wood_cad_per_kwh"]
+    for code in sorted(provinces):
+        p = provinces[code]
+        e, g = p["electricity"], p["natural_gas"]
+        cents = round(100 * e["average_cad_per_kwh"], 2)
+        entry = {"electricity": {"cents_per_kwh": cents, "source": e["utility"],
+                                 "source_url": e["source_url"], "effective_date": e["effective_date"]}}
+        if g:
+            entry["natural_gas"] = {"dollars_per_m3": g["marginal_cad_per_m3"], "source": g["utility"],
+                                    "source_url": g["source_url"], "effective_date": g["effective_date"]}
+        for fuel in ("heating_oil", "propane", "heating_wood"):
+            entry[fuel] = p[fuel]
+        out["provinces"][code] = entry
+        lines.append(f"{code},{cents},{g['marginal_cad_per_m3'] if g else ''},{p['heating_oil']['cad_per_litre']},"
+                     f"{p['propane']['cad_per_litre']},{p['heating_wood']['cad_per_kwh']}")
+    RETROFIT_JSON.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    RETROFIT_CSV.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"wrote {RETROFIT_JSON.name} and .csv — now run precompute_province_stats.py")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--refresh", action="store_true", help="force re-download of all sources")
+    ap.add_argument("--refresh", action="store_true", help="download the StatCan tables again")
+    ap.add_argument("--retrofits", action="store_true", help="also write the Retrofit Explorer's file")
     args = ap.parse_args()
 
-    print("Fetching canada-utility-rates exports…")
-    rates = fetch_rates_json(refresh=args.refresh)
-    print(f"  {len(rates)} tariffs")
-    print("Fetching StatCan 18-10-0001 (heating oil)…")
-    oil_df = fetch_statcan_table(OIL_PID, ["REF_DATE", "GEO", "Type of fuel", "VALUE"], args.refresh)
-    oil = heating_oil_by_city(oil_df)
-    for city, o in oil.items():
-        print(f"  {city:9s} {o['cad_per_litre']:.3f} $/L  ({o['ref_month']}, {o['geo_used']})")
+    inputs = json.loads(INPUTS.read_text(encoding="utf-8"))
+    cer, ont = inputs["electricity_cer"], inputs["electricity_ontario"]
+    oil = heating_oil(fetch_statcan_table(OIL_PID, ["REF_DATE", "GEO", "Type of fuel", "VALUE"], args.refresh))
+    gas = statcan_gas(fetch_statcan_table(GAS_PID, [
+        "REF_DATE", "GEO", "Supply and disposition", "Unit of measure", "SCALAR_FACTOR", "VALUE"], args.refresh))
 
-    print("Fetching StatCan 25-10-0086 (natural gas sales)…")
-    gas_df = fetch_statcan_table(GAS_PID, ["REF_DATE", "GEO", "Supply and disposition", "Unit of measure",
-                                           "SCALAR_FACTOR", "VALUE"], args.refresh)
+    provinces = {}
+    for code, name in PROVINCES.items():
+        elec = ontario_electricity(ont) if code == "ON" else cer_electricity(code, cer)
+        if code == "AB":
+            ng = alberta_gas(inputs["gas_alberta"])
+        elif code == "NB":
+            ng = new_brunswick_gas(inputs["gas_new_brunswick"])
+        elif code in GAS_PROVINCES:
+            ng = statcan_gas_entry(name, gas[code], inputs["gas_fixed_charges"]["provinces"][code])
+        else:
+            ng = None
+        provinces[code] = {
+            "province": code.lower(), "name": name, "electricity": elec, "natural_gas": ng,
+            "heating_oil": oil[code],
+            "propane": {"cad_per_litre": inputs["propane"]["cad_per_litre"],
+                        "effective_date": inputs["propane"]["effective"]},
+            "heating_wood": {"cad_per_kwh": inputs["heating_wood"]["cad_per_kwh"],
+                             "effective_date": inputs["heating_wood"]["effective"]},
+            "generated": TODAY,
+        }
 
-    provinces = {p: {"province": p, "electricity": {}, "natural_gas": {}, "heating_oil": {}}
-                 for p in ("on", "qc", "ab")}
-    builders = {"on": build_on_city, "qc": build_qc_city, "ab": build_ab_city}
-    for city, prov in CITY_PROVINCE.items():
-        provinces[prov]["electricity"][city] = builders[prov](rates, city, ELEC_SOURCES[city])
-        provinces[prov]["natural_gas"][city] = build_gas_city(rates, city)
-        provinces[prov]["heating_oil"][city] = oil[city]
+    check_ranges(provinces)
+    ontario_check = check_ontario(provinces["ON"]["electricity"], ont, cer)
+    late = overdue(inputs)
 
-    validate(provinces)
-    gas_check = check_gas_against_statcan(gas_df, provinces)
-
-    generated = TODAY
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    for p, obj in provinces.items():
-        obj["generated"] = generated
-        path = OUTPUT_DIR / f"{p}.json"
-        path.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")),
-                        encoding="utf-8")
-        print(f"wrote {path} ({path.stat().st_size/1024:.1f} KB)")
+    print(f"\n{'':4s}{'elec $/kWh':>11s}{'gas $/m³':>10s}{'oil $/L':>9s}")
+    for code, p in provinces.items():
+        g = p["natural_gas"]
+        print(f"{code:4s}{p['electricity']['average_cad_per_kwh']:11.4f}"
+              f"{(format(g['marginal_cad_per_m3'], '.4f') if g else '-'):>10s}{p['heating_oil']['cad_per_litre']:9.3f}")
 
     meta = {
-        "generated": generated,
+        "generated": TODAY,
         "sources": {
-            "tariffs": {"name": "MaxPr1me/canada-utility-rates (aggregates official "
-                                "utility/regulator rate pages; per-entry source_url is the "
-                                "originating page)",
-                        "url": RATES_URL, "cadence": "monthly (1st)"},
-            "heating_oil": {"name": "StatCan table 18-10-0001, household heating fuel, ¢/L by city",
-                            "cadence": "monthly"},
-            "gas_check": {"name": "StatCan table 25-10-0086, residential natural gas sales by province",
-                          "cadence": "monthly, about two months behind"},
+            **{k: {f: v[f] for f in ("name", "url", "checked", "review_after")}
+               for k, v in inputs.items() if isinstance(v, dict)},
+            "natural_gas": {"name": "Statistics Canada 25-10-0086, residential natural gas sales", "url": GAS_URL},
+            "heating_oil": {"name": "Statistics Canada 18-10-0001, household heating fuel", "url": OIL_URL},
         },
-        "units": {"electricity": "CAD/kWh volumetric; CAD/month fixed",
-                  "natural_gas": "CAD/m³ marginal (all volumetric lines summed, one block where prices are in blocks); CAD/month fixed",
-                  "heating_oil": "CAD/L"},
-        "method": {
-            "tariff_choice": "exact tariff name; latest effective date not in the future",
-            "gas_block_use": TYPICAL_GAS_USE,
-            "skipped_charges": sorted(SKIP_COMPONENTS),
-            "carbon": "counted when the gas tariff charges it (Quebec cap-and-trade); federal consumer "
-                      "charge zero since 2025-04-01",
-            "gj_to_m3": GJ_PER_M3,
-            "fixed_day_to_month": round(DAYS_PER_MONTH, 4),
-            "tou_calendars": "OEB seasonal TOU/ULO calendars hardcoded (upstream hours are free text); "
-                             "holidays follow the weekend rule; consumers ignoring holidays err <1%",
-            "not_included": "taxes, Ontario Electricity Rebate, Alberta municipal access and franchise fees",
-        },
-        "gas_check": gas_check,
-        "files": {"on.json / qc.json / ab.json":
-                  "per-province: electricity{city}, natural_gas{city}, heating_oil{city}"},
+        "units": {"electricity": "CAD/kWh", "natural_gas": "CAD/m³", "heating_oil": "CAD/L",
+                  "propane": "CAD/L", "heating_wood": "CAD/kWh"},
+        "tou_split": TOU_SPLIT,
+        "ontario_check": ontario_check,
+        "overdue": late,
+        "not_included": "sales taxes on electricity and gas, the Ontario Electricity Rebate, Alberta gas franchise fees, monthly charges (listed separately)",
     }
-    (OUTPUT_DIR / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1),
-                                          encoding="utf-8")
-    print(f"wrote {OUTPUT_DIR / 'meta.json'}")
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    for code, p in provinces.items():
+        (OUTPUT_DIR / f"{code.lower()}.json").write_text(
+            json.dumps(p, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (OUTPUT_DIR / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"\nwrote {len(provinces)} province files and meta.json to {OUTPUT_DIR.name}/")
+    if args.retrofits:
+        write_retrofits(provinces, meta)
 
 
 if __name__ == "__main__":

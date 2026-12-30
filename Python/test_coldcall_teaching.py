@@ -50,14 +50,15 @@ class TeachingSnapshot(unittest.TestCase):
         self.assertEqual(438/2,219)
 
     def test_reference_costs_and_useful_heat_units(self):
-        p=json.loads((ROOT/'prices_json/on.json').read_text(encoding='utf-8'))
-        c=self.data['comparison']; prices=c['prices']; elec=p['electricity']['ottawa']
-        rates=elec['plans']['tou']['prices_cad_per_kwh']
-        blended=100*(.63*rates['off']+.18*rates['mid']+.19*rates['on']+elec['volumetric_adders_cad_per_kwh'])
-        self.assertAlmostEqual(prices['electricity_cents_per_kwh'],blended)
-        self.assertEqual(prices['gas_cad_per_m3'],p['natural_gas']['ottawa']['marginal_cad_per_m3'])
-        self.assertEqual(prices['oil_cad_per_litre'],p['heating_oil']['ottawa']['cad_per_litre'])
-        self.assertAlmostEqual(prices['electricity_cents_per_kwh']/2.8,6.5417857143)
+        # The snapshot is dated, so check it against its own recorded inputs, not
+        # against prices_json, which changes every month.
+        c=self.data['comparison']; prices=c['prices']; elec=c['price_sources']['electricity']
+        rates=elec['rates']
+        blended=100*(.63*rates['off']+.18*rates['mid']+.19*rates['on']+elec['adders_cad_per_kwh'])
+        self.assertAlmostEqual(prices['electricity_cents_per_kwh'],blended,places=2)
+        self.assertTrue(.15<prices['gas_cad_per_m3']<1.6); self.assertTrue(1<prices['oil_cad_per_litre']<3.5)
+        for key in ('electricity','gas','oil'):
+            self.assertTrue(c['price_sources'][key]['effective'] and c['price_sources'][key]['url'])
         self.assertAlmostEqual(prices['propane_cad_per_litre']*100/7.0917/.78,13.558645, places=6)
         self.assertEqual(28/4,7)  # Browser sensitivity case: 28 cents electricity, COP 4.
 

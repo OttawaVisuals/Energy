@@ -44,20 +44,6 @@ UTILITY_RATES_JSON = "utility_rates_reference.json"
 # precompute_province_stats.py's PROV_ALIAS)
 RATE_PROV_ALIAS = {'NF': 'NL'}
 
-# Screening-grade national fallbacks, used ONLY if utility_rates_reference.json
-# lacks that fuel for a province (currently true for oil/propane/wood
-# everywhere locally — add_oil_propane_rates.py needs a manual NRCan download
-# that wasn't available this session). Real per-province data always wins
-# when present. FLAGGED — see docs/RETROFIT_COSTS.md "Utility rates".
-FALLBACK_OIL_CAD_PER_L = 2.00       # cross-checked: GlobalPetrolPrices 2026-07-27 ($2.11/L)
-                                     # vs StatCan-linked Halifax NS 2026-06 ($1.956/L)
-FALLBACK_PROPANE_CAD_PER_L = 1.10   # GlobalPetrolPrices LPG 2026-07-06 ($1.26/L, pump/auto-propane
-                                     # price used as a residential-heating proxy, same convention
-                                     # add_oil_propane_rates.py uses); rounded down toward NRCan's
-                                     # own long-run average (~$1.03/L 2016-2026) — weaker source, wider band.
-FALLBACK_WOOD_CAD_PER_KWH = 0.0600  # matches add_oil_propane_rates.py's own WOOD_CAD_PER_KWH
-                                     # (Canadian Biomass Magazine, single flat national estimate)
-
 KWH_PER_M3_GAS = 10.3611
 KWH_PER_L_OIL = 10.7778
 KWH_PER_L_PROPANE = 7.0917
@@ -71,38 +57,19 @@ def load_utility_rates():
 
 
 def price_vec_for(province, rates):
-    """{elec,gas,oil,propane,wood} $/unit + a 'flags' list of what's a
-    screening fallback vs real per-province data, or None if electricity
-    (the one fuel every priced ASHP home has on the post side) is missing."""
-    code = RATE_PROV_ALIAS.get(province, province)
-    p = rates.get(code)
-    if not p or 'electricity' not in p:
+    """{elec,gas,oil,propane,wood} $/unit, or None if the province has no
+    prices. Provinces without a gas price count gas as $0."""
+    p = rates.get(RATE_PROV_ALIAS.get(province, province))
+    if not p:
         return None
-    flags = []
-    elec = p['electricity']
-    if elec.get('confidence') in ('low', 'unverified'):
-        flags.append(f"electricity:{elec.get('confidence')}")
     gas = p.get('natural_gas')
-    if gas and gas.get('confidence') in ('low',):
-        flags.append('gas:low_confidence')
-    if gas:
-        flags.append('gas:source_frozen_2024-10')  # see docs/RETROFIT_COSTS.md — every province identical
-    oil = p.get('heating_oil')
-    if not oil:
-        flags.append('oil:national_screening_fallback')
-    propane = p.get('propane')
-    if not propane:
-        flags.append('propane:national_screening_fallback')
-    wood = p.get('heating_wood')
-    if not wood:
-        flags.append('wood:national_screening_fallback')
     return {
-        'elec': elec['cents_per_kwh'] / 100,
+        'elec': p['electricity']['cents_per_kwh'] / 100,
         'gas': gas['dollars_per_m3'] if gas else 0.0,
-        'oil': oil['cad_per_litre'] if oil else FALLBACK_OIL_CAD_PER_L,
-        'propane': propane['cad_per_litre'] if propane else FALLBACK_PROPANE_CAD_PER_L,
-        'wood': wood['cad_per_kwh'] if wood else FALLBACK_WOOD_CAD_PER_KWH,
-        'flags': flags,
+        'oil': p['heating_oil']['cad_per_litre'],
+        'propane': p['propane']['cad_per_litre'],
+        'wood': p['heating_wood']['cad_per_kwh'],
+        'flags': [] if gas else ['gas:no_price'],
     }
 
 

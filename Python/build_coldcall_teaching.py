@@ -6,6 +6,7 @@ tables 1.3/2.3/3.3/4.3/5.3 and AR5 GWP100 values were checked 2026-11-04.
 Outputs: coldcall_json/teaching.json and a copy beside the original game.
 No household identifiers, addresses or per-home records leave this pipeline.
 Run: python Python/build_coldcall_teaching.py
+     python Python/build_coldcall_teaching.py --prices-only   # new prices, rest kept as is
 """
 import argparse
 import hashlib
@@ -99,19 +100,18 @@ def airtightness(path):
 
 def comparison(path):
     p = json.loads(path.read_text(encoding='utf-8'))
-    e = p['electricity']['ottawa']; gas = p['natural_gas']['ottawa']; oil = p['heating_oil']['ottawa']
+    e = p['electricity']; gas = p['natural_gas']; oil = p['heating_oil']
     rates = e['plans']['tou']['prices_cad_per_kwh']
     weights = {'off': .63, 'mid': .18, 'on': .19}
-    blended = sum(rates[k] * weights[k] for k in weights) + e['volumetric_adders_cad_per_kwh']
     return {'efficiency_assumptions': {'gas': .95, 'oil': .85, 'propane': .78, 'resistance': 1, 'heat_pump': 2.8},
             'kwh_per_native_unit': {'gas': 10.3611, 'oil': 10.7778, 'propane': 7.0917},
-            'prices': {'electricity_cents_per_kwh': round(blended * 100, 6), 'gas_cad_per_m3': gas['marginal_cad_per_m3'],
+            'prices': {'electricity_cents_per_kwh': round(e['average_cad_per_kwh'] * 100, 2), 'gas_cad_per_m3': gas['marginal_cad_per_m3'],
                        'oil_cad_per_litre': oil['cad_per_litre'], 'propane_cad_per_litre': .75},
-            'price_sources': {'electricity': {'effective': e['effective_date'], 'scope': 'Hydro Ottawa TOU snapshot; assumed 63% off / 18% mid / 19% on; variable adders included', 'url': 'https://www.oeb.ca/newsroom/2025/ontario-energy-board-announces-changes-electricity-prices-households-small-businesses', 'rates': rates, 'weights': weights, 'adders_cad_per_kwh': e['volumetric_adders_cad_per_kwh']},
-                              'gas': {'effective': gas['effective_date'], 'scope': 'Ontario Union South snapshot; not an Ottawa tariff', 'url': gas['source_url']},
-                              'oil': {'effective': oil['ref_month'], 'scope': oil['geo_used'], 'url': 'https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101'},
+            'price_sources': {'electricity': {'effective': e['effective_date'], 'scope': 'Ontario time-of-use prices with Hydro Ottawa delivery charges per kWh; assumed 63% off / 18% mid / 19% on', 'url': e['source_url'], 'rates': rates, 'weights': weights, 'adders_cad_per_kwh': e['volumetric_adders_cad_per_kwh']},
+                              'gas': {'effective': gas['effective_date'], 'scope': 'Average paid by Ontario homes over 12 months, less the monthly charge', 'url': gas['source_url']},
+                              'oil': {'effective': oil['ref_month'], 'scope': oil['geo_used'][0].upper() + oil['geo_used'][1:], 'url': 'https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101'},
                               'propane': {'effective': None, 'scope': 'Game assumption; not an observed price or supplier quote', 'url': None}},
-            'price_method': 'Dated reference inputs, not current quotes or a same-date price survey. Excludes fixed fees, tax and the Ontario Electricity Rebate. Cost/kWh delivered = native-unit price / energy conversion / assumed efficiency; electricity price / COP for the heat pump. Editing values changes the lesson only, not puzzle answers.',
+            'price_method': 'Dated Ontario prices, not quotes. Excludes fixed charges, sales tax and the Ontario Electricity Rebate. Cost/kWh delivered = native-unit price / energy conversion / assumed efficiency; electricity price / COP for the heat pump. Editing values changes the lesson only, not puzzle answers.',
             'emissions': {'reference_year': 2026, 'publication': 'ECCC Emission factors and reference values v4.0, September 2026', 'source_url': ECCC,
                           'gwp100': {'CO2': 1, 'CH4': 28, 'N2O': 265},
                           'gwp_source_url': 'https://www.canada.ca/en/environment-climate-change/services/climate-change/greenhouse-gas-emissions/quantification-guidance/global-warming-potentials.html',
@@ -126,10 +126,17 @@ def main():
     ap.add_argument('--out', type=Path, default=ROOT / 'coldcall_json/teaching.json')
     ap.add_argument('--as-of', default='2026-11-04')
     ap.add_argument('--no-source-copy', action='store_true')
+    ap.add_argument('--prices-only', action='store_true',
+                    help='replace only the price comparison in the existing file; needs no ERS export')
     args = ap.parse_args()
     ceud = ROOT / 'ceud_json/res_ca.json'; prices = ROOT / 'prices_json/on.json'
-    data = {'schema_version': 1, 'prepared': args.as_of, 'stock': stock(ceud), 'airtightness': airtightness(args.raw_ers),
-            'comparison': comparison(prices), 'inputs': [fingerprint(x) for x in [ceud, prices, args.raw_ers]]}
+    if args.prices_only:
+        data = json.loads(args.out.read_text(encoding='utf-8'))
+        data['prepared'] = args.as_of; data['comparison'] = comparison(prices)
+        data['inputs'] = [fingerprint(prices) if i['file'] == prices.name else i for i in data['inputs']]
+    else:
+        data = {'schema_version': 1, 'prepared': args.as_of, 'stock': stock(ceud), 'airtightness': airtightness(args.raw_ers),
+                'comparison': comparison(prices), 'inputs': [fingerprint(x) for x in [ceud, prices, args.raw_ers]]}
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False) + '\n'
     args.out.parent.mkdir(parents=True, exist_ok=True); args.out.write_text(payload, encoding='utf-8', newline='\n')
     if not args.no_source_copy:

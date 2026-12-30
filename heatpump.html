@@ -1001,7 +1001,7 @@ main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
           <select id="in-plan"></select>
           <span class="ctrl-hint" id="plan-hint"></span>
         </div>
-        <p class="ctrl-hint" style="font-size:12.5px;color:var(--muted)" id="cost-plan-static-hint">Per-scenario operating costs use each province's current residential rates from <code>prices_json/</code> — the dollar totals are in Final numbers below.</p>
+        <p class="ctrl-hint" style="font-size:12.5px;color:var(--muted)" id="cost-plan-static-hint">Per-scenario operating costs use one average price per fuel for each province — the dollar totals are in Final numbers below.</p>
       </div>
       <div class="card" id="cost-chart-card" style="display:none">
         <div class="card-title-row chart-head">
@@ -1058,7 +1058,7 @@ main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
         <div id="cost-body">
           <div class="cost-hook">
             <div class="ch-title">Loading current energy prices…</div>
-            <div class="ch-body">Per-scenario operating costs use each province's current residential rates from <code>prices_json/</code>.</div>
+            <div class="ch-body">Per-scenario operating costs use one average price per fuel for each province.</div>
           </div>
         </div>
         <div class="note" id="cost-note" style="display:none"></div>
@@ -1558,33 +1558,36 @@ main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
 
       <h4>Step 7 — Cost</h4>
       <ul>
-        <li>Energy priced per hour against each province's current residential rates. <i>Source: <a href="https://github.com/MaxPr1me/canada-utility-rates" target="_blank" rel="noopener">canada-utility-rates</a>, from the utilities' own published tariffs.</i></li>
-        <li>Ontario: Time-of-use (default) or Ultra-low overnight, priced per (month, hour).</li>
-        <li>Quebec: Hydro-Québec Rate D's tier-2 (marginal/top-tier) rate, applied to all modelled electricity. Rate D has no flat residential option; any home with a material electric heating load exceeds the 40 kWh/day first tier on essentially every heating day, so its heating electricity sits in tier 2 regardless of other household usage.</li>
-        <li>Alberta: the default supply rates for electricity and gas, plus delivery charges. City access and franchise fees are not included.</li>
-        <li>Gas prices that fall with use: we take the step a gas-heated home reaches in a winter month (assumed 10 m³ a day, 300 m³ a month).</li>
-        <li>Ontario and Quebec gas prices are checked each month against <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510008601" target="_blank" rel="noopener">StatCan 25-10-0086</a>. The update stops if they are more than 30% apart.</li>
-        <li>The electricity service charge is identical in both scenarios and excluded. The gas fixed charge is counted only in scenarios that consume gas.</li>
-        <li>Quebec gas includes the cap-and-trade cost. The federal consumer carbon charge has been zero since 2025-04-01. Figures are pre-tax.</li>
+        <li>Each province has one price per fuel, before sales tax.</li>
+        <li>Ontario electricity: time-of-use (default) or ultra-low overnight, priced hour by hour, plus <a href="https://hydroottawa.com/en/accounts-services/accounts/rates-conditions" target="_blank" rel="noopener">Hydro Ottawa's</a> delivery charges per kWh. The Ontario Energy Board sets the plan prices for the whole province.</li>
+        <li>Electricity elsewhere: the <a href="https://www.cer-rec.gc.ca/en/data-analysis/energy-markets/market-snapshots/2026/market-snapshot-how-much-do-your-neighbours-across-canada-pay-for-electricity.html" target="_blank" rel="noopener">Canada Energy Regulator's</a> average price at 1,000 kWh a month (2025 rates, cheapest plan available). It includes delivery and fixed charges.</li>
+        <li>Gas: what homes paid per m³ over the last 12 months, from <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510008601" target="_blank" rel="noopener">StatCan 25-10-0086</a>, less the utility's monthly charge. The monthly charge is counted only when the home uses gas for heating or backup.</li>
+        <li>Monthly gas charges come from approved rates: <a href="https://www.enbridgegas.com/-/media/Extranet-Pages/ontario/residential/myaccount/rates/EGD---Rate-1---System-Notice.pdf" target="_blank" rel="noopener">Ontario</a>, <a href="https://energir.com/files/energir_common/import/Fichiers/Affaires/Tarif/CST-EN-1dec2026.pdf" target="_blank" rel="noopener">Quebec</a>, <a href="https://www.fortisbc.com/accounts/billing-rates/natural-gas-rates/residential-rates" target="_blank" rel="noopener">British Columbia</a>, <a href="https://www.pubmanitoba.ca/v1/proceedings-decisions/orders/pubs/26-orders/150-26.pdf" target="_blank" rel="noopener">Manitoba</a>, <a href="https://saskratereview.ca/storage/154/01JHRAF0F5JW7T27XHERHQ9BRX.pdf" target="_blank" rel="noopener">Saskatchewan</a>, <a href="https://nserbt.ca/sites/default/files/Eastward%20Energy%20Order%202023.pdf" target="_blank" rel="noopener">Nova Scotia</a>.</li>
+        <li>Alberta gas: <a href="https://gas.atco.com/en-ca/understanding-rates/how-rates-are-set.html" target="_blank" rel="noopener">ATCO's</a> delivery charges plus the <a href="https://ucahelps.alberta.ca/regulated-rates.aspx" target="_blank" rel="noopener">default supply rate</a>, averaged over 12 months. StatCan's Alberta average is far lower, and we do not know why.</li>
+        <li>Heating oil: average of the province's cities in <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101" target="_blank" rel="noopener">StatCan 18-10-0001</a>. Alberta has none, so it uses the average of all cities.</li>
+        <li>Propane: one price for Canada, $1.29/L, from <a href="https://www2.nrcan.gc.ca/eneene/sources/pripri/prices_bycity_e.cfm" target="_blank" rel="noopener">NRCan</a> (vehicle propane, 2026-11-17). No better public source for home delivery.</li>
       </ul>
-      <div class="caveats">The number to trust is the difference between scenarios, not the absolute bills — several charges are identical in both and cancel out.</div>
+      <div class="caveats"><b>Limits.</b> Outside Ontario, the electricity price is an average that includes fixed charges, and it does not follow Quebec's higher price for heavy use. A heat pump's real running cost can be higher or lower. Ontario electricity is a little high because the 15.7% rebate is not applied. Trust the difference between the two cases, not the bills.</div>
 
-      <h5>Average costs by province</h5>
-      <p>One representative rate per province, for scale — not what the simulation itself uses (which is hour-by-hour against the home's own simulated load, not a fixed usage split).</p>
+      <h5>Prices by province</h5>
       <div class="tv-tblwrap">
         <table class="ht-table">
-          <tr><th>Province (city priced)</th><th class="ht-num">Electricity ($/kWh)</th><th class="ht-num">Elec. fixed/mo</th><th class="ht-num">Natural gas ($/m³)</th><th class="ht-num">Gas fixed/mo</th><th class="ht-num">Heating oil ($/L)</th><th>Sources</th></tr>
-          <tr><td>Ontario (Ottawa)</td><td class="ht-num">$0.146</td><td class="ht-num">$40.48</td><td class="ht-num">$0.278</td><td class="ht-num">$27.69</td><td class="ht-num">$2.663</td><td><a href="https://www.oeb.ca/consumer-information-and-protection/electricity-rates" target="_blank" rel="noopener">OEB</a> · <a href="https://www.enbridgegas.com/ontario/my-account/rates" target="_blank" rel="noopener">Enbridge</a> · <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101" target="_blank" rel="noopener">StatCan 18-10-0001</a></td></tr>
-          <tr><td>Alberta (Calgary/Edmonton avg.)</td><td class="ht-num">$0.179</td><td class="ht-num">$32.57</td><td class="ht-num">$0.169</td><td class="ht-num">$28.49</td><td class="ht-num">$2.493</td><td><a href="https://www.enmax.com/customer-support/understanding-the-rate-of-last-resort" target="_blank" rel="noopener">ENMAX</a> / <a href="https://www.epcor.com/ca/en/ab/edmonton/start-services/home/compare-electricity-rates/rate-of-last-resort.html" target="_blank" rel="noopener">EPCOR</a> · <a href="https://gas.atco.com/en-ca/understanding-rates/how-rates-are-set.html" target="_blank" rel="noopener">ATCO</a> · <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101" target="_blank" rel="noopener">StatCan 18-10-0001</a></td></tr>
-          <tr><td>Quebec (Montreal)</td><td class="ht-num">$0.111</td><td class="ht-num">$14.04</td><td class="ht-num">$0.631</td><td class="ht-num">$19.02</td><td class="ht-num">$2.219</td><td><a href="https://www.hydroquebec.com/residential/customer-space/rates/rate-d.html" target="_blank" rel="noopener">Hydro-Québec</a> · <a href="https://energir.com/en/business/customer-centre/billing-and-pricing/pricing" target="_blank" rel="noopener">Energir</a> · <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101" target="_blank" rel="noopener">StatCan 18-10-0001</a></td></tr>
+          <tr><th>Province</th><th class="ht-num">Electricity ($/kWh)</th><th class="ht-num">Natural gas ($/m³)</th><th class="ht-num">Gas charge ($/month)</th><th class="ht-num">Heating oil ($/L)</th></tr>
+          <tr><td>Ontario</td><td class="ht-num">$0.150</td><td class="ht-num">$0.30</td><td class="ht-num">$27.69</td><td class="ht-num">$2.68</td></tr>
+          <tr><td>Quebec</td><td class="ht-num">$0.083</td><td class="ht-num">$0.52</td><td class="ht-num">$19.02</td><td class="ht-num">$2.22</td></tr>
+          <tr><td>Alberta</td><td class="ht-num">$0.187</td><td class="ht-num">$0.17</td><td class="ht-num">$28.49</td><td class="ht-num">$2.49</td></tr>
+          <tr><td>British Columbia</td><td class="ht-num">$0.132</td><td class="ht-num">$0.47</td><td class="ht-num">$12.82</td><td class="ht-num">$2.77</td></tr>
+          <tr><td>Manitoba</td><td class="ht-num">$0.110</td><td class="ht-num">$0.23</td><td class="ht-num">$14.75</td><td class="ht-num">$2.44</td></tr>
+          <tr><td>Saskatchewan</td><td class="ht-num">$0.179</td><td class="ht-num">$0.23</td><td class="ht-num">$26.50</td><td class="ht-num">$2.47</td></tr>
+          <tr><td>Nova Scotia</td><td class="ht-num">$0.161</td><td class="ht-num">$0.99</td><td class="ht-num">$29.00</td><td class="ht-num">$2.39</td></tr>
         </table>
       </div>
-      <div class="caveats">Ontario's electricity figure blends its time-of-use off/mid/on rates at the Ontario Energy Board's own published "typical" residential usage split (63% off-peak / 18% mid-peak / 19% on-peak) plus delivery/regulatory adders — Alberta and Quebec are flat rates, so no blending applies there. Alberta figures average Calgary and Edmonton, the two cities this tool tracks. Prices as of 2026-12-25; the simulation uses the monthly update. For exact dates per rate, see <code>prices_json/&lt;prov&gt;.json</code> for exact dates per rate.</div>
+      <p class="note">Prices on 2026-12-30. Gas and oil are updated monthly. Ontario electricity is the average at typical time-of-use shares (63% off-peak, 18% mid-peak, 19% on-peak), without the fixed charge of about $40 a month.</p>
 
       <details class="method-sub" id="tou-details">
         <summary>Time-of-use &amp; ultra-low-overnight rates, by hour of day (Ontario)</summary>
         <div class="method-sub-body">
-          <p>Ontario is the only tracked province with an hour-varying residential rate — Alberta and Quebec both bill a flat $/kWh, so there's no "by hour" shape to chart there. The lines below are Ottawa's own published weekday schedule (identical structure province-wide; only the utility's fixed monthly charge differs by city).</p>
+          <p>Ontario is the only province priced by the hour here. The lines show the weekday prices, which are the same across the province.</p>
           <div class="tv-card">
             <div class="tv-cw"><canvas id="tou-hourly-chart"></canvas></div>
           </div>
@@ -1632,7 +1635,7 @@ main{max-width:1280px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
         <li><a href="https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-7/" target="_blank" rel="noopener">IPCC AR6 WG1 Chapter 7</a>, Table 7.SM.7 (refrigerant GWP)</li>
         <li><a href="https://doi.org/10.5067/Q28GFYJYFZ7H" target="_blank" rel="noopener">NASA GES DISC Global Fuel Exploitation Inventory</a> (methane map)</li>
         <li>Ontario Energy Board, Alberta CEA Electricity Consumption Report (2002), Régie de l'énergie (line loss; no online copy found for these figures)</li>
-        <li><a href="https://github.com/MaxPr1me/canada-utility-rates" target="_blank" rel="noopener">canada-utility-rates</a> (residential tariffs)</li>
+        <li>Energy prices: Canada Energy Regulator, Statistics Canada, Hydro Ottawa and ATCO (linked under Step 7)</li>
       </ul>
     </div>
   </details>
@@ -2624,16 +2627,7 @@ function normalizeRefrig(label){
 }
 
 // ---- operating-cost constants (Phase 2; see METHODOLOGY.md §Operating cost) ----
-// Maps each city to the rate entry in prices_json/<prov>.json. New same-province
-// cities reuse an existing entry because the volumetric rates that drive the
-// cost DELTA are province-uniform: Ontario RPP TOU energy prices are set by the
-// OEB province-wide (only fixed delivery charges differ, and those are excluded
-// from the delta), Ontario gas here is the Union-South zone (Hamilton/London/
-// Windsor), and Hydro-Québec residential Rate D is uniform across Quebec.
-// BC/MB/SK/NS have no prices file yet, so their cost card degrades to
-// "energy and emissions only".
-const CITY_KEY={Ottawa:'ottawa',Toronto:'toronto',Montreal:'montreal',Calgary:'calgary',Edmonton:'edmonton',
-  Hamilton:'toronto',London:'toronto',Windsor:'toronto','Quebec City':'montreal'};
+// prices_json/<prov>.json holds one price per fuel for the whole province.
 const OIL_KWH_PER_L=E.OIL_KWH_PER_L;  // single source: the engine's own conversion
 const DAYS_IN_MONTH=[31,28,31,30,31,30,31,31,30,31,30,31];
 // Tiered plans REMOVED 2026-08-12 -- pricing the added heating load within a
@@ -2642,7 +2636,7 @@ const DAYS_IN_MONTH=[31,28,31,30,31,30,31,31,30,31,30,31];
 // support (baseline constants, tierCost/monthlyTieredRate, the tiered branch
 // of costElectricity) was removed rather than kept resting on an unstated
 // guess. See METHODOLOGY.md "Tiered electricity pricing -- removed."
-const PLAN_LABEL={tou:'Time-of-use',ulo:'Ultra-low overnight',flat:'Flat rate',marginal:'Marginal (top-tier)'};
+const PLAN_LABEL={tou:'Time-of-use',ulo:'Ultra-low overnight',flat:'Flat rate'};
 
 // hp_curves.json is no longer fetched: the simulation runs off hp_cell_curves
 // (the 9 tier x band units). That file also holds the ground-source curves,
@@ -5899,6 +5893,7 @@ function costElectricity(matrix,elec,planKey){
 }
 function gasCost(fuel_kWh,gas){return fuel_kWh/E.GAS_KWH_PER_M3*gas.marginal_cad_per_m3;}
 function oilCost(fuel_kWh,oil){return fuel_kWh/OIL_KWH_PER_L*oil.cad_per_litre;}
+function propaneCost(fuel_kWh,propane){return fuel_kWh/E.PROPANE_KWH_PER_L*propane.cad_per_litre;}
 
 // Heat-pump scenario annual operating cost ($) for a simulate() result, using
 // the current city's rates + selected plan. Returns null when prices for this
@@ -5907,14 +5902,13 @@ function oilCost(fuel_kWh,oil){return fuel_kWh/OIL_KWH_PER_L*oil.cad_per_litre;}
 function projectCostOf(res){
   const prov=CITY_PROV[state.city],P=PRICES_CACHE[prov];
   if(!P)return null;
-  const ck=CITY_KEY[state.city];
-  const elec=ck&&P.electricity[ck],gas=ck&&P.natural_gas[ck],oil=ck&&P.heating_oil[ck];
-  if(!elec)return null;
+  const elec=P.electricity,gas=P.natural_gas,oil=P.heating_oil;
   const planKey=(state.plan&&elec.plans[state.plan])?state.plan:elec.default_plan;
   let c=costElectricity(res.project.energy.elec_month_hour,elec,planKey);
   const bkFuel=res.project.energy.backup_fuel_kWh;
   if(bkFuel>0&&state.backup==='gas'&&gas)c+=gasCost(bkFuel,gas)+12*gas.fixed_monthly_cad;
   else if(bkFuel>0&&state.backup==='oil'&&oil)c+=oilCost(bkFuel,oil);
+  else if(bkFuel>0&&state.backup==='propane')c+=propaneCost(bkFuel,P.propane);
   return c;
 }
 
@@ -5933,6 +5927,13 @@ function syncPlanSelector(elec){
   return planKey;
 }
 
+// One sentence on the electricity price behind the costs, with its source.
+function elecPriceLine(elec,planKey){
+  const plan=elec.plans[planKey];
+  const price=plan.type==='flat'?`${(100*plan.price_cad_per_kwh).toFixed(1)}¢/kWh`:`${PLAN_LABEL[planKey].toLowerCase()} plan`;
+  const fixed=elec.all_in?'':` The fixed charge (about $${elec.fixed_monthly_cad.toFixed(0)} a month) is the same either way, so it is left out.`;
+  return `<b>Electricity:</b> ${elec.utility}, ${price}, rates as of ${elec.effective_date} (<a href="${elec.source_url}" target="_blank" rel="noopener">source</a>).${fixed} ${elec.notes.join(' ')}`;
+}
 function setCostStat(val,sub,cls){
   const card=$('stat-cost');if(!card)return;
   card.innerHTML=`<div class="stat-label">${statLabelHTML('Operating cost',TIP.cost)}</div><div class="stat-value ${cls}">${val}</div><div class="stat-sub">${sub}</div>`;
@@ -5957,16 +5958,7 @@ function renderCost(res){
     if(coolingMode) renderCostStepCooling(); else renderHourlyTable();
     return;
   }
-  const ck=CITY_KEY[state.city];
-  const elec=ck&&P.electricity[ck],gas=ck&&P.natural_gas[ck],oil=ck&&P.heating_oil[ck];
-  if(!elec){ // city has no modelled rate entry — degrade gracefully
-    if(!coolingMode){ $('cost-plan-row').style.display='none'; $('cost-chart-card').style.display='none'; }
-    body.innerHTML='<div class="cost-hook"><div class="ch-title">Rates not modelled for this city</div><div class="ch-body">This run compares energy and emissions only. Residential rates for '+state.city+' are not in the prices dataset yet.</div></div>';
-    note.style.display='none';
-    lastCostSeries=null; lastPlanKey=null;
-    if(coolingMode) renderCostStepCooling(); else renderHourlyTable();
-    return;
-  }
+  const elec=P.electricity,gas=P.natural_gas,oil=P.heating_oil;
   const planKey=coolingMode?(state.plan&&elec.plans[state.plan]?state.plan:elec.default_plan):syncPlanSelector(elec);
 
   // ---- base scenario ----
@@ -5978,6 +5970,9 @@ function renderCost(res){
     const m3=res.base.energy.fuel_kWh/E.GAS_KWH_PER_M3;
     baseCost=gasCost(res.base.energy.fuel_kWh,gas)+12*gas.fixed_monthly_cad;
     baseSub=`${fmtI(m3)} m³ gas + $${Math.round(12*gas.fixed_monthly_cad)} fixed charge`;
+  }else if(state.fuel==='propane'){
+    baseCost=propaneCost(res.base.energy.fuel_kWh,P.propane);
+    baseSub=`${fmtI(res.base.energy.fuel_kWh/E.PROPANE_KWH_PER_L)} L propane @ $${P.propane.cad_per_litre.toFixed(2)}/L`;
   }else{
     const L=res.base.energy.fuel_kWh/OIL_KWH_PER_L;
     baseCost=oilCost(res.base.energy.fuel_kWh,oil);
@@ -5995,6 +5990,9 @@ function renderCost(res){
   }else if(bkFuel>0&&state.backup==='oil'){
     bkCost=oilCost(bkFuel,oil);
     projSub+=` + ${fmtI(bkFuel/OIL_KWH_PER_L)} L backup oil`;
+  }else if(bkFuel>0&&state.backup==='propane'){
+    bkCost=propaneCost(bkFuel,P.propane);
+    projSub+=` + ${fmtI(bkFuel/E.PROPANE_KWH_PER_L)} L backup propane`;
   }
   const projCost=hpElecCost+bkCost;
 
@@ -6027,32 +6025,31 @@ function renderCost(res){
       plugins:{legend:{position:'bottom',labels:{color:css('--muted'),boxWidth:10,font:{size:11},filter:item=>item.text!=='Saves'&&item.text!=='Costs'}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt$(c.parsed.x)+'/yr'}}}
     }});
   }
-  const screening=[elec,state.fuel==='gas'||state.backup==='gas'?gas:null]
-    .some(s=>s&&s.confidence==='low');
-  setCostStat((saves?'−':'+')+fmt$(Math.abs(delta)),`${fmt$(baseCost)} → ${fmt$(projCost)} per year${screening?' · screening estimate':''}`,saves?'green':'red');
+  setCostStat((saves?'−':'+')+fmt$(Math.abs(delta)),`${fmt$(baseCost)} → ${fmt$(projCost)} per year`,saves?'green':'red');
   setSummaryCost(delta);
   if(!coolingMode&&$('cost-kpis'))$('cost-kpis').innerHTML=[
     stepCard('Cost now',`${fmt$(baseCost)}/yr`,baseSub,'red'),
     stepCard('With heat pump',`${fmt$(projCost)}/yr`,projSub,'green'),
-    stepCard('Change',`${saves?'−':'+'}${fmt$(Math.abs(delta))}/yr`,screening?'screening estimate':`${saves?'saves':'costs'} vs current`,saves?'green':'red'),
+    stepCard('Change',`${saves?'−':'+'}${fmt$(Math.abs(delta))}/yr`,`${saves?'saves':'costs'} vs current`,saves?'green':'red'),
   ].join('');
   // The bars above already carry both totals and the delta -- this is just
   // the caveat, not a restatement of the numbers.
   body.innerHTML=
-    `<div class="cost-delta-sub">${screening?'<b>Screening estimate</b> — low-confidence rate source. ':''}The cost <b>difference</b> is the number to trust — absolute bills exclude charges that are identical in both scenarios.</div>`;
+    `<div class="cost-delta-sub">The cost <b>difference</b> is the number to trust. These are province-wide prices, not your own bill.</div>`;
 
   // ---- fine print ----
   const lines=[];
-  lines.push(`<b>Electricity:</b> ${elec.utility}, ${PLAN_LABEL[planKey].toLowerCase()} plan, rates effective ${elec.effective_date} (<a href="${elec.source_url}" target="_blank" rel="noopener">source</a>). The monthly service charge (~$${elec.fixed_monthly_cad.toFixed(0)}) is identical in both scenarios and excluded.`);
+  lines.push(elecPriceLine(elec,planKey));
   if(state.fuel==='gas'||state.backup==='gas'){
-    lines.push(`<b>Gas:</b> ${gas.utility}, ${(100*gas.marginal_cad_per_m3).toFixed(1)}¢/m³ marginal + $${gas.fixed_monthly_cad.toFixed(0)}/mo fixed, effective ${gas.effective_date}. ${gas.notes&&gas.notes.length?gas.notes.join(' '):''}`);
+    lines.push(`<b>Gas:</b> ${gas.utility}, ${(100*gas.marginal_cad_per_m3).toFixed(1)}¢/m³, ${gas.effective_date} (<a href="${gas.source_url}" target="_blank" rel="noopener">source</a>), plus <a href="${gas.fixed_source_url}" target="_blank" rel="noopener">$${gas.fixed_monthly_cad.toFixed(2)} a month</a>. ${gas.notes.join(' ')}`);
     if(state.fuel==='gas'&&state.backup!=='gas')
-      lines.push(`The heat-pump scenario assumes you <b>drop the gas connection</b> — its savings include the $${Math.round(12*gas.fixed_monthly_cad)}/yr fixed charge. Keeping gas for hot water or cooking? Subtract that amount.`);
+      lines.push(`This assumes you <b>drop the gas connection</b> and save its $${Math.round(12*gas.fixed_monthly_cad)} a year fixed charge. If you keep gas for hot water or cooking, subtract that amount.`);
   }
   if(state.fuel==='oil'||state.backup==='oil')
-    lines.push(`<b>Heating oil:</b> $${oil.cad_per_litre.toFixed(2)}/L (${oil.geo_used}, ${oil.ref_month}, StatCan 18-10-0001). No fixed charge modelled.`);
-  if(elec.notes&&elec.notes.length)lines.push(elec.notes.join(' '));
-  lines.push(`Rates aggregated by <a href="https://github.com/MaxPr1me/canada-utility-rates" target="_blank" rel="noopener">canada-utility-rates</a> from the utilities' published tariffs. Pre-tax; taxes and rebates apply to both scenarios alike.`);
+    lines.push(`<b>Heating oil:</b> $${oil.cad_per_litre.toFixed(2)}/L (${oil.geo_used}, ${oil.ref_month}, <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101" target="_blank" rel="noopener">StatCan 18-10-0001</a>).`);
+  if(state.fuel==='propane'||state.backup==='propane')
+    lines.push(`<b>Propane:</b> $${P.propane.cad_per_litre.toFixed(2)}/L, a Canada average for vehicle propane (${P.propane.effective_date}, <a href="https://www2.nrcan.gc.ca/eneene/sources/pripri/prices_bycity_e.cfm" target="_blank" rel="noopener">NRCan</a>). Home delivery prices vary a lot.`);
+  lines.push(`Electricity and gas are before sales tax.`);
   note.innerHTML=lines.join(' ');
   note.style.display='';
 
@@ -6060,7 +6057,7 @@ function renderCost(res){
 
   // ---- cost vs outdoor temperature (step 7 own chart, heating only) ----
   const costSvg=$('cost-chart');
-  const series=buildHourlyCostSeries(res,elec,gas,oil,planKey);
+  const series=buildHourlyCostSeries(res,elec,gas,oil,P.propane,planKey);
   lastCostSeries=series; lastPlanKey=planKey;
   if(costSvg&&series){
     $('cost-chart-card').style.display='';
@@ -6305,8 +6302,8 @@ function computeCoolingResults(){
       equipment:hpEquip,lifecycle:{lineLossPct:state.lineloss},ef:efObj.ef,efMode:efObj.efMode});
   }
 
-  const prov=CITY_PROV[state.city],P=PRICES_CACHE[prov],ck=CITY_KEY[state.city];
-  const elec=ck&&P&&P.electricity[ck];
+  const prov=CITY_PROV[state.city],P=PRICES_CACHE[prov];
+  const elec=P&&P.electricity;
   const planKey=elec?((state.plan&&elec.plans[state.plan])?state.plan:elec.default_plan):null;
   const ac_$=elec&&planKey?costElectricity(resAC.energy.elec_month_hour,elec,planKey):null;
   const hp_$=(elec&&planKey&&resHP)?costElectricity(resHP.energy.elec_month_hour,elec,planKey):null;
@@ -6506,15 +6503,14 @@ function renderCostStepCooling(){
   }
   const {resAC,resHP,hpLabel,hasHPCurve,ac_$,hp_$,planKey,Tmax,temps}=lastCool;
   const elec=lastCool.elec;
-  const screening=elec.confidence==='low';
   $('cost-kpis').innerHTML=[
-    stepCard('Standard AC',ac_$!=null?fmt$(ac_$)+'/yr':'–',screening?'current residential rates · screening estimate':'current residential rates','red'),
-    hasHPCurve?stepCard(hpLabel,hp_$!=null?fmt$(hp_$)+'/yr':'–',screening?'current residential rates · screening estimate':'current residential rates',(hp_$!=null&&ac_$!=null&&hp_$<ac_$)?'green':'red')
+    stepCard('Standard AC',ac_$!=null?fmt$(ac_$)+'/yr':'–','current residential rates','red'),
+    hasHPCurve?stepCard(hpLabel,hp_$!=null?fmt$(hp_$)+'/yr':'–','current residential rates',(hp_$!=null&&ac_$!=null&&hp_$<ac_$)?'green':'red')
       :stepCard(bucketShort()+' pump','no data','no cooling curve on file','red'),
   ].join('');
-  if(body)body.innerHTML=`<div class="cost-delta-sub">${screening?'<b>Screening estimate</b> — low-confidence rate source. ':''}Electricity only — no fixed monthly service charge (identical whether or not you add cooling).</div>`;
+  if(body)body.innerHTML=`<div class="cost-delta-sub">Electricity only.</div>`;
   if(note){
-    note.innerHTML=`<b>Electricity:</b> ${elec.utility}, ${PLAN_LABEL[planKey].toLowerCase()} plan, rates effective ${elec.effective_date} (<a href="${elec.source_url}" target="_blank" rel="noopener">source</a>). The monthly service charge (~$${elec.fixed_monthly_cad.toFixed(0)}) is identical in both scenarios and excluded.${elec.notes&&elec.notes.length?' '+elec.notes.join(' '):''}`;
+    note.innerHTML=elecPriceLine(elec,planKey);
     note.style.display='';
   }
   const costSvg=$('cost-chart');
@@ -6589,7 +6585,7 @@ function updateStepTitlesForMode(){
 // Per-hour $ cost, now vs heat pump, for the whole weather year — volumetric
 // energy charges only (fixed monthly service charges are identical in both
 // scenarios and excluded, same as the annual summary above).
-function buildHourlyCostSeries(res,elec,gas,oil,planKey){
+function buildHourlyCostSeries(res,elec,gas,oil,propane,planKey){
   const plan=elec.plans[planKey];
   const H=res.hourly,N=H.base_ghg_kg.length;
   const bnd=monthStartHours(N);
@@ -6597,17 +6593,20 @@ function buildHourlyCostSeries(res,elec,gas,oil,planKey){
   const rateAt=(mo,hr)=>planEnergyPrice(plan,mo,hr)+elec.volumetric_adders_cad_per_kwh;
   const gasRate=gas?gas.marginal_cad_per_m3/E.GAS_KWH_PER_M3:0;
   const oilRate=oil?oil.cad_per_litre/OIL_KWH_PER_L:0;
+  const propaneRate=propane.cad_per_litre/E.PROPANE_KWH_PER_L;
   const baseCost=new Array(N),hpCost=new Array(N),bkCost=new Array(N),projCost=new Array(N);
   for(let i=0;i<N;i++){
     const mo=moOf[i],hr=i%24;
     baseCost[i]=state.fuel==='electric'?H.base_energy_kWh[i]*rateAt(mo,hr)
       :state.fuel==='gas'?H.base_energy_kWh[i]*gasRate
+      :state.fuel==='propane'?H.base_energy_kWh[i]*propaneRate
       :H.base_energy_kWh[i]*oilRate;
     hpCost[i]=H.hp_elec_kWh[i]*rateAt(mo,hr);
     let bk=0;
     if(state.backup==='electric')bk=H.backup_energy_kWh[i]*rateAt(mo,hr);
     else if(state.backup==='gas')bk=H.backup_energy_kWh[i]*gasRate;
     else if(state.backup==='oil')bk=H.backup_energy_kWh[i]*oilRate;
+    else if(state.backup==='propane')bk=H.backup_energy_kWh[i]*propaneRate;
     bkCost[i]=bk;
     projCost[i]=hpCost[i]+bk;
   }
@@ -6651,8 +6650,8 @@ function renderCostChartByHour(svg,elec,planKey){
     ...(seasonal?[`<span class="kc-leg"><span class="kc-swatch dash" style="border-color:${blue}"></span>Summer (May–Oct)</span>`]:[]),
   ].join('');
   $('cost-chart-note').innerHTML=seasonal
-    ?`${elec.utility}'s own ${PLAN_LABEL[planKey].toLowerCase()} $/kWh schedule — blended 5/7 weekday : 2/7 weekend, same convention the totals above use. This is the rate itself, not what this home spends; volumetric adders included, the fixed monthly service charge is not.`
-    :`${elec.utility}'s ${PLAN_LABEL[planKey].toLowerCase()} plan charges the same rate every hour — no time-of-day pricing to chart here. Volumetric adders included, the fixed monthly service charge is not.`;
+    ?`Price per kWh on the ${PLAN_LABEL[planKey].toLowerCase()} plan, averaged over 5 weekdays and 2 weekend days. Delivery charges per kWh are included; the fixed monthly charge is not.`
+    :`We use one average price for this province, so it is the same every hour.`;
 }
 // Cost vs temperature: 'freq' = actual $ attributable to each 1°C bin over
 // the year (hours-weighted, same as the emissions chart — summing per-hour $
@@ -6815,7 +6814,7 @@ document.getElementById('tv-details').addEventListener('toggle',function(){
 // the only tracked province with an hour-varying rate). Lazy-loaded the same
 // way as the tier-viz panel above: fetch on first open, render once, and
 // leave the chart in place after that. Numbers come straight from
-// prices_json/on.json (Ottawa entry) -- not hand-typed.
+// prices_json/on.json -- not hand-typed.
 let TOU_CHART=null, TOU_LOADED=false, TOU_DATA=null;
 function periodForHour(calendar,month,hour,weekday){
   for(const r of calendar.rules){
@@ -6832,7 +6831,7 @@ function hourlyPrices(plan,month){
   return out;
 }
 function renderTouChart(onJson){
-  const on=onJson.electricity.ottawa;
+  const on=onJson.electricity;
   const tou=on.plans.tou, ulo=on.plans.ulo;
   const HOUR_LABELS=['12am','1','2','3','4','5','6','7','8','9','10','11am','12pm','1','2','3','4','5','6','7','8','9','10','11pm'];
   const datasets=[
@@ -6856,7 +6855,7 @@ function renderTouChart(onJson){
   // synchronous draw (same fix as the tier-viz charts above).
   try{TOU_CHART.resize();TOU_CHART.draw();}catch(e){}
   document.getElementById('tou-note').textContent=
-    `Ottawa Hydro's published schedule, effective ${on.effective_date}. Time-of-use on-peak: winter 7–10am & 5–6pm, summer 11am–4pm (weekdays). Ultra-low overnight: 11pm–7am every day; the 4–8pm weekday window is its on-peak instead.`;
+    `Ontario Energy Board prices, effective ${on.effective_date}. Time-of-use on-peak: winter 7–10am & 5–6pm, summer 11am–4pm (weekdays). Ultra-low overnight: 11pm–7am every day; the 4–8pm weekday window is its on-peak instead.`;
 }
 document.getElementById('tou-details').addEventListener('toggle',function(){
   if(this.open&&!TOU_LOADED){

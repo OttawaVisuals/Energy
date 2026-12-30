@@ -52,7 +52,7 @@ The cards never change puzzle answers.
 | Airtightness (line 3) | [NRCan EnerGuide open data](https://open.canada.ca/data/en/dataset/0a7619fd-2ffe-44b5-9027-3dfcec0866fd), 2025 file | Median ACH50 4.80 (quartiles 3.47 and 7.05), n = 16,888 |
 | Equivalent opening (line 3) | same homes, `LEAKAR` (cm² at 10 Pa) | Median 1,190 cm², drawn as one circle 38.9 cm wide: `√(4 × area / π)` |
 | Fuel emissions (line 5) | [ECCC emission factors](https://www.canada.ca/en/environment-climate-change/services/climate-change/pricing-pollution-how-it-will-work/output-based-pricing-system/federal-greenhouse-gas-offset-system/emission-factors-reference-values.html) v4.0, 2026; [GWP100](https://www.canada.ca/en/environment-climate-change/services/climate-change/greenhouse-gas-emissions/quantification-guidance/global-warming-potentials.html) 1/28/265 | `(CO₂ + 28 CH₄ + 265 N₂O) ÷ kWh per unit ÷ efficiency`. Electricity: grid factor ÷ COP (ON 59, QC 1.9, AB 438 g/kWh) |
-| Cost of useful heat (line 6) | `prices_json/on.json`, generated 2026-07-12; [OEB](https://www.oeb.ca/newsroom/2025/ontario-energy-board-announces-changes-electricity-prices-households-small-businesses); [StatCan 18-10-0001](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101) | `price ÷ kWh per unit ÷ efficiency` |
+| Cost of useful heat (line 6) | `prices_json/on.json` on 2026-12-30: [Hydro Ottawa](https://hydroottawa.com/en/accounts-services/accounts/rates-conditions), StatCan [25-10-0086](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510008601) and [18-10-0001](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101) | `price ÷ kWh per unit ÷ efficiency` |
 
 **Airtightness sample:** 230,609 records in the 2025 file → 107,260 first (D) audits → 22,167 in
 Ontario → 17,485 single detached → 16,909 dated 2025 → 16,888 after keeping the earliest audit per
@@ -60,9 +60,9 @@ home. [CAN/CGSB-149.10-2019](https://publications.gc.ca/collections/collection_2
 
 **Efficiencies:** gas 0.95, oil 0.85, propane 0.78, resistance 1.00, heat pump COP 2.8 (2, 3 and 4 can be picked).
 **Energy content:** gas 10.3611 kWh/m³, oil 10.7778 kWh/L, propane 7.0917 kWh/L.
-**Prices:** electricity 18.317 ¢/kWh (Hydro Ottawa, November 2025), gas $0.2429/m³ (Union South,
-October 2024), oil $2.432/L (May 2026), propane $0.75/L (assumed). They come from different dates
-and places, so the card teaches the method; it is not a price quote. Players can enter their own.
+**Prices:** electricity 15.02 ¢/kWh (time-of-use with delivery, November 2026), gas $0.2964/m³ (Ontario average,
+November 2025 to October 2026, less the monthly charge), oil $2.679/L (November 2026), propane $0.75/L (assumed). Players can
+enter their own. To update the prices: `python Python/build_coldcall_teaching.py --prices-only`.
 
 ## Limitations
 

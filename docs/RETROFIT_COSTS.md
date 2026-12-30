@@ -150,19 +150,20 @@ no Canadian source. A square would understate wall area.
 `payback = Mid incremental cost ÷ annual $ saved`, using energy charges only. Homes that save
 $1 a year or less get no payback. It is always at the Mid cost.
 
-Rates are in `utility_rates_reference.json`:
+Rates are in `utility_rates_reference.json`, one price per fuel and province:
 
-| Fuel | Source | Confidence |
-|---|---|---|
-| Electricity | [offgridsolarsystem.ca](https://offgridsolarsystem.ca/blog/Canada-electricity-rates.html), "Updated: July 1, 2026" | **unverified**, except Saskatchewan, which matches SaskPower's own rate sheet |
-| Natural gas | `MaxPr1me/canada-utility-rates`; every rate is dated 2024-10-01 | old: more than two years |
-| Heating oil, propane | NRCan Prices by City, one Canada figure: 230.4 and 129.1 ¢/L, week ending 2026-11-17 | low |
-| Wood | $0.0600/kWh, one source | low |
+| Fuel | Source |
+|---|---|
+| Electricity | [Canada Energy Regulator](https://www.cer-rec.gc.ca/en/data-analysis/energy-markets/market-snapshots/2026/market-snapshot-how-much-do-your-neighbours-across-canada-pay-for-electricity.html) average at 1,000 kWh a month, 2025 rates |
+| Ontario electricity | time-of-use prices at 63/18/19% off/mid/on-peak plus [Hydro Ottawa](https://hydroottawa.com/en/accounts-services/accounts/rates-conditions) delivery charges per kWh |
+| Natural gas | Statistics Canada [25-10-0086](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510008601): sales ÷ volume over 12 months, less the utility's monthly charge |
+| Alberta and New Brunswick gas | published delivery plus 12 months of supply prices: [ATCO](https://gas.atco.com/en-ca/understanding-rates/how-rates-are-set.html) and [default rate](https://ucahelps.alberta.ca/regulated-rates.aspx); [Liberty](https://naturalgasnb.com/en/for-home/accounts-billing/our-product-offering/) |
+| Heating oil | Statistics Canada [18-10-0001](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101), average of the province's cities; all cities where it has none |
+| Propane | [NRCan](https://www2.nrcan.gc.ca/eneene/sources/pripri/prices_bycity_e.cfm), one Canada figure for vehicle propane: 129.1 ¢/L, week ending 2026-11-17 |
+| Wood | $0.0600/kWh, from [one pellet market report](https://www.canadianbiomassmagazine.ca/north-america-heating-wood-pellet-market-update-2q-2025/); low confidence |
 
-- **The published paybacks (2026-09-25 build) used $2.00/L for oil and $1.10/L for propane**,
-  because the table had no prices then. The next run will use the table.
-- Most electricity rates are all-in averages with delivery included, not the energy charge
-  alone. BC, Yukon and the NWT publish ranges; the NWT and Nunavut figures are after subsidy.
+- Gas prices leave out the monthly charge, because most homes keep paying it. Electricity prices include fixed charges, except in Ontario.
+- Full method and limits: [HeatPump/METHODOLOGY.md, section 7](../HeatPump/METHODOLOGY.md#7-operating-cost).
 - Newfoundland and Labrador, PEI, the NWT and Nunavut have no gas price. In payback, gas there counts as $0.
 - The "Energy bill" card uses the same table but leaves out homes that burn a fuel with no price.
 
@@ -186,8 +187,8 @@ homes. **1,313,102 (87%) have at least one priced measure.** Yukon has no ERS re
 | NT | 308 | 271 | 2 | ducted |
 | NU | 4 | 4 | 0 | ductless, single-zone |
 
-National median cost, Mid: **$3,738** (90th percentile $17,445). Median payback: **6.5 years**
-(1,082,221 homes).
+National median cost, Mid: **$3,738** (90th percentile $17,445). Median payback: **6.0 years**
+(1,093,374 homes).
 
 ## Limitations
 
@@ -196,7 +197,7 @@ National median cost, Mid: **$3,738** (90th percentile $17,445). Median payback:
 - **What we assumed:** the 2:3 footprint, the 1.4 m² window, batt insulation, gas furnace for
   unmatched systems, and the heat pump class before 2025.
 - **What would change the answer:** a Canadian cost dataset, real invoices, a sourced footprint
-  ratio, or verified electricity and gas rates.
+  ratio, or what each home really pays for energy.
 
 ## Pipeline and refresh
 
@@ -215,6 +216,7 @@ depend on `fsa_json`; the page joins the two by `HOUSEID`.
   `assets/retrofits.js` rebuilds them. Add a column in `COLUMNS` and `home_row()`.
 - `retrofits/data/` and `retrofit_costs_json/` are gitignored; the second is published on `gh-pages`.
 
-**Rates:** `utility_rates_reference.py` → `add_oil_propane_rates.py` or `apply_canada_fuel_rates.py`
-→ `override_electricity_rates.py`. Run them in this order, because the first one overwrites the table.
+**Rates:** `python Python/rates_etl.py --refresh --retrofits`, then rebuild `province_json/` (steps 3 to 5 in
+[RETROFITS.md](RETROFITS.md)) and the payback files above. They must change together, because the stored results use
+the same prices.
 

@@ -6,6 +6,12 @@ for the record. Living tracker: [ROADMAP.md](../../ROADMAP.md).
 
 ---
 
+2026-12-30: one energy price table for the Heat Pump Explorer, Retrofit Explorer and The Cold Call
+(`Python/rates_etl.py`). One price per province; time-of-use kept for Ontario. Replaces a colleague's rate
+repository, whose licence needs written permission, and a third-party blog. The utility's monthly gas charge
+is kept apart from the gas price: inside the average, it made homes that keep gas backup look cheaper to
+convert than they are. See `../../HeatPump/METHODOLOGY.md`, section 7.
+
 2026-11-04: published The Cold Call review and visual refinements to Energy GitHub Pages. Keyboard interaction, completed-activity checks, corrected $1,885 package operating savings, explicit assumptions/sources, reload/review controls, responsive workbench, section icons and progress, sidebar service-call briefing and blank model-number groups with arrows. Remains an unlisted playtest. Validation and limits: `../COLDCALL.md`.
 
 2026-10-31: shared visual-polish implementation completed locally for homepage
